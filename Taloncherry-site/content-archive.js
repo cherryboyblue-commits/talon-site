@@ -13,7 +13,7 @@
         { file: "Jayden.txt", key: "jayden" },
         { file: "Katelyn.txt", key: "katelyn" },
         { file: "Britanny.txt", key: "britanny" },
-        { file: "Truitt.txt", key: "truitt" }
+        { file: "truitt.txt", key: "truitt" }
     ];
 
     const WRITING_FOLDERS = {

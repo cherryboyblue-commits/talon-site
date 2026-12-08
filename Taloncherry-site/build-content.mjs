@@ -247,7 +247,6 @@ function writeSitemap() {
     ["", 1.0, "weekly"],
     ["music.html", 0.9, "weekly"],
     ["studio.html", 0.9, "weekly"],
-    ["the-studio/", 0.8, "monthly"],
     ["writings.html", 0.9, "weekly"],
     ["life.html", 0.9, "weekly"],
     ["social.html", 0.7, "monthly"],
@@ -321,8 +320,8 @@ function writeWorksJsonLd() {
   return lists.reduce((sum, list) => sum + list.numberOfItems, 0);
 }
 
-// life.html only offers the chapters named in its chapterOrder, so the markup
-// must not advertise the loose .txt chapters that nothing on the page links to.
+// life.html offers every chapter named in its chapterOrder. That list is the
+// eight public memoir chapters, including the letters to the children.
 function pageChapterKeys() {
   const html = fs.readFileSync(path.join(root, "life.html"), "utf8");
   const match = html.match(/chapterOrder\s*=\s*\[([^\]]*)\]/);

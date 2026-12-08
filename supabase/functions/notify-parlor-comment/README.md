@@ -1,13 +1,16 @@
 # notify-parlor-comment
 
-Sends a Resend email when a row is inserted into `public.parlor_comments`. Self-replies (commenter `user_id` equals the parent note owner) return 200 and skip mail.
+Sends a Resend email when a row is inserted into `public.parlor_comments`. The function loads that row by id with the service role. Text in the request body is ignored. Self-replies return 200 and skip mail.
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the Edge runtime. Do not put them in git.
+
+Apply the database changes and this deploy together. The ordered steps are in `supabase/PARLOR_APPLY.md`.
 
 ## Secrets
 
 ```bash
 supabase secrets set RESEND_API_KEY=re_xxxxxxxx
+supabase secrets set NOTIFY_SECRET='the-same-value-stored-in-vault'
 ```
 
 Optional from-address (must be a verified Resend domain):
@@ -16,24 +19,14 @@ Optional from-address (must be a verified Resend domain):
 supabase secrets set RESEND_FROM="The Parlor <notifications@taloncherry.com>"
 ```
 
+Store the same `NOTIFY_SECRET` value in Vault as `notify_parlor_secret`. The database trigger sends it as `x-notify-secret`. Requests without that header are rejected.
+
 ## Deploy
 
-From the workspace root (`Taloncherry-site/`):
+From the repo root:
 
 ```bash
-supabase functions deploy notify-parlor-comment --no-verify-jwt
+supabase functions deploy notify-parlor-comment --no-verify-jwt --project-ref atnrcraidpsocwhypabq
 ```
 
-`--no-verify-jwt` is required so Database Webhooks can POST without a user JWT.
-
-## Database webhook
-
-In Supabase Dashboard → Database → Webhooks:
-
-- Table: `parlor_comments`
-- Events: INSERT
-- Type: HTTP Request
-- Method: POST
-- URL: `https://<project-ref>.supabase.co/functions/v1/notify-parlor-comment`
-
-No frontend or `parlor_notes` query changes are needed. The function looks up the parent note with the service role.
+`--no-verify-jwt` stays because the trigger sends the publishable key, not a user JWT. The shared secret is what stops other callers. Do not deploy this until the trigger in `supabase/migrations/20261208_parlor_steward_identity.sql` is in place, or comment mail pauses until both sides match.

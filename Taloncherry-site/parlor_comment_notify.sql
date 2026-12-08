@@ -1,7 +1,9 @@
 -- Replaces the parlor_comments INSERT notify trigger.
 -- pg_net lives in the `net` schema even when the extension is created in `extensions`.
 -- The Edge Function gateway requires an apikey / Authorization header.
--- JWT verification on notify-parlor-comment must be OFF.
+-- JWT verification on notify-parlor-comment stays OFF because this trigger
+-- sends the publishable key, not a user JWT. The x-notify-secret header is
+-- the check. Create that secret before running this. See supabase/PARLOR_APPLY.md.
 --
 -- After a test comment, inspect:
 --   select id, status_code, content, error_msg, created
@@ -19,19 +21,31 @@ set search_path = public, net, extensions
 as $$
 declare
   publishable_key text := 'sb_publishable_a-Xtbm1_TmEYyVkY-bAekA_njjJU_3o';
+  notify_secret text;
 begin
+  select decrypted_secret into notify_secret
+  from vault.decrypted_secrets
+  where name = 'notify_parlor_secret'
+  limit 1;
+
+  if notify_secret is null or btrim(notify_secret) = '' then
+    raise warning 'notify_parlor_secret is not in vault; comment mail was not sent';
+    return NEW;
+  end if;
+
   perform net.http_post(
     url := 'https://atnrcraidpsocwhypabq.supabase.co/functions/v1/notify-parlor-comment',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'apikey', publishable_key,
-      'Authorization', 'Bearer ' || publishable_key
+      'Authorization', 'Bearer ' || publishable_key,
+      'x-notify-secret', btrim(notify_secret)
     ),
     body := jsonb_build_object(
       'type', 'INSERT',
       'table', 'parlor_comments',
       'schema', 'public',
-      'record', row_to_json(NEW)
+      'record', jsonb_build_object('id', NEW.id)
     )
   );
   return NEW;

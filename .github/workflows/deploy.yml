@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Full history so sitemap lastmod is each file's own commit, not the deploy date.
+          fetch-depth: 0
 
       - name: Rebuild writing and life from the archive
         run: node Taloncherry-site/build-content.mjs
@@ -41,6 +44,10 @@ jobs:
           (host_dir / "index.html").write_bytes(host_meta.read_bytes())
           (host_dir / "index.json").write_bytes(host_jrd.read_bytes())
           PY
+
+      - name: Leave build files out of the published site
+        run: |
+          find Taloncherry-site -maxdepth 1 -type f \( -name '*.sql' -o -name '*.mjs' -o -name '_config.yml' \) -delete
 
       - name: Upload page artifact
         uses: actions/upload-pages-artifact@v5

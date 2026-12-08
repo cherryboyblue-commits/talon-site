@@ -11,10 +11,12 @@ alter table public.parlor_profiles
   add constraint parlor_profiles_badge_len
   check (badge is null or char_length(btrim(badge)) between 1 and 24);
 
-update public.parlor_profiles
+update public.parlor_profiles p
    set badge = 'steward'
- where lower(username) = 'talon86'
-   and (badge is null or btrim(badge) = '');
+  from auth.users u
+ where p.user_id = u.id
+   and lower(u.email) = 'mr_jones86@ymail.com'
+   and (p.badge is null or btrim(p.badge) = '');
 
 create or replace function public.parlor_profiles_guard_badge()
 returns trigger
