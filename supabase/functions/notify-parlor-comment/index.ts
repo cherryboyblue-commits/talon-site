@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const FORUM_URL = "https://www.taloncherry.com/forum.html";
 const PARCHMENT = "#fdf6e3";
@@ -37,6 +37,15 @@ function escapeHtml(value: string) {
 
 function extractRecord(payload: WebhookBody) {
   return payload.record || (payload.payload && payload.payload.record) || null;
+}
+
+function secretsMatch(expected: string, provided: string) {
+  if (!expected || !provided || expected.length !== provided.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 function commentEmailHtml(opts: {
@@ -81,11 +90,15 @@ Deno.serve(async (req) => {
     const supabaseUrl = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const resendKey = Deno.env.get("RESEND_API_KEY") || "";
+    const notifySecret = Deno.env.get("NOTIFY_SECRET") || "";
     if (!supabaseUrl || !serviceRoleKey) {
-      return json(500, { ok: false, error: "Missing Supabase service credentials." });
+      return json(500, { ok: false, error: "Mail could not be sent." });
     }
-    if (!resendKey) {
-      return json(500, { ok: false, error: "Missing RESEND_API_KEY." });
+    if (!resendKey || !notifySecret) {
+      return json(500, { ok: false, error: "Mail could not be sent." });
+    }
+    if (!secretsMatch(notifySecret, req.headers.get("x-notify-secret") || "")) {
+      return json(401, { ok: false, error: "unauthorized" });
     }
 
     let payload: WebhookBody;
@@ -105,21 +118,32 @@ Deno.serve(async (req) => {
     }
 
     const record = extractRecord(payload);
-    if (!record) {
+    const commentId = asText(record && record.id);
+    if (!commentId) {
       return json(200, { ok: true, skipped: "no_record" });
-    }
-
-    const note_id = asText(record.note_id);
-    const commenterId = asText(record.user_id);
-    const author = asText(record.author) || "A member";
-    const comment = asText(record.comment);
-    if (!note_id || !commenterId || !comment) {
-      return json(200, { ok: true, skipped: "incomplete_comment" });
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+
+    const { data: stored, error: commentErr } = await supabase
+      .from("parlor_comments")
+      .select("id, note_id, user_id, author, comment")
+      .eq("id", commentId)
+      .maybeSingle();
+
+    if (commentErr || !stored) {
+      return json(200, { ok: true, skipped: "comment_missing" });
+    }
+
+    const note_id = asText(stored.note_id);
+    const commenterId = asText(stored.user_id);
+    const author = asText(stored.author) || "A member";
+    const comment = asText(stored.comment);
+    if (!note_id || !commenterId || !comment) {
+      return json(200, { ok: true, skipped: "incomplete_comment" });
+    }
 
     const { data: parentNote, error: noteErr } = await supabase
       .from("parlor_notes")
@@ -175,12 +199,11 @@ Deno.serve(async (req) => {
     });
 
     if (!resendRes.ok) {
-      const detail = await resendRes.text();
-      return json(502, { ok: false, error: detail || "Resend rejected the mail." });
+      return json(502, { ok: false, error: "Mail could not be sent." });
     }
 
     return json(200, { ok: true });
-  } catch (err) {
-    return json(500, { ok: false, error: String(err && err.message ? err.message : err) });
+  } catch (_err) {
+    return json(500, { ok: false, error: "Mail could not be sent." });
   }
 });

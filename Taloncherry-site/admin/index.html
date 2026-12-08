@@ -60,7 +60,7 @@
             if (modal) modal.remove();
             window.CMS_MANUAL_INIT = true;
             var cms = document.createElement('script');
-            cms.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+            cms.src = 'https://unpkg.com/@sveltia/cms@5.6.7/dist/sveltia-cms.js';
             cms.onload = function () {
                 stripCrestSeal();
                 CMS.registerCustomFormat('txt-frontmatter', 'txt', window.TalonTxtFrontmatter);

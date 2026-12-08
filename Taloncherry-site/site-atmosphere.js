@@ -1,5 +1,5 @@
 (function () {
-    var SKY_DIR = 'Images/';
+    var SKY_DIR = '/Images/';
     var HOME = { lat: 32.4487, lon: -99.7331 };
     var CACHE_KEY = 'talon-site-weather-v2';
     var CACHE_MS = 20 * 60 * 1000;

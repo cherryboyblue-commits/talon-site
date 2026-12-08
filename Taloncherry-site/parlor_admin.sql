@@ -10,7 +10,8 @@ set search_path = public
 as $$
   select coalesce(
     lower(coalesce(auth.jwt() ->> 'email', '')) = 'mr_jones86@ymail.com'
-    or lower(coalesce(auth.email(), '')) = 'mr_jones86@ymail.com',
+    or lower(coalesce(auth.email(), '')) = 'mr_jones86@ymail.com'
+    or lower(coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '')) in ('steward', 'admin'),
     false
   );
 $$;
@@ -91,8 +92,6 @@ language plpgsql
 security definer
 set search_path = public, auth
 as $$
-declare
-  handle text;
 begin
   if not public.is_parlor_admin() then
     raise exception 'not authorized';
@@ -101,11 +100,12 @@ begin
     raise exception 'cannot revoke this member';
   end if;
 
-  select lower(username) into handle
-  from public.parlor_profiles
-  where user_id = target_user;
-
-  if handle = 'talon86' then
+  if exists (
+    select 1
+    from auth.users
+    where id = target_user
+      and lower(email) = 'mr_jones86@ymail.com'
+  ) then
     raise exception 'cannot revoke the steward';
   end if;
 
