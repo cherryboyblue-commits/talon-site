@@ -88,9 +88,6 @@
         username = parlorNormalizeUsername(data.get("username"));
         if (email === String(window.PARLOR_ADMIN_EMAIL || "").toLowerCase()) {
           username = window.PARLOR_ADMIN_HANDLE;
-        } else if (username.toLowerCase() === String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase()) {
-          errorEl.textContent = "That username is reserved.";
-          return;
         }
         if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) {
           errorEl.textContent = "Usernames use letters, numbers, dots, or dashes—no spaces.";

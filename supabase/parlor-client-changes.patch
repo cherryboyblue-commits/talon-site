@@ -1,0 +1,69 @@
+diff --git a/Taloncherry-site/parlor-auth.js b/Taloncherry-site/parlor-auth.js
+index 84b5948..9a6e3bd 100644
+--- a/Taloncherry-site/parlor-auth.js
++++ b/Taloncherry-site/parlor-auth.js
+@@ -203,12 +203,7 @@
+   };
+ 
+   window.parlorBadgeForProfile = function (row) {
+-    const custom = window.parlorFormatBadge(row && row.badge);
+-    if (custom) return custom;
+-    const handle = window.parlorNormalizeUsername(row && row.username).toLowerCase();
+-    const adminHandle = String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase();
+-    if (handle && handle === adminHandle) return "steward";
+-    return "";
++    return window.parlorFormatBadge(row && row.badge);
+   };
+   window.parlorResolveBadge = function (userId, author, avatarMap) {
+     const key = String(userId || "");
+@@ -351,10 +346,8 @@
+   window.parlorIsAdmin = function (user) {
+     if (!user) return false;
+     if (window.parlorIsAdminEmail(user)) return true;
+-    const needle = String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase();
+-    const meta = user.user_metadata || {};
+-    const handle = window.parlorNormalizeUsername(meta.username || meta.display_name || meta.name).toLowerCase();
+-    return handle === needle;
++    const role = String((user.app_metadata && user.app_metadata.role) || "").toLowerCase();
++    return role === "steward" || role === "admin";
+   };
+ 
+   window.parlorStampAdminIdentity = async function (client, user) {
+diff --git a/Taloncherry-site/parlor-door.js b/Taloncherry-site/parlor-door.js
+index 63f6308..469c327 100644
+--- a/Taloncherry-site/parlor-door.js
++++ b/Taloncherry-site/parlor-door.js
+@@ -88,6 +88,9 @@
+         username = parlorNormalizeUsername(data.get("username"));
+         if (email === String(window.PARLOR_ADMIN_EMAIL || "").toLowerCase()) {
+           username = window.PARLOR_ADMIN_HANDLE;
++        } else if (username.toLowerCase() === String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase()) {
++          errorEl.textContent = "That username is reserved.";
++          return;
+         }
+         if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) {
+           errorEl.textContent = "Usernames use letters, numbers, dots, or dashes—no spaces.";
+diff --git a/Taloncherry-site/forum.html b/Taloncherry-site/forum.html
+index 30cc1d8..878eb49 100644
+--- a/Taloncherry-site/forum.html
++++ b/Taloncherry-site/forum.html
+@@ -369,8 +369,8 @@
+         }
+ 
+         function isStewardPin(record) {
+-            const author = String((record && record.author) || '').toLowerCase();
+-            if (author === 'talon86') return true;
++            const badge = String((record && record.badge) || '').trim().toLowerCase();
++            if (badge === 'steward') return true;
+             return Boolean(isAdmin && currentUser && record && record.userId && record.userId === currentUser.id);
+         }
+ 
+@@ -738,7 +738,7 @@
+                 badgeBtn.textContent = 'Set badge';
+                 tools.append(badgeField, badgeBtn);
+                 const selfId = currentUser && currentUser.id;
+-                const isSteward = String(row.username || '').toLowerCase() === 'talon86';
++                const isSteward = String(row.badge || '').trim().toLowerCase() === 'steward';
+                 if (allowRevoke && !isSteward && row.user_id !== selfId && !row.revoked) {
+                     const btn = document.createElement('button');
+                     btn.type = 'button';

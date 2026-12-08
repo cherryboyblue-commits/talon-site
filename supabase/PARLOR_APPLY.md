@@ -1,8 +1,10 @@
 # Parlor steward and comment mail
 
-Nothing in this folder is deployed by the site workflow. The live Supabase project is unchanged until these steps are run by hand. Do them before merging the site pull request. The site no longer treats the username Talon86 as the steward. Until this SQL has run, the steward badge on pins comes only from the `badge` column.
+Nothing in this folder is deployed by the site workflow, and nothing here changes what members see until you run it. The live site still decides the steward badge, the gold pin, and the roster check from the username Talon86. That stays until the database migration below has run and you then apply `supabase/parlor-client-changes.patch`.
 
-Member sign-in, notes, comments, and ledgers are unchanged. The house account `mr_jones86@ymail.com` is still the steward, by that email and by `app_metadata.role = steward`.
+Do the steps in this order. Applying the patch first can hide the house account's steward badge and gold pins if that profile does not already have `badge = 'steward'`.
+
+Member sign-in, notes, comments, and ledgers stay as they are. After the migration, the house account `mr_jones86@ymail.com` is the steward by that email and by `app_metadata.role = steward`.
 
 ## 1. Comment-mail secret
 
@@ -82,10 +84,27 @@ supabase functions deploy notify-parlor-comment --no-verify-jwt --project-ref at
 
 Deploy this in the same sitting as step 2. If the new function is live before the trigger sends the header, comment mail stops until the trigger is updated. If the trigger is updated before the function, the old function ignores the extra header and still trusts the body until the deploy.
 
-## 4. Check
+## 4. Site patch, only after the migration has run
 
-- Sign in as `mr_jones86@ymail.com`. Admin Sanctuary is still there. The steward badge still shows on that account's pins.
-- A different account cannot sign up as Talon86, and cannot rename itself to that.
+`supabase/parlor-client-changes.patch` is the client change that stops using the username Talon86 for the steward badge, the gold pin, admin detection, and the roster. It also refuses that username at signup for any email except the house account.
+
+Apply it only after step 2 has succeeded. The migration writes `badge = 'steward'` on the house profile and sets the app role, which is what the patched pages read. Until then, leave the live JavaScript as it is.
+
+From the repo root, on a clean tree that already contains this branch:
+
+```bash
+git apply --check supabase/parlor-client-changes.patch
+git apply supabase/parlor-client-changes.patch
+```
+
+That edits `Taloncherry-site/parlor-auth.js`, `Taloncherry-site/parlor-door.js`, and the two steward checks in `Taloncherry-site/forum.html`. Commit those files and publish them with the rest of the site. The supabase-js version pin is already on the pages and is not part of the patch.
+
+If `git apply --check` fails, the page files have moved. Do not force it. Re-read the three hunks and apply the same edits by hand.
+
+## 5. Check
+
+- Sign in as `mr_jones86@ymail.com`. Admin Sanctuary is still there. After the patch is published, the steward badge still shows on that account's pins.
+- A different account cannot take the username Talon86. The migration blocks it in the database. The patch also says so on the signup form.
 - In Authentication, that user has app metadata role `steward`. If the session is old, sign out and back in once.
 - Post a comment on someone else's note and confirm a mail arrives. The function logs should not show the Resend body on failure.
 
