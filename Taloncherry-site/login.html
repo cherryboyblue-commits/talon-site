@@ -26,7 +26,6 @@
         gtag('config', 'G-GDV4EFN1Q5');
       })();
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -38,13 +37,17 @@
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
         .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
+    <link rel="stylesheet" href="site-tailwind.css">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden" data-parlor-mode="signin">
     <div class="fixed inset-0 z-0 lake-background filter brightness-[0.5] contrast-125"></div>
     <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden h-full w-full"></div>
     <script src="site-atmosphere.js"></script>
     <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
         <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
     </a>
     <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-zinc-950/70 via-zinc-950/40 to-zinc-950/90"></div>
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[30rem] bg-amber-600/15 blur-[150px] pointer-events-none rounded-full"></div>
@@ -96,8 +99,8 @@
             <a href="life.html">Life</a>
             <a href="forum.html" aria-current="page">Parlor</a>
         </nav>
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-600 space-y-4 md:space-y-0 gap-4">
-            <p class="js-copyright">Copyright © 2026 Talon T. Cherry. All Rights Reserved.</p>
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-400 space-y-4 md:space-y-0 gap-4">
+            <p class="js-copyright">Copyright © 1986 Talon T. Cherry. All Rights Reserved.</p>
             <a href="https://venmo.com/Talon-Cherry" target="_blank" rel="noopener noreferrer" class="js-venmo inline-flex items-center gap-2 font-serif-custom text-sm tracking-[0.2em] uppercase text-[#d9ab55] hover:text-amber-300 transition" aria-label="Tip jar — Venmo Talon Cherry (opens in a new tab)">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" class="w-5 h-6" fill="none" aria-hidden="true">
                     <path d="M8 7h12" stroke="#c4a35a" stroke-width="1.6" stroke-linecap="round"/>
@@ -108,7 +111,7 @@
                 </svg>
                 Tip Jar
             </a>
-            <p class="text-zinc-500 js-host-note">Built local. Hosted free via GitHub Pages.</p>
+            <p class="text-zinc-400 js-host-note">Built local. Hosted free via GitHub Pages.</p>
         </div>
         <div class="h-card indie-sr">
             <a class="p-name u-url" href="https://www.taloncherry.com/" tabindex="-1">Talon T. Cherry</a>

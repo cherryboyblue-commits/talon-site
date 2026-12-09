@@ -8,7 +8,6 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <title>Sky preview | Talon T. Cherry</title>
     <meta name="robots" content="noindex, nofollow">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="site-atmosphere.css">
     <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
     <style>
@@ -16,13 +15,17 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         h1 { font-family: 'Instrument Serif', serif; }
     </style>
+    <link rel="stylesheet" href="site-tailwind.css">
 </head>
 <body class="bg-zinc-950 text-zinc-300 min-h-screen">
     <div class="fixed inset-0 z-0 lake-background filter brightness-[0.45] contrast-110"></div>
     <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden"></div>
     <script src="site-atmosphere.js"></script>
     <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
         <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
     </a>
     <main class="relative z-10 max-w-5xl mx-auto px-6 py-12">
         <p class="text-xs uppercase tracking-[0.2em] text-amber-500 mb-3">Local preview</p>

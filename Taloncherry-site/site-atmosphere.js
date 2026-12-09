@@ -299,8 +299,6 @@
         { href: 'forum.html', label: 'Parlor' }
     ];
 
-    var HOLIDAY_KEYS = HOLIDAYS.map(function (holiday) { return holiday.id; });
-
     function nowDate() {
         return clockShift == null ? new Date() : new Date(clockShift);
     }
@@ -757,9 +755,6 @@
         }
         var glow = document.getElementById('sky-glow');
         if (glow && !demoLock) glow.style.opacity = reducedMotion() ? '0' : String(scene.glow || 0);
-        setCabinHoliday(scene.holiday || null);
-        var glass = scene.precip === 'rain' ? 'rain' : (scene.precip === 'snow' ? 'snow' : 'clear');
-        setWindowGlass(glass);
         syncPrecip(scene.precip);
         syncStorm(!!scene.storm);
         syncTouch(scene.touch || '');
@@ -865,32 +860,6 @@
         if (next === 'rain') startRain();
         else if (next === 'snow') startSnow();
         else clearWeather();
-    }
-
-    function setCabinHoliday(key) {
-        var cabin = document.getElementById('cabin-window');
-        var wash = document.getElementById('window-holiday');
-        document.documentElement.setAttribute('data-holiday', key || '');
-        if (cabin) {
-            HOLIDAY_KEYS.forEach(function (name) {
-                cabin.classList.toggle('is-' + name, name === key);
-            });
-        }
-        if (wash) {
-            HOLIDAY_KEYS.forEach(function (name) {
-                wash.classList.toggle('is-' + name, name === key);
-            });
-            wash.classList.toggle('is-on', Boolean(key));
-        }
-    }
-
-    function setWindowGlass(kind) {
-        var pane = document.getElementById('window-glass');
-        if (!pane) return;
-        pane.classList.remove('is-rain', 'is-frost', 'is-clear');
-        if (kind === 'rain') pane.classList.add('is-rain');
-        else if (kind === 'snow') pane.classList.add('is-frost');
-        else pane.classList.add('is-clear');
     }
 
     function flashEl() {

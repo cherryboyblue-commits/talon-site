@@ -37,20 +37,27 @@
     };
   });
 
-  const buffers = {};
-  let current = 0;
+  const audio = document.getElementById("studio-audio") || new Audio();
+  audio.preload = "none";
+  audio.setAttribute("playsinline", "");
+
   let ctx = null;
   let analyser = null;
   let gain = null;
   let freq = null;
   let wave = null;
-  let source = null;
   let playing = false;
-  let startedAt = 0;
-  let pausedAt = 0;
   let seeking = false;
   let loading = false;
   let raf = 0;
+  let playToken = 0;
+  let hashWrites = false;
+  let pinTop = true;
+  let current = 0;
+
+  function absSrc(src) {
+    try { return new URL(src, location.href).href; } catch (err) { return src; }
+  }
 
   function fmt(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
@@ -60,13 +67,13 @@
   }
 
   function duration() {
-    const buf = buffers[tracks[current].src];
-    return buf ? buf.duration : 0;
+    const d = audio.duration;
+    return isFinite(d) ? d : 0;
   }
 
   function position() {
-    if (playing && ctx) return Math.min(duration(), pausedAt + (ctx.currentTime - startedAt));
-    return pausedAt;
+    const t = audio.currentTime;
+    return isFinite(t) ? t : 0;
   }
 
   function ensureContext() {
@@ -78,6 +85,8 @@
     analyser.smoothingTimeConstant = 0.7;
     gain = ctx.createGain();
     gain.gain.value = Number(vol.value);
+    const media = ctx.createMediaElementSource(audio);
+    media.connect(analyser);
     analyser.connect(gain);
     gain.connect(ctx.destination);
     freq = new Uint8Array(analyser.frequencyBinCount);
@@ -85,41 +94,12 @@
     return ctx;
   }
 
-  function decodeBuffer(data) {
-    const copy = data.slice(0);
-    return new Promise(function (resolve, reject) {
-      const result = ctx.decodeAudioData(copy, resolve, reject);
-      if (result && typeof result.then === "function") result.then(resolve, reject);
-    });
-  }
-
-  function loadTrack(src) {
-    if (buffers[src]) return Promise.resolve(buffers[src]);
-    return fetch(src).then(function (res) {
-      if (!res.ok) throw new Error("track missing");
-      return res.arrayBuffer();
-    }).then(function (data) {
-      return decodeBuffer(data);
-    }).then(function (buf) {
-      buffers[src] = buf;
-      return buf;
-    });
-  }
-
-  function stopSource() {
-    if (!source) return;
-    source.onended = null;
-    try { source.stop(); } catch (err) { /* already stopped */ }
-    try { source.disconnect(); } catch (err2) { /* ignore */ }
-    source = null;
-  }
-
   function paintIdle() {
     if (vuL) vuL.style.transform = "scaleY(0.08)";
     if (vuR) vuR.style.transform = "scaleY(0.08)";
     tubes.forEach(function (el) {
       el.style.width = "12%";
-      el.style.opacity = "0.2";
+      el.style.opacity = "0.25";
     });
     if (!canvas) return;
     const g = canvas.getContext("2d");
@@ -169,16 +149,9 @@
   }
 
   function loop() {
-    if (playing && !seeking) {
-      const d = duration();
-      if (d && position() >= d - 0.02) {
-        select(current + 1, true);
-        return;
-      }
-    }
     paintMeters();
     syncClock();
-    raf = requestAnimationFrame(loop);
+    if (playing) raf = requestAnimationFrame(loop);
   }
 
   function setPlayingUi(on) {
@@ -187,77 +160,81 @@
     onair.classList.toggle("is-live", on);
   }
 
-  function startFrom(offset) {
-    const buf = buffers[tracks[current].src];
-    if (!buf || !ctx) return;
-    stopSource();
-    const start = Math.min(Math.max(0, offset), Math.max(0, buf.duration - 0.05));
-    source = ctx.createBufferSource();
-    source.buffer = buf;
-    source.connect(analyser);
-    source.onended = function () {
-      if (!playing) return;
-      if (Math.abs(position() - buf.duration) < 0.25 || position() >= buf.duration - 0.05) {
-        select(current + 1, true);
-      }
-    };
-    pausedAt = start;
-    startedAt = ctx.currentTime;
-    playing = true;
-    source.start(0, start);
-    setPlayingUi(true);
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(loop);
-  }
-
-  function pausePlayback() {
-    if (!playing) return;
-    pausedAt = position();
+  function failPlayback() {
+    loading = false;
     playing = false;
-    stopSource();
     setPlayingUi(false);
+    playBtn.textContent = "Listen";
     paintIdle();
-    syncClock();
   }
 
   function playFrom(offset) {
     ensureContext();
     const track = tracks[current];
+    const token = ++playToken;
+    const startAt = typeof offset === "number" ? offset : position();
     loading = true;
-    setPlayingUi(playing);
     playBtn.textContent = "Loading";
-    return ctx.resume().then(function () {
-      return loadTrack(track.src);
-    }).then(function () {
-      loading = false;
-      startFrom(typeof offset === "number" ? offset : pausedAt);
-    }).catch(function () {
-      loading = false;
-      playing = false;
-      setPlayingUi(false);
-      playBtn.textContent = "Listen";
-    });
+    writeHash(track.slug);
+    if (!audio.src || absSrc(audio.src) !== absSrc(track.src)) {
+      audio.src = track.src;
+    }
+    const dNow = duration();
+    if (startAt > 0.05 && dNow) {
+      try { audio.currentTime = Math.min(startAt, Math.max(0, dNow - 0.05)); } catch (err) { /* not seekable yet */ }
+    }
+    // iOS Safari only honors play() and resume() in the tap's call stack.
+    ctx.resume();
+    const started = audio.play();
+    function seekWhenReady() {
+      if (token !== playToken || !(startAt > 0.05)) return;
+      const d = duration();
+      if (!d) return;
+      try { audio.currentTime = Math.min(startAt, Math.max(0, d - 0.05)); } catch (err2) { /* ignore */ }
+    }
+    if (started && typeof started.then === "function") {
+      started.then(seekWhenReady).catch(function (err) {
+        if (token !== playToken) return;
+        if (err && err.name === "AbortError") return;
+        failPlayback();
+      });
+    }
+  }
+
+  function pausePlayback() {
+    playToken += 1;
+    if (!audio.paused) audio.pause();
+    playing = false;
+    loading = false;
+    setPlayingUi(false);
+    cancelAnimationFrame(raf);
+    paintIdle();
+    syncClock();
   }
 
   function applySeek(sliderValue) {
     const d = duration();
     const ratio = Math.min(1, Math.max(0, Number(sliderValue) / 1000));
     if (!d) {
-      pausedAt = 0;
       syncClock();
       return;
     }
     const t = ratio * d;
-    pausedAt = t;
-    if (playing) startFrom(t);
-    else syncClock();
+    try { audio.currentTime = t; } catch (err) { /* metadata not in yet */ }
+    syncClock();
+  }
+
+  function writeHash(slug) {
+    if (!hashWrites || !slug || !history.replaceState) return;
+    const y = window.scrollY;
+    history.replaceState(null, "", "#" + slug);
+    if (window.scrollY !== y) window.scrollTo(0, y);
   }
 
   function select(index, play) {
     const next = (index + tracks.length) % tracks.length;
     const keepPlay = play === true || (play !== false && playing);
     pausePlayback();
-    pausedAt = 0;
     current = next;
     const track = tracks[current];
     buttons.forEach(function (btn) { btn.classList.remove("is-current"); });
@@ -265,16 +242,53 @@
     nowTitle.textContent = track.title;
     nowIndex.textContent = "Track " + String(current + 1).padStart(2, "0") + " / " + String(tracks.length).padStart(2, "0");
     seek.value = "0";
+    if (!audio.src || absSrc(audio.src) !== absSrc(track.src)) {
+      audio.removeAttribute("src");
+      audio.load();
+    } else {
+      try { audio.currentTime = 0; } catch (err) { /* empty */ }
+    }
     syncClock();
-    if (track.slug && history.replaceState) history.replaceState(null, "", "#" + track.slug);
+    writeHash(track.slug);
     if (keepPlay) playFrom(0);
+    else setPlayingUi(false);
   }
 
   function toggle() {
     if (loading) return;
     if (playing) pausePlayback();
-    else playFrom(pausedAt);
+    else playFrom(position());
   }
+
+  function fieldFocused(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName || "";
+    if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY|AUDIO|VIDEO)$/i.test(tag)) return true;
+    const role = el.getAttribute && el.getAttribute("role");
+    return role === "button" || role === "link" || role === "slider";
+  }
+
+  audio.addEventListener("playing", function () {
+    playing = true;
+    loading = false;
+    setPlayingUi(true);
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  });
+  audio.addEventListener("waiting", function () {
+    if (audio.paused) return;
+    loading = true;
+    playBtn.textContent = "Loading";
+  });
+  audio.addEventListener("durationchange", syncClock);
+  audio.addEventListener("timeupdate", function () {
+    if (!seeking) syncClock();
+  });
+  audio.addEventListener("ended", function () {
+    select(current + 1, true);
+  });
+  audio.addEventListener("error", failPlayback);
 
   playBtn.addEventListener("click", toggle);
   prevBtn.addEventListener("click", function () { select(current - 1, true); });
@@ -301,7 +315,7 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.target && /input|textarea|select/i.test(event.target.tagName)) return;
+    if (fieldFocused(event.target) || fieldFocused(document.activeElement)) return;
     if (event.code === "Space") {
       event.preventDefault();
       toggle();
@@ -311,5 +325,27 @@
 
   const hash = (location.hash || "").replace(/^#/, "");
   const fromHash = tracks.findIndex(function (t) { return t.slug === hash; });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   select(fromHash >= 0 ? fromHash : 0, false);
+  hashWrites = true;
+  function settleTop() {
+    if (pinTop && window.scrollY) window.scrollTo(0, 0);
+  }
+  settleTop();
+  requestAnimationFrame(settleTop);
+  window.addEventListener("load", settleTop);
+  window.addEventListener("pageshow", settleTop);
+  function releasePin() {
+    pinTop = false;
+    hashWrites = true;
+    if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+  }
+  ["wheel", "touchstart", "keydown"].forEach(function (type) {
+    window.addEventListener(type, releasePin, { once: true, passive: true });
+  });
+  setTimeout(function () {
+    settleTop();
+    releasePin();
+  }, 350);
+  paintIdle();
 })();

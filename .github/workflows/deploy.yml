@@ -23,6 +23,9 @@ jobs:
           # Full history so sitemap lastmod is each file's own commit, not the deploy date.
           fetch-depth: 0
 
+      - name: Build Tailwind CSS
+        run: npm ci && npm run build:css
+
       - name: Rebuild writing and life from the archive
         run: node Taloncherry-site/build-content.mjs
 
