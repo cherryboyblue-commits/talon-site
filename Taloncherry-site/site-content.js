@@ -136,7 +136,9 @@
       fillNav(nav, data.footer_nav);
     });
     const meta = document.querySelector('meta[name="description"]');
-    if (meta && ident.description) meta.setAttribute("content", ident.description);
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const isHome = path === "/" || path.toLowerCase() === "/index.html";
+    if (meta && ident.description && isHome) meta.setAttribute("content", ident.description);
     const ld = document.getElementById("site-jsonld") || document.querySelector('script[type="application/ld+json"]');
     if (ld && ident.name) {
       try {

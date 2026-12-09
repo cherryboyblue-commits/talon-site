@@ -21,6 +21,7 @@
     <meta property="og:url" content="https://www.taloncherry.com/writings.html">
     <meta property="og:image" content="https://www.taloncherry.com/Images/Me1.jpg">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/Me1.jpg">
     <script id="site-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -480,15 +481,15 @@
     <div class="fixed inset-0 z-0 lake-background filter brightness-[0.42] contrast-125"></div>
     <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden h-full w-full"></div>
     <script src="site-atmosphere.js"></script>
-    <a class="site-crest-seal" href="index.html" title="The Talon Cherry Seal">
-        <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128">
+    <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
     </a>
     <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-zinc-950/80 via-zinc-950/50 to-zinc-950/90"></div>
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[28rem] bg-amber-600/20 blur-[140px] pointer-events-none rounded-full"></div>
 
     <header class="sub-head">
-        <a class="sub-head-mark" href="index.html" aria-label="Home">Tc</a>
-        <a class="sub-head-meta" href="index.html">Return home</a>
+        <a class="sub-head-mark" href="/" aria-label="Home">Tc</a>
+        <a class="sub-head-meta" href="/">Return home</a>
     </header>
 
     <main class="relative z-10 max-w-6xl mx-auto px-4 md:px-6 py-8">
@@ -535,7 +536,7 @@
 
         <div class="library-scene">
             <div class="shelf-stage">
-                <div class="bookcase" role="img" aria-label="Four antique leather volumes on a library shelf: Cultural, Poetry, Lyrics, and Stories">
+                <div class="bookcase" role="group" aria-label="Four antique leather volumes on a library shelf: Cultural, Poetry, Lyrics, and Stories">
                     <button type="button" class="leather-book" data-key="cultural" aria-label="Open Cultural volume" onclick="openLibraryVolume('cultural')">
                         <span class="sr-only">Cultural</span>
                     </button>
