@@ -651,17 +651,15 @@ html[data-sky-bright="1"] .home-nav a {
     position: relative;
     z-index: 20;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
     max-width: 72rem;
     margin: 0 auto;
-    padding: 0.35rem 1.5rem 0.2rem;
+    padding: 1.05rem 1.5rem 0.95rem;
 }
 .sub-head-mark {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    position: relative;
     font-family: 'Instrument Serif', Georgia, serif;
     font-size: 1.05rem;
     font-weight: 400;
@@ -671,14 +669,22 @@ html[data-sky-bright="1"] .home-nav a {
     text-decoration: none;
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
 }
+.sub-head-mark::before,
+.sub-head-meta::before {
+    content: "";
+    position: absolute;
+    left: -0.35rem;
+    right: -0.35rem;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+}
 .sub-head-mark:hover,
 .sub-head-mark:focus-visible {
     color: #f4e6c4;
 }
 .sub-head-meta {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
+    position: relative;
     font-size: 0.62rem;
     font-weight: 400;
     letter-spacing: 0.28em;
