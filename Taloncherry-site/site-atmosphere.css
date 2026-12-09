@@ -241,7 +241,8 @@
    element and N viewport-heights, so a square plate still meets every edge.
    Phone birthday uses auto 146% (the height), which is the same idea on a
    tall screen and keeps the cake above the album card. Percent positions
-   stay inside 0–100 so the extra image hangs off the edges. */
+   stay inside 0–100 so the extra image hangs off the edges.
+   Shorter phones pin the menu, so a later rule slides that same crop down. */
 @media (max-width: 540px) and (orientation: portrait) {
     .lake-shot[data-sky-file="lake christmas.jpg"] {
         background-size: max(100%, 130vh) auto;
@@ -278,6 +279,28 @@
     .lake-shot[data-sky-file="lake fourth.jpg"] {
         background-size: max(100%, 118vh) auto;
         background-position: center 28%;
+    }
+}
+/* Below about 800px the home stack stops centering and the menu sits at a
+   fixed pixel height, so bottom-aligning the 146% crop lifts the cake into
+   the links. The candle line is 60.4% down the square. calc(Tpx - 60.4% of
+   the image height) pins that line just under the last menu row. T follows
+   how many rows the nav wraps to. The wider phones use 152% so the picture
+   still covers the bottom. Tall phones keep center 100%. */
+@media (max-width: 329px) and (orientation: portrait) and (max-height: 819px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-position: center calc(367px - 88.184vh);
+    }
+}
+@media (min-width: 330px) and (max-width: 439px) and (orientation: portrait) and (max-height: 779px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-position: center calc(333px - 88.184vh);
+    }
+}
+@media (min-width: 440px) and (max-width: 540px) and (orientation: portrait) and (max-height: 759px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: auto 152%;
+        background-position: center calc(306px - 91.808vh);
     }
 }
 @media (min-width: 541px) and (max-width: 1099px) and (orientation: portrait) {
