@@ -562,16 +562,26 @@
         waiters.forEach(function (fn) { fn(); });
     }
 
+    var warmImages = {};
+
     function loadImage(url) {
+        if (warmImages[url]) return Promise.resolve(true);
         return new Promise(function (resolve) {
             var img = new Image();
             var settled = false;
             function finish(ok) {
                 if (settled) return;
                 settled = true;
+                if (ok) warmImages[url] = img;
                 resolve(ok);
             }
-            img.onload = function () { finish(true); };
+            img.onload = function () {
+                if (typeof img.decode === 'function') {
+                    img.decode().then(function () { finish(true); }, function () { finish(true); });
+                } else {
+                    finish(true);
+                }
+            };
             img.onerror = function () { finish(false); };
             img.src = url;
             setTimeout(function () { finish(false); }, FETCH_MS);
@@ -647,6 +657,38 @@
         if (top) top.style.opacity = String(opacity);
     }
 
+    function revealPane(pane, prev, token) {
+        function apply() {
+            if (token !== loadToken) return;
+            pane.classList.add('is-on');
+            if (prev && prev !== pane) prev.classList.remove('is-on');
+        }
+        if (reducedMotion()) {
+            pane.style.transition = 'none';
+            apply();
+            return;
+        }
+        // The JPEG is already decoded. Paint it once while this pane is
+        // still invisible so that upload does not fall inside the crossfade.
+        pane.style.transition = 'none';
+        pane.style.opacity = '0.001';
+        pane.getBoundingClientRect();
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                if (token !== loadToken) {
+                    pane.style.transition = '';
+                    pane.style.opacity = '';
+                    return;
+                }
+                pane.style.transition = '';
+                pane.style.opacity = '0';
+                pane.getBoundingClientRect();
+                apply();
+                pane.style.opacity = '';
+            });
+        });
+    }
+
     function renderScene(scene) {
         var sky = ensureStage();
         if (!sky) {
@@ -685,9 +727,7 @@
             paintShot(shots[0], baseName, baseName ? 1 : 0);
             paintShot(shots[1], blendName, blendName ? scene.blendOpacity : 0);
             var prev = sky.querySelector('.lake-pane.is-on');
-            if (reducedMotion()) pane.style.transition = 'none';
-            pane.classList.add('is-on');
-            if (prev && prev !== pane) prev.classList.remove('is-on');
+            revealPane(pane, prev, token);
             paneIndex = nextPane;
             shownKey = key;
             applyOverlays(scene, baseName);

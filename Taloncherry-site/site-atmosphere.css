@@ -237,18 +237,19 @@
 }
 
 /* Home stacks the name, tagline, menu, and album over the middle.
-   Each override is at least `cover`: max(100%, Nvh) is the wider of the
-   element and N viewport-heights, so a square plate still meets every edge
-   on a short or wide window. Percent positions stay inside 0–100 so the
-   extra image hangs off the edges instead of opening a gap. */
+   Each override is at least cover. max(100%, Nvh) is the wider of the
+   element and N viewport-heights, so a square plate still meets every edge.
+   Phone birthday uses auto 146% (the height), which is the same idea on a
+   tall screen and keeps the cake above the album card. Percent positions
+   stay inside 0–100 so the extra image hangs off the edges. */
 @media (max-width: 540px) and (orientation: portrait) {
     .lake-shot[data-sky-file="lake christmas.jpg"] {
-        background-size: max(100%, 140vh) auto;
-        background-position: 42% 100%;
+        background-size: max(100%, 130vh) auto;
+        background-position: 36% 98%;
     }
     .lake-shot[data-sky-file="lake new year.jpg"] {
-        background-size: max(100%, 108vh) auto;
-        background-position: 92% 100%;
+        background-size: max(100%, 110vh) auto;
+        background-position: 76% 100%;
     }
     .lake-shot[data-sky-file="lake thanksgiving.jpg"] {
         background-size: max(100%, 124vh) auto;
@@ -267,7 +268,7 @@
         background-position: center 0%;
     }
     .lake-shot[data-sky-file="lake birthday.jpg"] {
-        background-size: max(100%, 146vh) auto;
+        background-size: auto 146%;
         background-position: center 100%;
     }
     .lake-shot[data-sky-file="lake halloween.jpg"] {
@@ -285,8 +286,8 @@
         background-position: center 100%;
     }
     .lake-shot[data-sky-file="lake new year.jpg"] {
-        background-size: max(100%, 109vh) auto;
-        background-position: 74% 100%;
+        background-size: cover;
+        background-position: 70% center;
     }
     .lake-shot[data-sky-file="lake birthday.jpg"] {
         background-size: max(160%, 100vh) auto;
