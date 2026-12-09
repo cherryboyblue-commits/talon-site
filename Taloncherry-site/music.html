@@ -20,10 +20,13 @@
     <meta property="og:title" content="Music by Talon Cherry | The Keeper of Her Shadow">
     <meta property="og:description" content="Official music of Talon T. Cherry: acoustic originals and The Keeper of Her Shadow.">
     <meta property="og:url" content="https://www.taloncherry.com/music.html">
-    <meta property="og:image" content="https://www.taloncherry.com/Images/Me1.jpg">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Music by Talon Cherry | The Keeper of Her Shadow">
-    <meta name="twitter:image" content="https://www.taloncherry.com/Images/Me1.jpg">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
     <script id="site-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -93,8 +96,7 @@
         gtag('config', 'G-GDV4EFN1Q5');
       })();
     </script>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="site-tailwind.css">
     <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="site-atmosphere.css">
@@ -111,13 +113,17 @@
 
         /* Rotatable Analog Knob Styling */
         .radio-knob {
+            appearance: none;
+            -webkit-appearance: none;
             width: 72px;
             height: 72px;
+            padding: 0;
             background: radial-gradient(circle, #3d2417 0%, #1c100a 80%, #0d0704 100%);
             border: 3px solid #573723;
             border-radius: 50%;
             position: relative;
             cursor: pointer;
+            color: inherit;
             box-shadow: 0 8px 20px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.15);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -149,7 +155,10 @@
     <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden h-full w-full"></div>
     <script src="site-atmosphere.js"></script>
     <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
         <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
     </a>
     <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-zinc-950/70 via-zinc-950/40 to-zinc-950/90"></div>
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[30rem] bg-amber-600/15 blur-[150px] pointer-events-none rounded-full"></div>
@@ -199,11 +208,11 @@
                         <!-- Interactive Turn Knob & Clickable Scale -->
                         <div class="flex items-center space-x-4">
                             <div class="text-right hidden sm:block">
-                                <span class="text-[10px] font-mono text-zinc-500 block uppercase">Turn Dial</span>
+                                <span class="text-[10px] font-mono text-zinc-400 block uppercase">Turn Dial</span>
                                 <span id="dial-hint" class="text-[10px] text-amber-500 font-mono">3 Stations</span>
                             </div>
                             <!-- Rotatable Physical Knob -->
-                            <div id="tuner-knob" class="radio-knob" onclick="rotateKnob()" title="Click to turn dial"></div>
+                            <button type="button" id="tuner-knob" class="radio-knob" title="Turn the radio dial" aria-label="Turn the radio dial"></button>
                         </div>
                     </div>
 
@@ -213,7 +222,7 @@
                     </div>
 
                     <!-- Broadcast Status Indicator -->
-                    <div class="mt-4 flex justify-between items-center px-2 text-xs font-mono text-zinc-500">
+                    <div class="mt-4 flex justify-between items-center px-2 text-xs font-mono text-zinc-400">
                         <span class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                             <span id="broadcast-status">Live Signal Locked</span>
@@ -235,7 +244,7 @@
                     <div>
                         <div class="flex justify-between items-center mb-4 pb-3 border-b border-zinc-800/80">
                             <span class="font-serif-custom text-xs uppercase tracking-[0.2em] text-amber-500/90 font-semibold" data-site="music.journal_kicker">Station Log & Notes</span>
-                            <span id="journal-date" class="text-[10px] font-mono text-zinc-500">ARCHIVE 01</span>
+                            <span id="journal-date" class="text-[10px] font-mono text-zinc-400">ARCHIVE 01</span>
                         </div>
 
                         <h2 id="journal-title" class="font-serif-custom text-2xl text-zinc-100 mb-3 tracking-wide">
@@ -248,7 +257,7 @@
                     </div>
 
                     <div class="mt-8 pt-4 border-t border-zinc-900 text-center">
-                        <p class="text-[11px] text-zinc-600 font-mono tracking-wider" data-site="music.broadcast_note">
+                        <p class="text-[11px] text-zinc-400 font-mono tracking-wider" data-site="music.broadcast_note">
                             Broadcasted from the desk by the window. Click knob to tune.
                         </p>
                     </div>
@@ -297,8 +306,8 @@
             <a href="life.html">Life</a>
             <a href="forum.html">Parlor</a>
         </nav>
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-600 space-y-4 md:space-y-0 gap-4">
-            <p class="js-copyright">Copyright © 2026 Talon T. Cherry. All Rights Reserved.</p>
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-400 space-y-4 md:space-y-0 gap-4">
+            <p class="js-copyright">Copyright © 1986 Talon T. Cherry. All Rights Reserved.</p>
             <a href="https://venmo.com/Talon-Cherry" target="_blank" rel="noopener noreferrer" class="js-venmo inline-flex items-center gap-2 font-serif-custom text-sm tracking-[0.2em] uppercase text-[#d9ab55] hover:text-amber-300 transition" aria-label="Tip jar — Venmo Talon Cherry (opens in a new tab)">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" class="w-5 h-6" fill="none" aria-hidden="true">
                     <path d="M8 7h12" stroke="#c4a35a" stroke-width="1.6" stroke-linecap="round"/>
@@ -309,7 +318,7 @@
                 </svg>
                 <span class="js-venmo-label">Tip Jar</span>
             </a>
-            <p class="text-zinc-500 js-host-note">Built local. Hosted free via GitHub Pages.</p>
+            <p class="text-zinc-400 js-host-note">Built local. Hosted free via GitHub Pages.</p>
         </div>
         <aside id="webmentions" class="webmentions" hidden></aside>
         <p class="cookie-aside">We use Google Analytics just to see if anyone is reading this, or if I'm shouting into the void.</p>
@@ -365,6 +374,9 @@
                 hint.textContent = stations.length + (stations.length === 1 ? ' Station' : ' Stations');
             }
         }
+
+        const tunerKnob = document.getElementById('tuner-knob');
+        if (tunerKnob) tunerKnob.addEventListener('click', rotateKnob);
 
         function rotateKnob() {
             if (!stations.length) return;

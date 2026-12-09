@@ -1,0 +1,10 @@
+{
+  "name": "talon-site",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i tailwind.src.css -o Taloncherry-site/site-tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

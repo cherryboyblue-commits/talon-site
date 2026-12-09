@@ -24,14 +24,17 @@
     <meta property="og:title" content="Talon Cherry | Official Site of Talon T. Cherry">
     <meta property="og:description" content="Musician, writer, and artist Talon T. Cherry. Official site. Not affiliated with any tobacco brand.">
     <meta property="og:url" content="https://www.taloncherry.com/">
-    <meta property="og:image" content="https://www.taloncherry.com/Images/Me1.jpg">
-    <meta property="og:image:alt" content="Portrait of Talon T. Cherry, musician and writer">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
     <meta property="profile:first_name" content="Talon">
     <meta property="profile:last_name" content="Cherry">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Talon Cherry | Official Site of Talon T. Cherry">
     <meta name="twitter:description" content="Official site of musician and writer Talon T. Cherry. Not a tobacco brand.">
-    <meta name="twitter:image" content="https://www.taloncherry.com/Images/Me1.jpg">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
     <script id="site-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -198,7 +201,10 @@
     <div id="rain-container" class="fixed-sky rain-layer"></div>
     <script src="site-atmosphere.js"></script>
     <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
         <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
     </a>
     <div class="home-veil" aria-hidden="true"></div>
 
@@ -370,6 +376,7 @@
         <h2 data-site="home.mail_title">Leave a word</h2>
         <p class="mail-bag-blurb" data-site="home.mail_blurb">Notes, hellos, and honest mail. I’ll read what you send.</p>
         <form id="mail-bag-form" action="https://formspree.io/f/mdeoeaze" method="POST" class="mail-bag-form">
+            <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
             <label>
                 <span class="sr-only">Name</span>
                 <input type="text" name="name" required autocomplete="name" placeholder="Name">
@@ -406,7 +413,7 @@
             <a href="life.html">Life</a>
             <a href="forum.html">Parlor</a>
         </nav>
-        <p class="js-copyright">Copyright © 2026 Talon T. Cherry. All Rights Reserved.</p>
+        <p class="js-copyright">Copyright © 1986 Talon T. Cherry. All Rights Reserved.</p>
         <aside id="webmentions" class="webmentions" hidden></aside>
         <p class="cookie-aside">We use Google Analytics just to see if anyone is reading this, or if I'm shouting into the void.</p>
     </footer>

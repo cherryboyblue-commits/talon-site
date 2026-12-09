@@ -19,9 +19,12 @@
     <meta property="og:title" content="Writings by Talon Cherry | Poetry, Lyrics &amp; Stories">
     <meta property="og:description" content="Poetry, lyrics, essays, and stories by musician and writer Talon T. Cherry.">
     <meta property="og:url" content="https://www.taloncherry.com/writings.html">
-    <meta property="og:image" content="https://www.taloncherry.com/Images/Me1.jpg">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://www.taloncherry.com/Images/Me1.jpg">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
     <script id="site-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -74,7 +77,7 @@
         gtag('config', 'G-GDV4EFN1Q5');
       })();
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="site-tailwind.css">
     <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="site-atmosphere.css">
@@ -164,6 +167,10 @@
         }
         body.is-reading .open-book-layer {
             display: flex;
+            z-index: 50;
+        }
+        body.is-reading #sky-locate {
+            visibility: hidden;
         }
 
         .folio {
@@ -475,6 +482,22 @@
             #page-measure {
                 padding: 1.15rem 1.05rem 0.35rem 1.1rem;
             }
+            body.is-reading .site-foot {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 60;
+                margin-top: 0;
+                background: rgba(9, 9, 11, 0.96);
+                padding-top: 0.45rem;
+                padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+            }
+            body.is-reading .open-book-layer {
+                bottom: var(--reader-foot, 9rem);
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -488,7 +511,10 @@
     <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden h-full w-full"></div>
     <script src="site-atmosphere.js"></script>
     <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
         <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
     </a>
     <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-zinc-950/80 via-zinc-950/50 to-zinc-950/90"></div>
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[28rem] bg-amber-600/20 blur-[140px] pointer-events-none rounded-full"></div>
@@ -558,7 +584,7 @@
                 </div>
             </div>
         </div>
-        <p class="text-center text-[11px] font-mono text-zinc-500 mt-6 tracking-widest" data-site="writing.hint">Hover a volume • Click to open • Swipe or ← → to turn pages</p>
+        <p class="text-center text-[11px] font-mono text-zinc-400 mt-6 tracking-widest" data-site="writing.hint">Hover a volume • Click to open • Swipe or ← → to turn pages</p>
     </main>
 
     <div class="open-book-layer h-entry" id="open-book-layer" aria-hidden="true">
@@ -568,7 +594,7 @@
             <a class="u-url indie-sr" href="https://www.taloncherry.com/writings.html" tabindex="-1">https://www.taloncherry.com/writings.html</a>
             <a class="p-author h-card indie-sr" href="https://www.taloncherry.com/" tabindex="-1">Talon T. Cherry</a>
             <a class="indie-sr" href="https://fed.brid.gy/" tabindex="-1">https://fed.brid.gy/</a>
-            <span class="text-[10px] font-mono text-zinc-500 tracking-widest hidden sm:inline">ESC closes</span>
+            <span class="text-[10px] font-mono text-zinc-400 tracking-widest hidden sm:inline">ESC closes</span>
         </div>
 
         <div class="folio e-content" id="folio">
@@ -606,8 +632,8 @@
             <a href="life.html">Life</a>
             <a href="forum.html">Parlor</a>
         </nav>
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-600 space-y-4 md:space-y-0 gap-4">
-            <p class="js-copyright">Copyright © 2026 Talon T. Cherry. All Rights Reserved.</p>
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-400 space-y-4 md:space-y-0 gap-4">
+            <p class="js-copyright">Copyright © 1986 Talon T. Cherry. All Rights Reserved.</p>
             <a href="https://venmo.com/Talon-Cherry" target="_blank" rel="noopener noreferrer" class="js-venmo inline-flex items-center gap-2 font-serif-custom text-sm tracking-[0.2em] uppercase text-[#d9ab55] hover:text-amber-300 transition" aria-label="Tip jar — Venmo Talon Cherry (opens in a new tab)">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" class="w-5 h-6" fill="none" aria-hidden="true">
                     <path d="M8 7h12" stroke="#c4a35a" stroke-width="1.6" stroke-linecap="round"/>
@@ -618,7 +644,7 @@
                 </svg>
                 Tip Jar
             </a>
-            <p class="text-zinc-500 js-host-note">Built local. Hosted free via GitHub Pages.</p>
+            <p class="text-zinc-400 js-host-note">Built local. Hosted free via GitHub Pages.</p>
         </div>
         <aside id="webmentions" class="webmentions" hidden></aside>
         <p class="cookie-aside">We use Google Analytics just to see if anyone is reading this, or if I'm shouting into the void.</p>
@@ -627,15 +653,10 @@
     <script src="site-content.js?v=radio"></script>
     <script src="indieweb.js"></script>
     <script src="library_data.js"></script>
-    <script src="content-archive.js"></script>
     <script>
-        const writingsReady = (typeof libraryData === 'undefined' || !window.ContentArchive)
-            ? Promise.resolve()
-            : ContentArchive.loadWritings(libraryData).then(function (library) {
-                Object.keys(library).forEach(function (key) {
-                    libraryData[key] = library[key];
-                });
-            });
+        /* library_data.js is rebuilt by build-content.mjs in the Pages deploy,
+           so pieces added through the CMS show up after that commit deploys. */
+        const writingsReady = Promise.resolve();
         let pages = [];
         let pageCursor = 0;
         let flipping = false;
@@ -645,6 +666,15 @@
 
         function isPhoneReader() {
             return phoneQuery.matches;
+        }
+
+        function fitReader() {
+            const foot = document.querySelector('footer.site-foot');
+            if (!isPhoneReader() || !document.body.classList.contains('is-reading') || !foot) {
+                document.documentElement.style.removeProperty('--reader-foot');
+                return;
+            }
+            document.documentElement.style.setProperty('--reader-foot', foot.offsetHeight + 'px');
         }
 
         function pageStep() {
@@ -1226,6 +1256,7 @@
             document.getElementById('volume-label').textContent = libraryData[bookKey].title;
             document.body.classList.add('is-reading');
             document.getElementById('open-book-layer').setAttribute('aria-hidden', 'false');
+            fitReader();
             history.replaceState(null, '', '#' + bookKey);
             if (document.fonts && document.fonts.ready) {
                 try { await document.fonts.ready; } catch (err) {}
@@ -1233,11 +1264,13 @@
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             pages = buildPages(bookKey);
             renderSpread();
+            fitReader();
         }
 
         function closeVolume() {
             currentBookKey = null;
             document.body.classList.remove('is-reading');
+            fitReader();
             document.getElementById('open-book-layer').setAttribute('aria-hidden', 'true');
             document.querySelectorAll('.leather-book').forEach((el) => el.classList.remove('is-pulling'));
             playBookToShelf();
@@ -1304,7 +1337,10 @@
         }
         window.addEventListener('resize', () => {
             clearTimeout(reflowTimer);
-            reflowTimer = setTimeout(reflowReader, 200);
+            reflowTimer = setTimeout(function () {
+                fitReader();
+                reflowReader();
+            }, 200);
         });
         if (phoneQuery.addEventListener) {
             phoneQuery.addEventListener('change', reflowReader);
