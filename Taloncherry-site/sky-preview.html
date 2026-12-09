@@ -31,20 +31,20 @@
         <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </main>
     <script>
-        const skies = [
-            ['day', 'Clear day'],
-            ['night', 'Clear night'],
-            ['rain-day', 'Rainy day'],
-            ['rain-night', 'Rainy night'],
-            ['snow-day', 'Snowy day'],
-            ['snow-night', 'Snowy night'],
-            ['halloween', 'Halloween'],
-            ['thanksgiving', 'Thanksgiving'],
-            ['christmas', 'Christmas'],
-            ['new-year', 'New Year'],
-            ['fourth', 'Fourth of July'],
-            ['easter', 'Easter']
-        ];
+        const skies = (window.TalonSky && TalonSky.presets || [
+            { key: 'day', label: 'Clear day' },
+            { key: 'night', label: 'Clear night' },
+            { key: 'rain-day', label: 'Rainy day' },
+            { key: 'rain-night', label: 'Rainy night' },
+            { key: 'snow-day', label: 'Snowy day' },
+            { key: 'snow-night', label: 'Snowy night' },
+            { key: 'halloween', label: 'Halloween' },
+            { key: 'thanksgiving', label: 'Thanksgiving' },
+            { key: 'christmas', label: 'Christmas' },
+            { key: 'new-year', label: 'New Year' },
+            { key: 'fourth', label: 'Fourth of July' },
+            { key: 'easter', label: 'Easter' }
+        ]).map(function (preset) { return [preset.key, preset.label]; });
         const pages = [
             ['index.html', 'Home'],
             ['music.html', 'Radio'],
