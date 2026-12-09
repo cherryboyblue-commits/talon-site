@@ -236,36 +236,66 @@
     50% { opacity: 0.9; transform: scale(1); }
 }
 
-/* Phones are tall, so cover/center slices the sides off square artwork.
-   Shift each picture so the part that matters stays in the frame.
-   Desktop framing is unchanged. */
-@media (max-width: 540px) {
+/* Home puts the name, tagline, menu, and album over the middle of the screen.
+   These framings keep each picture's subject in the open sky around that stack.
+   Desktop holiday art stays cover/center except the birthday, whose cake sits
+   in the lower middle and would otherwise hide behind the album card. */
+@media (min-width: 541px) and (max-width: 1099px) {
     .lake-shot[data-sky-file="lake christmas.jpg"] {
-        background-size: auto 158%;
-        background-position: center 46%;
+        background-size: auto 70%;
+        background-position: center 0%;
     }
     .lake-shot[data-sky-file="lake new year.jpg"] {
-        background-position: 100% center;
+        background-size: auto 68%;
+        background-position: 80% 0%;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: 165% auto;
+        background-position: 10% 68%;
+    }
+}
+@media (min-width: 1100px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: 170% auto;
+        background-position: 8% 60%;
+    }
+}
+@media (max-width: 540px) {
+    .lake-shot[data-sky-file="lake christmas.jpg"] {
+        background-size: auto 56%;
+        background-position: center 24%;
+    }
+    .lake-shot[data-sky-file="lake new year.jpg"] {
+        background-size: auto 64%;
+        background-position: 88% 0%;
+    }
+    .lake-shot[data-sky-file="lake thanksgiving.jpg"] {
+        background-size: auto 124%;
+        background-position: 58% 100%;
     }
     .lake-shot[data-sky-file="lake easter.jpg"],
     .lake-shot[data-sky-file="easter.jpg"] {
-        background-position: 12% center;
-    }
-    .lake-shot[data-sky-file="lake thanksgiving.jpg"] {
-        background-size: 100% auto;
-        background-position: center 70%;
+        background-position: 18% 42%;
     }
     .lake-shot[data-sky-file="lake valentines.jpg"] {
-        background-size: auto 142%;
-        background-position: center 82%;
+        background-size: auto 118%;
+        background-position: center 78%;
     }
     .lake-shot[data-sky-file="lake st patricks.jpg"] {
-        background-size: 100% auto;
-        background-position: center 28%;
+        background-size: auto 108%;
+        background-position: center 0%;
     }
     .lake-shot[data-sky-file="lake birthday.jpg"] {
-        background-size: auto 155%;
+        background-size: auto 146%;
         background-position: center 100%;
+    }
+    .lake-shot[data-sky-file="lake halloween.jpg"] {
+        background-size: auto 92%;
+        background-position: center 0%;
+    }
+    .lake-shot[data-sky-file="lake fourth.jpg"] {
+        background-size: auto 118%;
+        background-position: center 28%;
     }
 }
 
