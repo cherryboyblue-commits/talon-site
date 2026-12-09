@@ -99,7 +99,7 @@
     if (vuR) vuR.style.transform = "scaleY(0.08)";
     tubes.forEach(function (el) {
       el.style.width = "12%";
-      el.style.opacity = "0.2";
+      el.style.opacity = "0.25";
     });
     if (!canvas) return;
     const g = canvas.getContext("2d");
@@ -176,33 +176,29 @@
     loading = true;
     playBtn.textContent = "Loading";
     writeHash(track.slug);
-    function begin() {
-      if (token !== playToken) return Promise.resolve();
-      const d = duration();
-      if (d) {
-        const maxT = Math.max(0, d - 0.05);
-        try { audio.currentTime = Math.min(Math.max(0, startAt), maxT); } catch (err) { /* not seekable yet */ }
-      }
-      return ctx.resume().then(function () {
-        if (token !== playToken) return null;
-        return audio.play();
-      });
-    }
     if (!audio.src || absSrc(audio.src) !== absSrc(track.src)) {
       audio.src = track.src;
-      audio.load();
-      const ready = function () {
-        audio.removeEventListener("canplay", ready);
-        begin().catch(function () {
-          if (token === playToken) failPlayback();
-        });
-      };
-      audio.addEventListener("canplay", ready);
-      return;
     }
-    begin().catch(function () {
-      if (token === playToken) failPlayback();
-    });
+    const dNow = duration();
+    if (startAt > 0.05 && dNow) {
+      try { audio.currentTime = Math.min(startAt, Math.max(0, dNow - 0.05)); } catch (err) { /* not seekable yet */ }
+    }
+    // iOS Safari only honors play() and resume() in the tap's call stack.
+    ctx.resume();
+    const started = audio.play();
+    function seekWhenReady() {
+      if (token !== playToken || !(startAt > 0.05)) return;
+      const d = duration();
+      if (!d) return;
+      try { audio.currentTime = Math.min(startAt, Math.max(0, d - 0.05)); } catch (err2) { /* ignore */ }
+    }
+    if (started && typeof started.then === "function") {
+      started.then(seekWhenReady).catch(function (err) {
+        if (token !== playToken) return;
+        if (err && err.name === "AbortError") return;
+        failPlayback();
+      });
+    }
   }
 
   function pausePlayback() {
