@@ -55,12 +55,19 @@
     </script>
     <script id="site-chapters-jsonld" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ItemList","@id":"https://www.taloncherry.com/life.html#chapters","name":"Chapters from the life of Talon Cherry","numberOfItems":8,"itemListOrder":"https://schema.org/ItemListOrderAscending","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Chapter","name":"The Old Life","url":"https://www.taloncherry.com/My%20Life/The%20old%20life.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":2,"item":{"@type":"Chapter","name":"The New Life","url":"https://www.taloncherry.com/My%20Life/The%20New%20Life.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":3,"item":{"@type":"Chapter","name":"Faith","url":"https://www.taloncherry.com/My%20Life/Faith.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":4,"item":{"@type":"Chapter","name":"Family and Friends","url":"https://www.taloncherry.com/My%20Life/Family%20and%20Friends.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":5,"item":{"@type":"Chapter","name":"Jayden","url":"https://www.taloncherry.com/My%20Life/Jayden.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":6,"item":{"@type":"Chapter","name":"Katelyn","url":"https://www.taloncherry.com/My%20Life/Katelyn.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":7,"item":{"@type":"Chapter","name":"Brittany","url":"https://www.taloncherry.com/My%20Life/Britanny.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}},{"@type":"ListItem","position":8,"item":{"@type":"Chapter","name":"Truitt","url":"https://www.taloncherry.com/My%20Life/truitt.txt","author":{"@id":"https://www.taloncherry.com/#person"},"about":{"@id":"https://www.taloncherry.com/#person"}}}]}]}
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-GDV4EFN1Q5');
+      (function () {
+        var host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '0.0.0.0' || host.endsWith('.localhost') || location.protocol === 'file:') return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-GDV4EFN1Q5');
+      })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
