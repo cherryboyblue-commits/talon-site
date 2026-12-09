@@ -203,12 +203,7 @@
   };
 
   window.parlorBadgeForProfile = function (row) {
-    const custom = window.parlorFormatBadge(row && row.badge);
-    if (custom) return custom;
-    const handle = window.parlorNormalizeUsername(row && row.username).toLowerCase();
-    const adminHandle = String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase();
-    if (handle && handle === adminHandle) return "steward";
-    return "";
+    return window.parlorFormatBadge(row && row.badge);
   };
   window.parlorResolveBadge = function (userId, author, avatarMap) {
     const key = String(userId || "");
@@ -351,10 +346,8 @@
   window.parlorIsAdmin = function (user) {
     if (!user) return false;
     if (window.parlorIsAdminEmail(user)) return true;
-    const needle = String(window.PARLOR_ADMIN_HANDLE || "Talon86").toLowerCase();
-    const meta = user.user_metadata || {};
-    const handle = window.parlorNormalizeUsername(meta.username || meta.display_name || meta.name).toLowerCase();
-    return handle === needle;
+    const role = String((user.app_metadata && user.app_metadata.role) || "").toLowerCase();
+    return role === "steward" || role === "admin";
   };
 
   window.parlorStampAdminIdentity = async function (client, user) {

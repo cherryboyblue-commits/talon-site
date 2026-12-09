@@ -90,10 +90,18 @@ Deno.serve(async (req) => {
     const supabaseUrl = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const resendKey = Deno.env.get("RESEND_API_KEY") || "";
-    const notifySecret = Deno.env.get("NOTIFY_SECRET") || "";
     if (!supabaseUrl || !serviceRoleKey) {
       return json(500, { ok: false, error: "Mail could not be sent." });
     }
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    // The shared secret lives only in Vault (notify_parlor_secret). The reader
+    // function is executable by service_role only.
+    const { data: vaultSecret, error: secretErr } = await supabase.rpc("parlor_notify_secret");
+    const notifySecret = secretErr ? "" : asText(vaultSecret);
     if (!resendKey || !notifySecret) {
       return json(500, { ok: false, error: "Mail could not be sent." });
     }
@@ -122,10 +130,6 @@ Deno.serve(async (req) => {
     if (!commentId) {
       return json(200, { ok: true, skipped: "no_record" });
     }
-
-    const supabase = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
 
     const { data: stored, error: commentErr } = await supabase
       .from("parlor_comments")

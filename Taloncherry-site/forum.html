@@ -369,8 +369,8 @@
         }
 
         function isStewardPin(record) {
-            const author = String((record && record.author) || '').toLowerCase();
-            if (author === 'talon86') return true;
+            const badge = String((record && record.badge) || '').trim().toLowerCase();
+            if (badge === 'steward') return true;
             return Boolean(isAdmin && currentUser && record && record.userId && record.userId === currentUser.id);
         }
 
@@ -738,7 +738,7 @@
                 badgeBtn.textContent = 'Set badge';
                 tools.append(badgeField, badgeBtn);
                 const selfId = currentUser && currentUser.id;
-                const isSteward = String(row.username || '').toLowerCase() === 'talon86';
+                const isSteward = String(row.badge || '').trim().toLowerCase() === 'steward';
                 if (allowRevoke && !isSteward && row.user_id !== selfId && !row.revoked) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
