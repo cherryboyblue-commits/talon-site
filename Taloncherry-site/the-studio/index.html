@@ -15,12 +15,19 @@
     <link rel="me" href="https://web.brid.gy/taloncherry.com">
     <link rel="webmention" href="https://webmention.io/taloncherry.com/webmention">
     <link rel="pingback" href="https://webmention.io/taloncherry.com/xmlrpc">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-GDV4EFN1Q5');
+      (function () {
+        var host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '0.0.0.0' || host.endsWith('.localhost') || location.protocol === 'file:') return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-GDV4EFN1Q5');
+      })();
     </script>
     <link rel="stylesheet" href="/indieweb.css">
     <link rel="stylesheet" href="/site-widgets.css?v=crest-corner">

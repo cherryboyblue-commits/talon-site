@@ -6,12 +6,19 @@
     <title>Members Directory | Talon T. Cherry</title>
     <link rel="canonical" href="https://www.taloncherry.com/directory.html">
     <meta name="robots" content="noindex, nofollow">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-GDV4EFN1Q5');
+      (function () {
+        var host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '0.0.0.0' || host.endsWith('.localhost') || location.protocol === 'file:') return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-GDV4EFN1Q5');
+      })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
