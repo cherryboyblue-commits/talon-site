@@ -5,6 +5,398 @@
     background-repeat: no-repeat;
 }
 
+/* Two stacked panes so a new scene can fade in over the old one. */
+.lake-pane {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 720ms ease;
+}
+.lake-pane.is-on {
+    opacity: 1;
+}
+.lake-shot {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+}
+.lake-shot-top {
+    transition: opacity 1.8s linear;
+}
+.sky-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+.sky-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.8s linear;
+    background:
+        radial-gradient(ellipse 110% 62% at 50% 108%, rgba(255, 132, 64, 0.42), transparent 64%),
+        linear-gradient(180deg, rgba(255, 176, 110, 0.2), rgba(90, 48, 96, 0.08) 38%, transparent 70%);
+}
+.sky-veil {
+    opacity: 0;
+    transition: opacity 720ms ease;
+}
+.sky-veil.is-overcast {
+    opacity: 1;
+    background: rgba(72, 80, 90, 0.42);
+}
+.sky-veil.is-fog {
+    opacity: 1;
+    background:
+        radial-gradient(ellipse 80% 46% at 18% 42%, rgba(210, 218, 222, 0.55), transparent 64%),
+        radial-gradient(ellipse 70% 42% at 78% 58%, rgba(186, 196, 204, 0.48), transparent 66%),
+        linear-gradient(180deg, rgba(176, 186, 194, 0.22), rgba(210, 216, 220, 0.34) 70%, rgba(160, 170, 178, 0.2));
+    animation: sky-fog-drift 56s ease-in-out infinite alternate;
+}
+@keyframes sky-fog-drift {
+    from { transform: translate3d(-3.5%, 0, 0) scale(1.06); }
+    to { transform: translate3d(3.5%, -1.5%, 0) scale(1.1); }
+}
+#sky-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: rgba(226, 232, 255, 0.5);
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+#sky-touches {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+}
+.sky-bat {
+    position: absolute;
+    left: 0;
+    width: 22px;
+    height: 8px;
+    animation: sky-bat-fly linear infinite;
+}
+.sky-bat::before,
+.sky-bat::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 11px;
+    height: 7px;
+    background: rgba(18, 12, 16, 0.82);
+    border-radius: 70% 70% 30% 30%;
+}
+.sky-bat::before {
+    left: 0;
+    transform-origin: 100% 60%;
+    animation: sky-bat-wing 0.55s ease-in-out infinite;
+}
+.sky-bat::after {
+    right: 0;
+    transform-origin: 0% 60%;
+    animation: sky-bat-wing 0.55s ease-in-out infinite reverse;
+}
+@keyframes sky-bat-fly {
+    from { transform: translate3d(-14vw, 0, 0); }
+    to { transform: translate3d(110vw, var(--bat-y, 12px), 0); }
+}
+@keyframes sky-bat-wing {
+    0%, 100% { transform: rotate(18deg); }
+    50% { transform: rotate(-28deg); }
+}
+.sky-leaf {
+    position: absolute;
+    top: -8%;
+    width: 9px;
+    height: 12px;
+    border-radius: 0 70% 0 70%;
+    opacity: 0.8;
+    animation: sky-leaf-fall linear infinite;
+}
+@keyframes sky-leaf-fall {
+    0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--leaf-x, 24px), 112vh, 0) rotate(220deg); }
+}
+.sky-firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #f6e7a8;
+    box-shadow: 0 0 8px 2px rgba(246, 214, 120, 0.75);
+    animation: sky-firefly-glow ease-in-out infinite;
+}
+@keyframes sky-firefly-glow {
+    0%, 100% { opacity: 0.15; transform: translate3d(0, 0, 0); }
+    50% { opacity: 0.9; transform: translate3d(8px, -14px, 0); }
+}
+.sky-spark {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    opacity: 0.9;
+    animation: sky-spark-out 1.15s ease-out forwards;
+}
+.sky-burst {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: rgba(255, 246, 220, 0.9);
+    box-shadow: 0 0 14px 4px rgba(255, 206, 130, 0.45);
+    animation: sky-burst-fade 0.9s ease-out forwards;
+}
+@keyframes sky-spark-out {
+    to { transform: translate3d(var(--dx), var(--dy), 0); opacity: 0; }
+}
+@keyframes sky-burst-fade {
+    to { opacity: 0; transform: scale(1.7); }
+}
+.sky-heart-float {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    animation: sky-heart-rise linear infinite;
+}
+.sky-heart {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    background: rgba(226, 92, 122, 0.82);
+    box-shadow: 0 0 8px rgba(255, 170, 186, 0.45);
+}
+.sky-heart::before,
+.sky-heart::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: inherit;
+}
+.sky-heart::before { left: -4px; }
+.sky-heart::after { top: -4px; }
+@keyframes sky-heart-rise {
+    0% { transform: translate3d(0, 108vh, 0); opacity: 0; }
+    14% { opacity: 0.8; }
+    100% { transform: translate3d(var(--heart-x, 0px), -18vh, 0); opacity: 0; }
+}
+.sky-shamrock {
+    position: absolute;
+    top: -8%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(54, 158, 78, 0.82);
+    box-shadow:
+        6px 1px 0 rgba(42, 140, 68, 0.8),
+        3px -5px 0 rgba(92, 186, 104, 0.75);
+    animation: sky-shamrock-drift linear infinite;
+}
+@keyframes sky-shamrock-drift {
+    0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.75; }
+    100% { transform: translate3d(var(--clover-x, 18px), 112vh, 0) rotate(70deg); opacity: 0.1; }
+}
+.sky-birthday-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 36% 24% at 50% 62%, rgba(255, 186, 96, 0.32), transparent 72%),
+        radial-gradient(ellipse 16% 14% at 40% 52%, rgba(255, 214, 150, 0.18), transparent 70%),
+        radial-gradient(ellipse 16% 14% at 60% 50%, rgba(255, 214, 150, 0.18), transparent 70%);
+}
+.sky-sparkle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffe6b0;
+    box-shadow: 0 0 8px 2px rgba(255, 210, 140, 0.65);
+    animation: sky-sparkle-twinkle ease-in-out infinite;
+}
+@keyframes sky-sparkle-twinkle {
+    0%, 100% { opacity: 0.12; transform: scale(0.65); }
+    50% { opacity: 0.9; transform: scale(1); }
+}
+
+/* Home stacks the name, tagline, menu, and album over the middle.
+   Each override is at least cover. max(100%, Nvh) is the wider of the
+   element and N viewport-heights, so a square plate still meets every edge.
+   Phone birthday uses auto 146% (the height), which is the same idea on a
+   tall screen and keeps the cake above the album card. Percent positions
+   stay inside 0–100 so the extra image hangs off the edges.
+   Shorter phones pin the menu, so a later rule slides that same crop down. */
+@media (max-width: 540px) and (orientation: portrait) {
+    .lake-shot[data-sky-file="lake christmas.jpg"] {
+        background-size: max(100%, 130vh) auto;
+        background-position: 36% 98%;
+    }
+    .lake-shot[data-sky-file="lake new year.jpg"] {
+        background-size: max(100%, 110vh) auto;
+        background-position: 76% 100%;
+    }
+    .lake-shot[data-sky-file="lake thanksgiving.jpg"] {
+        background-size: max(100%, 124vh) auto;
+        background-position: 58% 100%;
+    }
+    .lake-shot[data-sky-file="lake easter.jpg"],
+    .lake-shot[data-sky-file="easter.jpg"] {
+        background-position: 18% 42%;
+    }
+    .lake-shot[data-sky-file="lake valentines.jpg"] {
+        background-size: max(100%, 118vh) auto;
+        background-position: center 78%;
+    }
+    .lake-shot[data-sky-file="lake st patricks.jpg"] {
+        background-size: max(100%, 108vh) auto;
+        background-position: center 0%;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: auto 146%;
+        background-position: center 100%;
+    }
+    .lake-shot[data-sky-file="lake halloween.jpg"] {
+        background-size: cover;
+        background-position: center;
+    }
+    .lake-shot[data-sky-file="lake fourth.jpg"] {
+        background-size: max(100%, 118vh) auto;
+        background-position: center 28%;
+    }
+}
+/* Below about 800px the home stack stops centering and the menu sits at a
+   fixed pixel height, so bottom-aligning the 146% crop lifts the cake into
+   the links. The candle line is 60.4% down the square. calc(Tpx - 60.4% of
+   the image height) pins that line just under the last menu row. T follows
+   how many rows the nav wraps to. The wider phones use 152% so the picture
+   still covers the bottom. Tall phones keep center 100%. */
+@media (max-width: 329px) and (orientation: portrait) and (max-height: 819px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-position: center calc(367px - 88.184vh);
+    }
+}
+@media (min-width: 330px) and (max-width: 439px) and (orientation: portrait) and (max-height: 779px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-position: center calc(333px - 88.184vh);
+    }
+}
+@media (min-width: 440px) and (max-width: 540px) and (orientation: portrait) and (max-height: 759px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: auto 152%;
+        background-position: center calc(306px - 91.808vh);
+    }
+}
+@media (min-width: 541px) and (max-width: 1099px) and (orientation: portrait) {
+    .lake-shot[data-sky-file="lake christmas.jpg"] {
+        background-size: max(100%, 124vh) auto;
+        background-position: center 100%;
+    }
+    .lake-shot[data-sky-file="lake new year.jpg"] {
+        background-size: cover;
+        background-position: 70% center;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: max(160%, 100vh) auto;
+        background-position: 0% 50%;
+    }
+}
+@media (min-width: 541px) and (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+    .lake-shot[data-sky-file="lake christmas.jpg"] {
+        background-size: cover;
+        background-position: center 44%;
+    }
+    .lake-shot[data-sky-file="lake new year.jpg"] {
+        background-size: cover;
+        background-position: 70% 16%;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: max(150%, 100vh) auto;
+        background-position: 0% 58%;
+    }
+}
+@media (min-width: 541px) and (max-width: 1099px) and (orientation: landscape) and (min-height: 521px) {
+    .lake-shot[data-sky-file="lake christmas.jpg"] {
+        background-size: cover;
+        background-position: center 72%;
+    }
+    .lake-shot[data-sky-file="lake new year.jpg"] {
+        background-size: cover;
+        background-position: center 33%;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: max(160%, 100vh) auto;
+        background-position: 0% 55%;
+    }
+}
+@media (min-width: 1100px) {
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: max(170%, 100vh) auto;
+        background-position: 8% 60%;
+    }
+}
+
+#sky-locate {
+    position: fixed;
+    z-index: 36;
+    right: max(0.7rem, env(safe-area-inset-right));
+    bottom: max(0.7rem, env(safe-area-inset-bottom));
+    appearance: none;
+    border: 1px solid rgba(232, 213, 163, 0.55);
+    background: rgba(12, 10, 8, 0.88);
+    color: #f6f1e6;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    padding: 0.45rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+#sky-locate.is-top {
+    top: max(0.65rem, env(safe-area-inset-top));
+    bottom: auto;
+}
+#sky-locate:hover,
+#sky-locate:focus-visible {
+    background: rgba(28, 20, 12, 0.96);
+    outline: 2px solid #e8d5a3;
+    outline-offset: 3px;
+}
+#sky-locate:disabled {
+    cursor: progress;
+    opacity: 0.85;
+}
+body:has(#sky-preview-dock) #sky-locate {
+    bottom: auto;
+    top: max(0.65rem, env(safe-area-inset-top));
+}
+@media (max-width: 540px) {
+    #sky-locate {
+        font-size: 11px;
+        padding: 0.4rem 0.55rem;
+        max-width: 8.6rem;
+        text-align: center;
+    }
+}
+
 #rain-container {
     position: fixed;
     inset: 0;
@@ -121,8 +513,24 @@
     .snow-deep-bg,
     .snow-mid,
     .snow-fg,
-    .perspective-ripple {
+    .perspective-ripple,
+    .lake-pane,
+    .lake-shot,
+    .lake-shot-top,
+    .sky-glow,
+    .sky-veil,
+    .sky-bat,
+    .sky-bat::before,
+    .sky-bat::after,
+    .sky-leaf,
+    .sky-firefly,
+    .sky-heart-float,
+    .sky-shamrock,
+    .sky-sparkle,
+    .sky-spark,
+    .sky-burst {
         animation: none !important;
+        transition: none !important;
     }
 }
 
