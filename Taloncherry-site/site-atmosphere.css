@@ -165,6 +165,76 @@
 @keyframes sky-burst-fade {
     to { opacity: 0; transform: scale(1.7); }
 }
+.sky-heart-float {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    animation: sky-heart-rise linear infinite;
+}
+.sky-heart {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    background: rgba(226, 92, 122, 0.82);
+    box-shadow: 0 0 8px rgba(255, 170, 186, 0.45);
+}
+.sky-heart::before,
+.sky-heart::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: inherit;
+}
+.sky-heart::before { left: -4px; }
+.sky-heart::after { top: -4px; }
+@keyframes sky-heart-rise {
+    0% { transform: translate3d(0, 108vh, 0); opacity: 0; }
+    14% { opacity: 0.8; }
+    100% { transform: translate3d(var(--heart-x, 0px), -18vh, 0); opacity: 0; }
+}
+.sky-shamrock {
+    position: absolute;
+    top: -8%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(54, 158, 78, 0.82);
+    box-shadow:
+        6px 1px 0 rgba(42, 140, 68, 0.8),
+        3px -5px 0 rgba(92, 186, 104, 0.75);
+    animation: sky-shamrock-drift linear infinite;
+}
+@keyframes sky-shamrock-drift {
+    0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.75; }
+    100% { transform: translate3d(var(--clover-x, 18px), 112vh, 0) rotate(70deg); opacity: 0.1; }
+}
+.sky-birthday-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 36% 24% at 50% 62%, rgba(255, 186, 96, 0.32), transparent 72%),
+        radial-gradient(ellipse 16% 14% at 40% 52%, rgba(255, 214, 150, 0.18), transparent 70%),
+        radial-gradient(ellipse 16% 14% at 60% 50%, rgba(255, 214, 150, 0.18), transparent 70%);
+}
+.sky-sparkle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffe6b0;
+    box-shadow: 0 0 8px 2px rgba(255, 210, 140, 0.65);
+    animation: sky-sparkle-twinkle ease-in-out infinite;
+}
+@keyframes sky-sparkle-twinkle {
+    0%, 100% { opacity: 0.12; transform: scale(0.65); }
+    50% { opacity: 0.9; transform: scale(1); }
+}
 
 /* Phones are tall, so cover/center slices the sides off square artwork.
    Shift each picture so the part that matters stays in the frame.
@@ -184,6 +254,18 @@
     .lake-shot[data-sky-file="lake thanksgiving.jpg"] {
         background-size: 100% auto;
         background-position: center 70%;
+    }
+    .lake-shot[data-sky-file="lake valentines.jpg"] {
+        background-size: auto 142%;
+        background-position: center 82%;
+    }
+    .lake-shot[data-sky-file="lake st patricks.jpg"] {
+        background-size: 100% auto;
+        background-position: center 28%;
+    }
+    .lake-shot[data-sky-file="lake birthday.jpg"] {
+        background-size: auto 155%;
+        background-position: center 100%;
     }
 }
 
@@ -359,6 +441,9 @@ body:has(#sky-preview-dock) #sky-locate {
     .sky-bat::after,
     .sky-leaf,
     .sky-firefly,
+    .sky-heart-float,
+    .sky-shamrock,
+    .sky-sparkle,
     .sky-spark,
     .sky-burst {
         animation: none !important;

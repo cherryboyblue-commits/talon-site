@@ -127,32 +127,47 @@
     };
 
     /*
-     * Holiday scenes. First match wins.
-     * To add one later (Valentine's Day, St. Patrick's Day, a birthday):
-     *   1. Put a lake photograph in Images/. Do not reuse these files.
+     * Holiday scenes. First match wins, so the birthday stays above every
+     * other rule and owns September 26 even if a window ever reached it.
+     * To add another later:
+     *   1. Put a lake photograph in Images/.
      *   2. Add an object here with id, file, label, preview, presetOrder,
-     *      window (a sentence), touch (bats, harvest, fireworks, or ''),
-     *      and match(now). The preview dock and sky-preview.html pick it up.
+     *      window (a sentence), touch (bats, harvest, fireworks, hearts,
+     *      shamrocks, sparkles, or ''), and match(now).
+     *      The preview dock and sky-preview.html pick it up.
      *   3. A brand-new touch name also needs a small renderer in syncTouch.
-     * There is no artwork for those three, and no birthday date is set here,
-     * so they are not in the list.
      *
      * Windows (local time):
+     *   New Year      Dec 31 from 6:00 PM through Jan 5
+     *   Valentine     Feb 14
+     *   St. Patrick   Mar 17
+     *   Easter        Good Friday through Easter Sunday
+     *   Fourth        Jun 28–Jul 6
+     *   Birthday      Sep 26
      *   Halloween     Oct 15–31
      *   Thanksgiving  11 days before the US 4th Thursday of November, through that day
      *                 (2026: Nov 15–26)
      *   Christmas     Dec 1–30
-     *   New Year      Dec 31 from 6:00 PM through Jan 5
-     *   Fourth        Jun 28–Jul 6
-     *   Easter        Good Friday through Easter Sunday
      */
     var HOLIDAYS = [
+        {
+            id: 'birthday',
+            file: 'lake birthday.jpg',
+            label: 'Birthday',
+            preview: 'birthday',
+            presetOrder: 6,
+            touch: 'sparkles',
+            window: 'September 26',
+            match: function (now) {
+                return now.getMonth() === 8 && now.getDate() === 26;
+            }
+        },
         {
             id: 'new-year',
             file: 'lake new year.jpg',
             label: 'New Year',
             preview: 'new-year',
-            presetOrder: 4,
+            presetOrder: 1,
             touch: 'fireworks',
             window: 'December 31 from 6:00 PM through January 5',
             match: function (now) {
@@ -167,7 +182,7 @@
             file: 'lake christmas.jpg',
             label: 'Christmas',
             preview: 'christmas',
-            presetOrder: 3,
+            presetOrder: 9,
             touch: '',
             window: 'December 1–30',
             match: function (now) {
@@ -179,7 +194,7 @@
             file: 'lake halloween.jpg',
             label: 'Halloween',
             preview: 'halloween',
-            presetOrder: 1,
+            presetOrder: 7,
             touch: 'bats',
             window: 'October 15–31',
             match: function (now) {
@@ -191,7 +206,7 @@
             file: 'lake thanksgiving.jpg',
             label: 'Thanksgiving',
             preview: 'thanksgiving',
-            presetOrder: 2,
+            presetOrder: 8,
             touch: 'harvest',
             window: '11 days before US Thanksgiving through Thanksgiving Day',
             match: function (now) {
@@ -221,7 +236,7 @@
             file: 'lake easter.jpg',
             label: 'Easter',
             preview: 'easter',
-            presetOrder: 6,
+            presetOrder: 4,
             touch: '',
             window: 'Good Friday through Easter Sunday',
             match: function (now) {
@@ -230,6 +245,30 @@
                 start.setHours(0, 0, 0, 0);
                 var end = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate(), 23, 59, 59, 999);
                 return now >= start && now <= end;
+            }
+        },
+        {
+            id: 'valentine',
+            file: 'lake valentines.jpg',
+            label: "Valentine's Day",
+            preview: 'valentine',
+            presetOrder: 2,
+            touch: 'hearts',
+            window: 'February 14',
+            match: function (now) {
+                return now.getMonth() === 1 && now.getDate() === 14;
+            }
+        },
+        {
+            id: 'st-patrick',
+            file: 'lake st patricks.jpg',
+            label: "St. Patrick's Day",
+            preview: 'st-patrick',
+            presetOrder: 3,
+            touch: 'shamrocks',
+            window: 'March 17',
+            match: function (now) {
+                return now.getMonth() === 2 && now.getDate() === 17;
             }
         }
     ];
@@ -435,7 +474,7 @@
                 touch: holiday.touch || '',
                 holiday: holiday.id,
                 tone: 'holiday',
-                bright: holiday.id === 'easter',
+                bright: holiday.id === 'easter' || holiday.id === 'st-patrick',
                 phase: 'holiday',
                 sunSource: phase.source,
                 kind: kind
@@ -478,7 +517,7 @@
                 touch: holiday.touch || '',
                 holiday: holiday.id,
                 tone: 'holiday',
-                bright: holiday.id === 'easter',
+                bright: holiday.id === 'easter' || holiday.id === 'st-patrick',
                 phase: 'holiday',
                 sunSource: 'preview',
                 kind: 'holiday'
@@ -982,6 +1021,58 @@
             spawnLeaves();
             spawnFireflies();
         } else if (next === 'fireworks') startFireworks();
+        else if (next === 'hearts') spawnHearts();
+        else if (next === 'shamrocks') spawnShamrocks();
+        else if (next === 'sparkles') spawnSparkles();
+    }
+
+    function spawnHearts() {
+        var box = touchLayer();
+        var count = liteMode() ? 5 : 9;
+        for (var i = 0; i < count; i++) {
+            var floater = document.createElement('div');
+            floater.className = 'sky-heart-float';
+            floater.style.left = (8 + Math.random() * 84) + '%';
+            floater.style.animationDuration = (14 + Math.random() * 10) + 's';
+            floater.style.animationDelay = (-Math.random() * 16) + 's';
+            floater.style.setProperty('--heart-x', (Math.random() * 36 - 18) + 'px');
+            var heart = document.createElement('div');
+            heart.className = 'sky-heart';
+            heart.style.transform = 'rotate(45deg) scale(' + (0.7 + Math.random() * 0.6) + ')';
+            floater.appendChild(heart);
+            box.appendChild(floater);
+        }
+    }
+
+    function spawnShamrocks() {
+        var box = touchLayer();
+        var count = liteMode() ? 6 : 11;
+        for (var i = 0; i < count; i++) {
+            var clover = document.createElement('div');
+            clover.className = 'sky-shamrock';
+            clover.style.left = (Math.random() * 100) + '%';
+            clover.style.animationDuration = (16 + Math.random() * 12) + 's';
+            clover.style.animationDelay = (-Math.random() * 18) + 's';
+            clover.style.setProperty('--clover-x', (Math.random() * 50 - 25) + 'px');
+            box.appendChild(clover);
+        }
+    }
+
+    function spawnSparkles() {
+        var box = touchLayer();
+        var glow = document.createElement('div');
+        glow.className = 'sky-birthday-glow';
+        box.appendChild(glow);
+        var count = liteMode() ? 8 : 14;
+        for (var i = 0; i < count; i++) {
+            var bit = document.createElement('div');
+            bit.className = 'sky-sparkle';
+            bit.style.left = (6 + Math.random() * 88) + '%';
+            bit.style.top = (8 + Math.random() * 70) + '%';
+            bit.style.animationDuration = (3.5 + Math.random() * 4) + 's';
+            bit.style.animationDelay = (-Math.random() * 5) + 's';
+            box.appendChild(bit);
+        }
     }
 
     function placeForZone(tz) {
