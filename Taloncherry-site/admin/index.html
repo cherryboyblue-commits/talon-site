@@ -61,6 +61,8 @@
             window.CMS_MANUAL_INIT = true;
             var cms = document.createElement('script');
             cms.src = 'https://unpkg.com/@sveltia/cms@5.6.7/dist/sveltia-cms.js';
+            cms.integrity = 'sha384-y3Xo5K4SNKv/EpG/x+k8EZMj/9WlSg/G44vMflp+mP6HdaTdj8vN+/a/M8u1wCp2';
+            cms.crossOrigin = 'anonymous';
             cms.onload = function () {
                 stripCrestSeal();
                 CMS.registerCustomFormat('txt-frontmatter', 'txt', window.TalonTxtFrontmatter);

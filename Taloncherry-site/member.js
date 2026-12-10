@@ -242,7 +242,7 @@
     const aliases = categoryAliases(category);
     const userFilter = "&user_id=eq." + encodeURIComponent(userId);
     const attempts = [
-      "?select=id,user_id,category,title,body,content,created_at,sort_order&order=sort_order.asc,created_at.asc",
+      "?select=id,user_id,category,title,body,content,created_at&order=created_at.asc",
       "?select=id,user_id,category,title,body,created_at&order=created_at.asc",
       "?select=id,user_id,category,title,content,created_at&order=created_at.asc",
       "?select=*&order=created_at.asc"

@@ -250,6 +250,7 @@ function writeSitemap() {
     ["writings.html", 0.9, "weekly"],
     ["life.html", 0.9, "weekly"],
     ["social.html", 0.7, "monthly"],
+    ["reading-room.html", 0.6, "daily"],
   ];
   const urls = pages.map(([page, priority, changefreq]) => ({
     loc: SITE + "/" + page,
@@ -307,7 +308,7 @@ function writeWorksJsonLd() {
         item: {
           "@type": type,
           name: titleOf(entry),
-          url: siteUrl(entry.segments),
+          url: SITE + "/writings.html#" + key,
           author: { "@id": SITE + "/#person" },
         },
       })),
