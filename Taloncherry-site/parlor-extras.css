@@ -126,6 +126,9 @@
 .rr-wrap { position: relative; z-index: 10; max-width: 60rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
 .rr-head { text-align: center; margin-bottom: 2rem; }
 .rr-grid { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+/* Hold the footer below the fold while previews load, so the page does not jump (CLS). */
+.rr-grid { min-height: 100vh; align-content: start; }
+.rr-grid.is-settled-empty { min-height: 0; }
 .rr-card { display: flex; flex-direction: column; padding: 1.2rem 1.25rem 1rem; border-width: 6px; }
 .rr-card.is-focus { box-shadow: inset 0 0 0 2px #c4a35a, 0 0 0 3px #f3d38a, 0 28px 60px rgba(0, 0, 0, 0.7); }
 .rr-card h2 { margin: 0 0 0.45rem; font-family: 'Instrument Serif', Georgia, serif; font-size: 1.45rem; line-height: 1.2; color: #2c1a12; overflow-wrap: anywhere; }

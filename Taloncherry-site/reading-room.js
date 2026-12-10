@@ -109,6 +109,7 @@
       }
       if (!rows.length) {
         grid.innerHTML = '<p class="rr-empty">The ledgers are quiet right now. Check back soon.</p>';
+        grid.classList.add("is-settled-empty");
       }
       rows.forEach(function (row) { grid.append(card(row, member, names)); });
       if (focus) {
@@ -118,6 +119,7 @@
       join.hidden = member;
     } catch (e) {
       err.hidden = false;
+      grid.classList.add("is-settled-empty");
       err.textContent = e.message || "The reading room is closed for a moment.";
     }
   });

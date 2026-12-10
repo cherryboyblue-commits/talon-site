@@ -155,7 +155,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
+    <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="studio.css">
     <link rel="stylesheet" href="site-atmosphere.css">
@@ -438,6 +438,10 @@
                     headers: { Accept: 'application/json' }
                 });
                 if (!response.ok) throw new Error('Formspree rejected the letter');
+                // GA key event: the form posts by fetch, so GA's automatic form_submit never sees it.
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', 'form_submit', { form_id: 'mail-bag-form', form_name: 'mail_bag', form_destination: 'formspree.io' });
+                }
                 mailForm.reset();
                 mailModal.classList.add('is-open');
                 mailModal.setAttribute('aria-hidden', 'false');

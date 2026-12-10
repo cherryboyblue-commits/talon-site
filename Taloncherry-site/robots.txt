@@ -8,5 +8,6 @@ Disallow: /login.html
 Disallow: /signup.html
 Disallow: /*.sql$
 Disallow: /*.mjs$
+Disallow: /Writing/
 
 Sitemap: https://www.taloncherry.com/sitemap.xml
