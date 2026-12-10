@@ -1,0 +1,155 @@
+/* Parlor extras: monthly theme banner, first-memory prompt, digest switch, reading room, unsubscribe. */
+.parlor-theme {
+    position: relative;
+    z-index: 3;
+    max-width: 46rem;
+    margin: 0 auto 2.25rem;
+    padding: 1.4rem 1.6rem 1.2rem;
+}
+.parlor-theme .theme-kicker,
+.first-memory .fm-kicker,
+.rr-kicker {
+    margin: 0 0 0.4rem;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7a4e18;
+}
+.parlor-theme .theme-note {
+    margin: 0;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    color: #2c1a12;
+    overflow-wrap: anywhere;
+}
+.parlor-theme .theme-byline {
+    margin: 0.55rem 0 0;
+    font-size: 0.85rem;
+    color: #5c3310;
+}
+.parlor-theme .theme-byline a { color: #7a3e10; text-decoration: underline; text-underline-offset: 2px; }
+.parlor-theme .theme-replies {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed #8a6238;
+}
+.parlor-theme .theme-replies-head {
+    margin: 0 0 0.5rem;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #7a4e18;
+}
+.parlor-theme .theme-replies ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+.parlor-theme .theme-replies li {
+    padding: 0.55rem 0.75rem;
+    background: rgba(255, 248, 230, 0.6);
+    border: 1px solid rgba(138, 98, 56, 0.5);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #2c1a12;
+    overflow-wrap: anywhere;
+}
+.parlor-theme .theme-reply-by {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    color: #7a4e18;
+}
+.parlor-theme .theme-reply-by::before { content: "— "; }
+.parlor-theme .theme-cta,
+.first-memory .fm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1rem 0 0;
+}
+.theme-link,
+.fm-button,
+.rr-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.55rem 1rem;
+    background: linear-gradient(180deg, #c4a35a, #8a6420);
+    color: #1a140c;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid #5c4a2c;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.theme-link:hover, .fm-button:hover, .rr-button:hover { filter: brightness(1.08); }
+.theme-link:focus-visible, .fm-button:focus-visible, .rr-button:focus-visible, .rr-share button:focus-visible, .rr-share a:focus-visible {
+    outline: 2px solid #f3d38a;
+    outline-offset: 2px;
+}
+.first-memory {
+    position: relative;
+    z-index: 3;
+    max-width: 46rem;
+    margin: 0 auto 2rem;
+    padding: 1.1rem 1.4rem;
+    text-align: left;
+}
+.first-memory .fm-title {
+    margin: 0;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.5rem;
+    color: #2c1a12;
+}
+.first-memory .fm-copy { margin: 0.35rem 0 0; font-size: 0.95rem; color: #3d2418; }
+
+/* Weekly digest switch on the profile form */
+.digest-pref {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #8a6238;
+    border-radius: 6px;
+    background: rgba(255, 248, 230, 0.55);
+    text-align: left;
+}
+.digest-pref label { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; color: #2c1a12; font-size: 0.95rem; line-height: 1.4; }
+.digest-pref input { margin-top: 0.2rem; width: 1.1rem; height: 1.1rem; accent-color: #8a6420; flex: none; }
+.digest-pref .digest-status { display: block; min-height: 1.1em; margin-top: 0.35rem; font-size: 0.8rem; color: #3f6212; }
+.digest-pref .digest-status.is-error { color: #7f1d1d; }
+
+/* Reading room (public previews) */
+.rr-wrap { position: relative; z-index: 10; max-width: 60rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+.rr-head { text-align: center; margin-bottom: 2rem; }
+.rr-grid { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.rr-card { display: flex; flex-direction: column; padding: 1.2rem 1.25rem 1rem; border-width: 6px; }
+.rr-card.is-focus { box-shadow: inset 0 0 0 2px #c4a35a, 0 0 0 3px #f3d38a, 0 28px 60px rgba(0, 0, 0, 0.7); }
+.rr-card h2 { margin: 0 0 0.45rem; font-family: 'Instrument Serif', Georgia, serif; font-size: 1.45rem; line-height: 1.2; color: #2c1a12; overflow-wrap: anywhere; }
+.rr-meta { margin: 0 0 0.6rem; font-size: 0.78rem; color: #7a4e18; }
+.rr-excerpt { margin: 0 0 0.9rem; font-family: 'Instrument Serif', Georgia, serif; font-size: 1.08rem; line-height: 1.45; color: #2c1a12; flex: 1; overflow-wrap: anywhere; }
+.rr-excerpt::after { content: ""; }
+.rr-share { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.75rem; padding-top: 0.7rem; border-top: 1px dashed #8a6238; }
+.rr-share-label { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #7a4e18; margin-right: 0.15rem; }
+.rr-share button, .rr-share a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 40px; min-height: 36px; padding: 0.3rem 0.6rem;
+    background: rgba(255, 248, 230, 0.75); color: #3d2418;
+    border: 1px solid #8a6238; border-radius: 6px;
+    font-size: 0.8rem; text-decoration: none; cursor: pointer;
+}
+.rr-share button:hover, .rr-share a:hover { background: #fff6dd; }
+.rr-status { min-height: 1.2em; margin: 0.4rem 0 0; font-size: 0.78rem; color: #3f6212; }
+.rr-empty, .rr-error { text-align: center; color: #e4d3b0; font-style: italic; }
+.rr-join { margin: 2.25rem auto 0; max-width: 34rem; padding: 1.3rem 1.4rem; text-align: center; }
+.rr-join p { margin: 0 0 0.9rem; color: #2c1a12; font-family: 'Instrument Serif', Georgia, serif; font-size: 1.2rem; }
+.rr-peek { margin: 1.4rem 0 0; text-align: center; font-size: 0.85rem; }
+.rr-peek a { color: #e9c77d; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) {
+    .parlor-theme { padding: 1.1rem 1.05rem 1rem; }
+    .parlor-theme .theme-note { font-size: 1.18rem; }
+    .rr-grid { grid-template-columns: 1fr; }
+}

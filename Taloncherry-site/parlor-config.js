@@ -4,5 +4,7 @@ window.PARLOR_CONFIG = {
   parlorNotesTable: "parlor_notes",
   parlorProfilesTable: "parlor_profiles",
   parlorMediaBucket: "parlor-media",
-  parlorLikesTable: "parlor_likes"
+  parlorLikesTable: "parlor_likes",
+  // Members whose "Theme of the Month" notes fill the theme banner (Lila.Rose). Steward-pinned theme notes also count.
+  themeKeepers: ["39ab8199-dda4-4d9b-9c5b-e1dbb261fe29"]
 };

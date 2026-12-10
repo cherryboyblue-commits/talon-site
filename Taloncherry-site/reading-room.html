@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon-32.png?v=tab">
+    <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
+    <title>The Reading Room | The Parlor | Talon T. Cherry</title>
+    <link rel="canonical" href="https://www.taloncherry.com/reading-room.html">
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="A peek at what members of the Parlor at taloncherry.com are writing: memories, dreams, poems and short stories.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Talon Cherry">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="The Reading Room | The Parlor | Talon T. Cherry">
+    <meta property="og:description" content="A peek at what members of the Parlor at taloncherry.com are writing: memories, dreams, poems and short stories.">
+    <meta property="og:url" content="https://www.taloncherry.com/reading-room.html">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Reading Room | The Parlor | Talon T. Cherry">
+    <meta name="twitter:description" content="A peek at what members of the Parlor at taloncherry.com are writing: memories, dreams, poems and short stories.">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta name="twitter:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
+    <link rel="me" href="https://github.com/cherryboyblue-commits">
+    <link rel="webmention" href="https://webmention.io/taloncherry.com/webmention">
+    <link rel="pingback" href="https://webmention.io/taloncherry.com/xmlrpc">
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      (function () {
+        var host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '0.0.0.0' || host.endsWith('.localhost') || location.protocol === 'file:') return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GDV4EFN1Q5';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-GDV4EFN1Q5');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
+    <link rel="stylesheet" href="indieweb.css">
+    <link rel="stylesheet" href="parlor.css">
+    <link rel="stylesheet" href="parlor-extras.css?v=1">
+    <link rel="stylesheet" href="site-atmosphere.css">
+    <style>
+        .font-serif-custom { font-family: 'Instrument Serif', serif; }
+        .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+    <link rel="stylesheet" href="site-tailwind.css">
+</head>
+<body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
+    <div class="fixed inset-0 z-0 lake-background filter brightness-[0.5] contrast-125"></div>
+    <div id="rain-container" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden h-full w-full"></div>
+    <script src="site-atmosphere.js"></script>
+    <a class="site-crest-seal" href="/" title="The Talon Cherry Seal">
+        <picture>
+        <source srcset="Images/crest-emblem.webp?v=cut" type="image/webp">
+        <img src="Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="96" height="128" fetchpriority="high">
+    </picture>
+    </a>
+    <div class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-zinc-950/70 via-zinc-950/40 to-zinc-950/90"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[30rem] bg-amber-600/15 blur-[150px] pointer-events-none rounded-full"></div>
+
+    <header class="sub-head">
+        <a class="sub-head-mark" href="/" aria-label="Home">Tc</a>
+        <a class="sub-head-meta" href="/">Return home</a>
+    </header>
+
+    <main class="rr-wrap">
+        <div class="rr-head">
+            <span class="inline-block text-xs uppercase tracking-widest text-amber-500 font-semibold mb-3 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">The Parlor</span>
+            <h1 class="text-4xl md:text-5xl font-serif-custom text-zinc-100">The Reading Room</h1>
+            <p class="text-zinc-400 text-sm mt-2 font-light">The first lines of what members have bound in their ledgers. Members read the whole page inside.</p>
+        </div>
+        <p id="rr-error" class="rr-error" hidden></p>
+        <div id="rr-grid" class="rr-grid" aria-live="polite"></div>
+        <section id="rr-join" class="rr-join parlor-ledger" hidden>
+            <p>Want the rest of the story? Sign the guest book and read every page.</p>
+            <a class="rr-button" href="signup.html?mode=signup">Join to read more</a>
+        </section>
+    </main>
+
+    <footer class="site-foot border-t border-zinc-900/80 bg-zinc-950/40 backdrop-blur-md">
+        <nav class="crossroads" aria-label="Crossroads">
+            <span class="crossroads-kicker">Crossroads</span>
+            <a href="music.html">Radio</a>
+            <a href="studio.html">Studio</a>
+            <a href="writings.html">Writing</a>
+            <a href="life.html">Life</a>
+            <a href="forum.html">Parlor</a>
+        </nav>
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-zinc-400 space-y-4 md:space-y-0 gap-4">
+            <p class="js-copyright">Copyright © 1986 Talon T. Cherry. All Rights Reserved.</p>
+            <a href="https://venmo.com/Talon-Cherry" target="_blank" rel="noopener noreferrer" class="js-venmo inline-flex items-center gap-2 font-serif-custom text-sm tracking-[0.2em] uppercase text-[#d9ab55] hover:text-amber-300 transition" aria-label="Tip jar — Venmo Talon Cherry (opens in a new tab)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" class="w-5 h-6" fill="none" aria-hidden="true">
+                    <path d="M8 7h12" stroke="#c4a35a" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M9.5 7c0-1.6 2-2.6 4.5-2.6S18.5 5.4 18.5 7" stroke="#c4a35a" stroke-width="1.4"/>
+                    <rect x="7" y="7" width="14" height="3.2" rx="0.6" fill="#b08d57" stroke="#6e5a32" stroke-width="0.6"/>
+                    <path d="M8.2 10.4h11.6l1.4 18.2c.1 1.4-1 2.6-2.4 2.6H9.2c-1.4 0-2.5-1.2-2.4-2.6L8.2 10.4Z" fill="#3a2418" stroke="#c4a35a" stroke-width="1.2"/>
+                    <path d="M10 16h8M10 21h8M10 26h6" stroke="#d9ab55" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>
+                </svg>
+                Tip Jar
+            </a>
+            <p class="text-zinc-400 js-host-note">Built local. Hosted free via GitHub Pages.</p>
+        </div>
+        <div class="h-card indie-sr">
+            <a class="p-name u-url" href="https://www.taloncherry.com/" tabindex="-1">Talon T. Cherry</a>
+            <img class="u-photo" src="Images/Me1.jpg" alt="" width="1" height="1">
+        </div>
+        <p class="cookie-aside">We use Google Analytics just to see if anyone is reading this, or if I'm shouting into the void.</p>
+    </footer>
+
+    <script src="site-content.js?v=radio"></script>
+    <script src="indieweb.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+    <script src="parlor-config.js?v=8"></script>
+    <script src="parlor-auth.js?v=9"></script>
+    <script src="reading-room.js?v=2"></script>
+</body>
+</html>
