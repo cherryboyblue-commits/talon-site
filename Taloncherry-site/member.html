@@ -6,6 +6,22 @@
     <title>Member Ledger | Talon T. Cherry</title>
     <link rel="canonical" href="https://www.taloncherry.com/member.html">
     <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Talon Cherry">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="A Member's Ledger | The Parlor | Talon T. Cherry">
+    <meta property="og:description" content="Memories, dreams, poems and stories kept by members of the Parlor at taloncherry.com.">
+    <meta property="og:url" content="https://www.taloncherry.com/member.html">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="A Member's Ledger | The Parlor | Talon T. Cherry">
+    <meta name="twitter:description" content="Memories, dreams, poems and stories kept by members of the Parlor at taloncherry.com.">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta name="twitter:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -30,6 +46,7 @@
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="parlor.css?v=14">
     <link rel="stylesheet" href="member.css?v=7">
+    <link rel="stylesheet" href="parlor-extras.css?v=1">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -188,6 +205,13 @@
                 </label>
                 <input class="parlor-field" id="profile-banner" name="background_url" maxlength="500" placeholder="or paste a URL (https://…)">
             </div>
+            <div class="digest-pref" id="digest-pref">
+                <label for="digest-optin">
+                    <input type="checkbox" id="digest-optin">
+                    <span>Email me the weekly Parlor digest on Sundays. It is off unless you turn it on, and every letter has an unsubscribe link.</span>
+                </label>
+                <span id="digest-status" class="digest-status" role="status"></span>
+            </div>
             <p id="profile-error" class="ledger-error" role="status"></p>
             <div class="ledger-modal-actions">
                 <button type="button" id="profile-cancel" class="ledger-cancel">Close</button>
@@ -229,9 +253,9 @@
     <script src="site-content.js?v=radio"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-    <script src="parlor-config.js?v=7"></script>
+    <script src="parlor-config.js?v=8"></script>
     <script src="parlor-auth.js?v=9"></script>
     <script src="parlor-nav.js?v=14"></script>
-    <script src="member.js?v=24"></script>
+    <script src="member.js?v=25"></script>
 </body>
 </html>

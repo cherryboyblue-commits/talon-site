@@ -9,6 +9,22 @@
     <title>Join The Parlor | Talon T. Cherry</title>
     <link rel="canonical" href="https://www.taloncherry.com/signup.html">
     <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Talon Cherry">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Join The Parlor | Talon T. Cherry">
+    <meta property="og:description" content="Sign the guest book and join the Parlor at taloncherry.com. Pin notes, keep a ledger of memories, and read what members write.">
+    <meta property="og:url" content="https://www.taloncherry.com/signup.html">
+    <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Join The Parlor | Talon T. Cherry">
+    <meta name="twitter:description" content="Sign the guest book and join the Parlor at taloncherry.com. Pin notes, keep a ledger of memories, and read what members write.">
+    <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
+    <meta name="twitter:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
     <link rel="me" href="https://github.com/cherryboyblue-commits">
     <link rel="webmention" href="https://webmention.io/taloncherry.com/webmention">
     <link rel="pingback" href="https://webmention.io/taloncherry.com/xmlrpc">
@@ -32,6 +48,7 @@
     <link rel="stylesheet" href="site-widgets.css?v=crest-corner">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="parlor.css">
+    <link rel="stylesheet" href="parlor-extras.css?v=1">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -88,6 +105,7 @@
             <p id="form-error" class="parlor-error mb-4"></p>
             <button type="submit" id="parlor-submit" class="parlor-btn w-full">Create my membership</button>
         </form>
+        <p class="rr-peek"><a href="reading-room.html">Peek inside: read what members are writing</a></p>
     </main>
 
     <footer class="site-foot border-t border-zinc-900/80 bg-zinc-950/40 backdrop-blur-md">
@@ -125,7 +143,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
     <script src="parlor-config.js"></script>
     <script src="parlor-auth.js"></script>
-    <script src="parlor-door.js"></script>
+    <script src="parlor-door.js?v=2"></script>
     <script>
         if (!new URLSearchParams(location.search).get("mode")) {
             history.replaceState(null, "", "signup.html?mode=signup");

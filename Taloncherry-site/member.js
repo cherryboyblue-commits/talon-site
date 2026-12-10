@@ -378,6 +378,13 @@
     if (writeBtn) writeBtn.hidden = true;
     editBtn.hidden = !isOwn;
     compose.hidden = !isOwn;
+    if (isOwn && new URLSearchParams(location.search).get("first") === "1") {
+      setTimeout(function () {
+        compose.scrollIntoView({ behavior: "smooth", block: "center" });
+        const firstTitle = document.getElementById("compose-title");
+        if (firstTitle) firstTitle.focus({ preventScroll: true });
+      }, 400);
+    }
 
     let active = normalizeCategory(new URLSearchParams(location.search).get("tab"));
     const listEl = document.getElementById("ledger-list");
@@ -1246,8 +1253,72 @@
       document.getElementById("profile-banner-file").value = "";
     }
 
+    // Weekly digest switch (parlor_email_prefs; members can change only their own row).
+    const digestBox = document.getElementById("digest-optin");
+    const digestStatus = document.getElementById("digest-status");
+    function prefsUrl() {
+      const cfg = window.PARLOR_CONFIG || {};
+      return String(cfg.supabaseUrl || "").replace(/\/$/, "") + "/rest/v1/parlor_email_prefs";
+    }
+    function paintDigestStatus(message, isError) {
+      if (!digestStatus) return;
+      digestStatus.textContent = message || "";
+      digestStatus.classList.toggle("is-error", Boolean(isError));
+    }
+    async function loadDigestPref() {
+      if (!digestBox || !isOwn) return;
+      paintDigestStatus("");
+      try {
+        const res = await fetch(prefsUrl() + "?select=weekly_digest&user_id=eq." + encodeURIComponent(currentUser.id), {
+          method: "GET",
+          headers: await window.parlorRestHeaders()
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        digestBox.checked = Boolean(Array.isArray(rows) && rows[0] && rows[0].weekly_digest);
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+    async function saveDigestPref(on) {
+      const headers = await window.parlorRestHeaders();
+      const stamp = new Date().toISOString();
+      let res = await fetch(prefsUrl() + "?select=user_id&user_id=eq." + encodeURIComponent(currentUser.id), {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify({ weekly_digest: on, updated_at: stamp })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length) return;
+      res = await fetch(prefsUrl(), {
+        method: "POST",
+        headers: Object.assign({}, headers, { Prefer: "return=minimal" }),
+        body: JSON.stringify({ user_id: currentUser.id, weekly_digest: on, updated_at: stamp })
+      });
+      if (!res.ok) throw new Error(await res.text());
+    }
+    if (digestBox) {
+      digestBox.addEventListener("change", async function () {
+        const on = digestBox.checked;
+        digestBox.disabled = true;
+        paintDigestStatus("Saving…");
+        try {
+          await saveDigestPref(on);
+          paintDigestStatus(on ? "Saved. Look for it on Sunday." : "Saved. No digest will be sent.");
+        } catch (err) {
+          console.warn(err);
+          digestBox.checked = !on;
+          paintDigestStatus("That did not save. Try again in a moment.", true);
+        } finally {
+          digestBox.disabled = false;
+        }
+      });
+    }
+
     editBtn.addEventListener("click", function () {
       fillProfileForm();
+      loadDigestPref();
       profileModal.hidden = false;
       document.getElementById("profile-bio").focus();
     });

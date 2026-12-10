@@ -49,6 +49,23 @@
     }
   }
 
+  // Google Analytics: count a new membership as a sign_up event (GA4 recommended event).
+  // Waits up to ~1.3 s for the hit to go out before the page moves on.
+  function trackSignUp() {
+    return new Promise(function (resolve) {
+      try {
+        if (typeof window.gtag !== "function") return resolve();
+        let done = false;
+        const finish = function () { if (!done) { done = true; resolve(); } };
+        window.gtag("event", "sign_up", { method: "email", event_callback: finish, event_timeout: 1200 });
+        setTimeout(finish, 1300);
+      } catch (err) {
+        resolve();
+      }
+    });
+  }
+  window.parlorTrackSignUp = trackSignUp;
+
   window.parlorBindAuthDoor = function () {
     const params = new URLSearchParams(location.search);
     const next = params.get("next") || "forum.html";
@@ -113,6 +130,7 @@
             }
           });
           if (error) throw error;
+          await trackSignUp();
           if (result.session) {
             await parlorStampAdminIdentity(client, result.user || result.session.user);
             await parlorAttachSignupLikeness();
