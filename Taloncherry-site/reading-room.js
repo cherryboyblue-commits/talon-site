@@ -1,7 +1,8 @@
 /* The Reading Room: public previews of members' pieces.
- * member_entries is already readable by anyone (RLS policy "Public read member entries");
- * this page shows only the title, drawer, date and the first lines. Author names come from
- * parlor_profiles, which only signed-in members can read, so visitors see no names.
+ * Full member_entries rows are readable only by signed-in members. This page calls the
+ * database function parlor_reading_room(), which returns just the title, drawer, date,
+ * the first ~220 characters, and (for signed-in members only) the author's username.
+ * Pieces by blocked members are left out on the server.
  */
 (function () {
   var SITE = "https://www.taloncherry.com";
@@ -36,22 +37,11 @@
 
   async function loadEntries() {
     var cfg = window.PARLOR_CONFIG || {};
-    var url = String(cfg.supabaseUrl || "").replace(/\/$/, "") +
-      "/rest/v1/member_entries?select=id,user_id,title,category,created_at,body,content&order=created_at.desc&limit=60";
-    var res = await fetch(url, { method: "GET", headers: await window.parlorRestHeaders() });
+    var url = String(cfg.supabaseUrl || "").replace(/\/$/, "") + "/rest/v1/rpc/parlor_reading_room";
+    var res = await fetch(url, { method: "POST", headers: await window.parlorRestHeaders(), body: JSON.stringify({ max_rows: 60 }) });
     if (!res.ok) throw new Error("The reading room is closed for a moment.");
     var rows = await res.json();
     return (Array.isArray(rows) ? rows : []).filter(function (r) { return r && r.id && String(r.title || "").trim(); });
-  }
-
-  async function loadNames() {
-    try {
-      var res = await fetch(window.parlorProfilesUrl() + "?select=user_id,username,revoked", { method: "GET", headers: await window.parlorRestHeaders() });
-      if (!res.ok) return {};
-      var map = {};
-      (await res.json()).forEach(function (p) { if (p && p.user_id) map[p.user_id] = p; });
-      return map;
-    } catch (err) { return {}; }
   }
 
   function shareBar(row) {
@@ -71,7 +61,7 @@
   function card(row, member, names) {
     var cat = String(row.category || "").toLowerCase();
     var label = LABELS[cat] || "Piece";
-    var who = member && names[row.user_id] ? names[row.user_id].username : "";
+    var who = member ? String(row.author || "") : "";
     var meta = esc(label) + (who ? " · by " + esc(who) : "") + (formatDate(row.created_at) ? " · " + esc(formatDate(row.created_at)) : "");
     var action = member && who
       ? '<a class="rr-button" href="member.html?user=' + encodeURIComponent(who) + "&tab=" + encodeURIComponent(TAB[cat] || cat || "memories") + '">Read the whole piece</a>'
@@ -81,7 +71,7 @@
     el.id = "piece-" + row.id;
     el.innerHTML = '<p class="rr-kicker">' + meta + "</p>" +
       "<h2>" + esc(String(row.title).trim()) + "</h2>" +
-      '<p class="rr-excerpt">' + esc(excerpt(row.body || row.content, 220)) + "</p>" +
+      '<p class="rr-excerpt">' + esc(String(row.excerpt || "").trim()) + (row.is_truncated ? "…" : "") + "</p>" +
       "<div>" + action + "</div>" + shareBar(row);
     var status = el.querySelector(".rr-status");
     el.querySelectorAll("[data-act]").forEach(function (btn) {
@@ -109,9 +99,8 @@
     try {
       var s = await session();
       var member = Boolean(s);
-      var results = await Promise.all([loadEntries(), member ? loadNames() : Promise.resolve({})]);
-      var rows = results[0], names = results[1];
-      if (member) rows = rows.filter(function (r) { return !(names[r.user_id] && names[r.user_id].revoked); });
+      var rows = await loadEntries();
+      var names = {};
       var focus = new URLSearchParams(location.search).get("piece") || "";
       if (focus) {
         var hit = rows.findIndex(function (r) { return String(r.id) === focus; });
