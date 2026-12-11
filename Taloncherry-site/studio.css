@@ -159,6 +159,75 @@
     }
 }
 
+/* Solid buy control. Its own fill carries the type, so lake day/night
+   art behind the page does not change the text contrast. */
+.album-buy-row {
+    display: flex;
+    justify-content: center;
+    margin: 1rem auto 0;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 2;
+}
+.album-buy-row .album-buy {
+    margin-top: 0;
+}
+.album-buy,
+.album-buy:link,
+.album-buy:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    min-height: 48px;
+    margin-top: 1.15rem;
+    padding: 0.85rem 1.45rem;
+    background: #e8b84a;
+    color: #1a1008;
+    border: 2px solid #1a1008;
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 3px rgba(255, 248, 232, 0.96),
+        0 12px 28px rgba(0, 0, 0, 0.55);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.album-buy:hover,
+.album-buy:active {
+    background: #f6d36a;
+    color: #1a1008;
+}
+.album-buy:focus-visible {
+    outline: 3px solid #fff8e8 !important;
+    outline-offset: 5px;
+    color: #1a1008;
+    box-shadow:
+        0 0 0 3px #1a1008,
+        0 12px 28px rgba(0, 0, 0, 0.55);
+}
+.album-buy--home {
+    margin-top: 1.35rem;
+}
+@media (max-width: 640px) {
+    .album-buy,
+    .album-buy:link,
+    .album-buy:visited {
+        font-size: 0.84rem;
+        letter-spacing: 0.08em;
+        padding: 0.8rem 1.15rem;
+        max-width: calc(100vw - 2.5rem);
+    }
+}
+
 .studio-cover-wash {
     position: fixed;
     inset: 0;
