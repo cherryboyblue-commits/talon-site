@@ -88,6 +88,10 @@ function stripTitleAndMeta(text, title) {
   return lines.slice(i).join("\n").replace(/^\n+/, "").replace(/\n+$/, "");
 }
 
+const STRUCTURED_FILES = new Set([
+  "A Modest Proposal to Fix American Politics.txt",
+]);
+
 function loadEntries(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -101,7 +105,13 @@ function loadEntries(dir) {
       const cleaned = cleanBody(split.body);
       const date = split.meta.date || extractDate(cleaned);
       const text = stripTitleAndMeta(cleaned, title);
-      return { title, date, text };
+      const entry = { title, date, text };
+      // Pieces listed here get the structured layout in writings.html: short
+      // numbered lines become section headings, "The Fix:" / "Why?" lead-ins are
+      // bold, and the named conversation habits render as a list. Keyed by file
+      // name (not front matter) so a CMS save cannot drop it.
+      if (STRUCTURED_FILES.has(file)) entry.format = "structured";
+      return entry;
     });
 }
 
