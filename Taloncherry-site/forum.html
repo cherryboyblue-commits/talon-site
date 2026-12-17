@@ -47,7 +47,7 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=14">
+    <link rel="stylesheet" href="parlor.css?v=15">
     <link rel="stylesheet" href="parlor-extras.css?v=2">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -128,9 +128,17 @@
                     <input type="radio" name="cork-drawer" value="reflection">
                     Reflection
                 </label>
+                <label class="cork-tab">
+                    <input type="radio" name="cork-drawer" value="prayer">
+                    Prayer Requests
+                </label>
             </div>
             <p id="board-error" class="parlor-error cork-board-error" hidden></p>
-            <div id="corkboard" class="corkboard h-feed" aria-live="polite"></div>
+            <div id="corkboard" class="corkboard h-feed" aria-live="polite" aria-busy="true">
+                <div class="cork-placeholder" aria-hidden="true"></div>
+                <div class="cork-placeholder" aria-hidden="true"></div>
+                <div class="cork-placeholder" aria-hidden="true"></div>
+            </div>
         </section>
 
         <form id="pin-form" class="parlor-ledger p-6 md:p-8 mt-10 max-w-2xl mx-auto">
@@ -149,6 +157,7 @@
                     <label><input type="radio" name="category" value="music"> Music</label>
                     <label><input type="radio" name="category" value="writing"> Writing</label>
                     <label><input type="radio" name="category" value="reflection"> Reflection</label>
+                    <label><input type="radio" name="category" value="prayer"> Prayer Requests</label>
                 </div>
             </fieldset>
             <label class="block mb-4 text-left parlor-ref">
@@ -179,11 +188,18 @@
                     </optgroup>
                 </select>
             </label>
-            <label class="block mb-4 text-left parlor-file">
-                <span class="block w-full text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Photograph (optional)</span>
-                <input class="parlor-field" type="file" name="image" id="pin-image" accept="image/jpeg,image/png,image/webp,image/gif">
-                <span id="pin-image-name" class="parlor-file-name">No print attached.</span>
-            </label>
+            <div class="parlor-photo-pick">
+                <label class="block text-left parlor-file">
+                    <span class="block w-full text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Photograph (optional)</span>
+                    <input class="parlor-field" type="file" name="image" id="pin-image" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <span id="pin-image-name" class="parlor-file-name">No print attached.</span>
+                </label>
+                <p id="pin-image-error" class="parlor-error" role="status"></p>
+                <div id="pin-image-preview" class="parlor-photo-preview" hidden>
+                    <img id="pin-image-thumb" alt="" width="88" height="88">
+                    <button type="button" id="pin-image-clear" class="parlor-photo-clear">Remove photograph</button>
+                </div>
+            </div>
             <label id="pin-hold-wrap" class="parlor-hold mb-4" hidden>
                 <input type="checkbox" id="pin-hold">
                 Hold this note to the top of the board
@@ -255,7 +271,7 @@
     <script src="indieweb.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="parlor-config.js?v=8"></script>
-    <script src="parlor-auth.js?v=9"></script>
+    <script src="parlor-auth.js?v=10"></script>
     <script src="parlor-nav.js?v=14"></script>
     <script src="parlor-board.js?v=13"></script>
     <script src="parlor-theme.js?v=1"></script>
@@ -516,6 +532,10 @@
                 photo.className = 'pin-photo u-photo';
                 photo.src = record.imageUrl;
                 photo.alt = 'A print pinned with this note';
+                photo.loading = 'lazy';
+                photo.decoding = 'async';
+                photo.width = 640;
+                photo.height = 480;
                 article.append(photo);
             }
             article.append(body, foot, createCommentsBlock(record));
@@ -667,9 +687,11 @@
                 boardError.textContent = '';
             }
             pinSource.textContent = 'Opening the parlor ledger…';
+            corkboard.setAttribute('aria-busy', 'true');
             const ledger = await parlorLoadNotes(currentUser);
             avatarMap = ledger.avatars || {};
             corkboard.replaceChildren();
+            corkboard.setAttribute('aria-busy', 'false');
             pinCount = 0;
             const records = ledger.notes || [];
             try {
@@ -1036,7 +1058,13 @@
                 message += tag;
             }
             const category = parlorNormalizeCategory(data.get('category'));
-            const imageFile = document.getElementById('pin-image').files[0] || null;
+            const imageInput = document.getElementById('pin-image');
+            const imageFile = imageInput.files[0] || null;
+            const imageProblem = imageFile && parlorValidateImageFile ? parlorValidateImageFile(imageFile) : '';
+            if (imageProblem) {
+                document.getElementById('pin-image-error').textContent = imageProblem;
+                return;
+            }
             const pinned = isAdmin && document.getElementById('pin-hold').checked;
             if (!author || !message) return;
 
@@ -1055,9 +1083,9 @@
                 saved.avatarUrl = saved.avatarUrl || parlorAvatarFromUser(currentUser);
                 appendNote(saved, true);
                 pinForm.reset();
+                if (pinImagePicker) pinImagePicker.clear();
                 document.getElementById('pin-name').value = parlorDisplayName(currentUser);
                 document.getElementById('pin-hold').checked = false;
-                document.getElementById('pin-image-name').textContent = 'No print attached.';
                 const refField = document.getElementById('pin-ref');
                 if (refField) refField.value = '';
                 const firstCat = pinForm.querySelector('input[name="category"]');
@@ -1069,9 +1097,13 @@
             }
         });
 
-        document.getElementById('pin-image').addEventListener('change', function () {
-            const file = this.files && this.files[0];
-            document.getElementById('pin-image-name').textContent = file ? file.name : 'No print attached.';
+        const pinImagePicker = window.parlorBindImagePicker({
+            input: document.getElementById('pin-image'),
+            preview: document.getElementById('pin-image-preview'),
+            thumb: document.getElementById('pin-image-thumb'),
+            clearButton: document.getElementById('pin-image-clear'),
+            nameEl: document.getElementById('pin-image-name'),
+            errorEl: document.getElementById('pin-image-error')
         });
 
         document.getElementById('cork-filters').addEventListener('change', function (event) {

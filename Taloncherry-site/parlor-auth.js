@@ -6,7 +6,8 @@
     { id: "general", label: "General" },
     { id: "music", label: "Music" },
     { id: "writing", label: "Writing" },
-    { id: "reflection", label: "Reflection" }
+    { id: "reflection", label: "Reflection" },
+    { id: "prayer", label: "Prayer Requests" }
   ];
 
   window.parlorNotesTable = function () {
@@ -53,7 +54,7 @@
       return window.parlorNormalizeCategory(stored);
     }
     const text = String(row && row.note || "");
-    const tagged = text.match(/#(general|music|writing|reflection)\b/i);
+    const tagged = text.match(/#(general|music|writing|reflection|prayer)\b/i);
     if (tagged) return tagged[1].toLowerCase();
     return "general";
   };
@@ -109,6 +110,11 @@
   };
 
   function imageExtension(file) {
+    const type = String(file && file.type || "").toLowerCase();
+    if (type === "image/png") return "png";
+    if (type === "image/webp") return "webp";
+    if (type === "image/gif") return "gif";
+    if (type === "image/jpeg") return "jpg";
     const name = String(file && file.name || "").toLowerCase();
     if (name.endsWith(".png")) return "png";
     if (name.endsWith(".webp")) return "webp";
@@ -116,12 +122,30 @@
     return "jpg";
   }
 
+  function safeStorageName(file) {
+    const ext = imageExtension(file);
+    const raw = String(file && file.name || "").split(/[/\\]/).pop();
+    const stem = raw
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^a-z0-9_-]+/gi, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 48);
+    return (stem || "image") + "." + ext;
+  }
+
+  window.parlorMediaObjectPath = function (userId, prefix, file) {
+    const id = String(userId || "").trim();
+    const safePrefix = String(prefix || "media").replace(/[^a-z0-9_-]/gi, "") || "media";
+    return id + "/" + safePrefix + "-" + Date.now() + "-" + safeStorageName(file);
+  };
+
   window.parlorValidateImageFile = function (file) {
     if (!file) return "";
     const type = String(file.type || "").toLowerCase();
     const ok = type === "image/jpeg" || type === "image/png" || type === "image/webp" || type === "image/gif";
-    if (!ok) return "Likenesses should be a JPG, PNG, WEBP, or GIF.";
-    if (file.size > 5 * 1024 * 1024) return "Keep the image under 5 MB so the pin will hold.";
+    if (!ok) return "Use a JPG, PNG, WEBP, or GIF.";
+    if (file.size > 5 * 1024 * 1024) return "Keep the photograph under 5 MB.";
     return "";
   };
 
@@ -132,11 +156,10 @@
     const { data: sessionData } = await client.auth.getSession();
     const user = sessionData && sessionData.session && sessionData.session.user;
     if (!user) throw new Error("Sign in before affixing a likeness.");
-    const safeFolder = String(folder || "misc").replace(/[^a-z0-9_-]/gi, "") || "misc";
-    const path = user.id + "/" + safeFolder + "/" + Date.now() + "." + imageExtension(file);
+    const path = window.parlorMediaObjectPath(user.id, folder || "media", file);
     const { error } = await client.storage.from(window.parlorMediaBucket()).upload(path, file, {
       cacheControl: "3600",
-      upsert: true,
+      upsert: false,
       contentType: file.type || "image/jpeg"
     });
     if (error) {
@@ -146,9 +169,98 @@
       }
       throw error;
     }
-    const built = window.parlorPublicMediaUrl(path);
     const { data } = client.storage.from(window.parlorMediaBucket()).getPublicUrl(path);
-    return window.parlorSafeMediaUrl(built) || window.parlorSafeMediaUrl(data && data.publicUrl) || built;
+    const publicUrl = window.parlorSafeMediaUrl(data && data.publicUrl);
+    if (!publicUrl) throw new Error("The photograph could not be addressed. Try again in a moment.");
+    return publicUrl;
+  };
+
+  window.parlorBindImagePicker = function (opts) {
+    const input = opts && opts.input;
+    const preview = opts && opts.preview;
+    const thumb = opts && opts.thumb;
+    const clearButton = opts && opts.clearButton;
+    const nameEl = opts && opts.nameEl;
+    const errorEl = opts && opts.errorEl;
+    const emptyText = (opts && opts.emptyText) || "No print attached.";
+    let objectUrl = "";
+
+    function revoke() {
+      if (!objectUrl) return;
+      try { URL.revokeObjectURL(objectUrl); } catch (err) { /* ignore */ }
+      objectUrl = "";
+    }
+
+    function setError(message) {
+      if (errorEl) errorEl.textContent = message || "";
+    }
+
+    function clear() {
+      revoke();
+      if (input) input.value = "";
+      if (thumb) {
+        thumb.removeAttribute("src");
+        thumb.alt = "";
+      }
+      if (preview) preview.hidden = true;
+      if (nameEl) nameEl.textContent = emptyText;
+      setError("");
+    }
+
+    function showUrl(url, label) {
+      revoke();
+      const safe = /^blob:/i.test(String(url || ""))
+        ? String(url)
+        : (window.parlorSafeMediaUrl ? window.parlorSafeMediaUrl(url) : "");
+      if (!safe) {
+        clear();
+        return;
+      }
+      if (thumb) {
+        thumb.src = safe;
+        thumb.alt = label || "Preview";
+      }
+      if (preview) preview.hidden = false;
+      if (nameEl && label) nameEl.textContent = label;
+      setError("");
+    }
+
+    function takeFile(file) {
+      if (!file) {
+        clear();
+        return "";
+      }
+      const problem = window.parlorValidateImageFile(file);
+      if (problem) {
+        clear();
+        setError(problem);
+        return "";
+      }
+      revoke();
+      objectUrl = URL.createObjectURL(file);
+      if (thumb) {
+        thumb.src = objectUrl;
+        thumb.alt = "Preview";
+      }
+      if (preview) preview.hidden = false;
+      if (nameEl) nameEl.textContent = file.name;
+      setError("");
+      return objectUrl;
+    }
+
+    if (input) {
+      input.addEventListener("change", function () {
+        const file = input.files && input.files[0];
+        takeFile(file || null);
+      });
+    }
+    if (clearButton) {
+      clearButton.addEventListener("click", function () {
+        clear();
+        if (typeof opts.onClear === "function") opts.onClear();
+      });
+    }
+    return { clear: clear, showUrl: showUrl, takeFile: takeFile };
   };
 
   async function parlorWriteProfileAvatar(user, url) {

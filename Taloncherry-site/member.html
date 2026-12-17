@@ -44,8 +44,8 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=14">
-    <link rel="stylesheet" href="member.css?v=7">
+    <link rel="stylesheet" href="parlor.css?v=15">
+    <link rel="stylesheet" href="member.css?v=8">
     <link rel="stylesheet" href="parlor-extras.css?v=2">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -114,9 +114,24 @@
                     <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">The writing</span>
                     <textarea class="parlor-field" id="compose-body" name="body" maxlength="12000" rows="7" required placeholder="Ink for this drawer…"></textarea>
                 </label>
+                <div class="parlor-photo-pick">
+                    <label class="block text-left parlor-file">
+                        <span class="block w-full text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Photograph (optional)</span>
+                        <input class="parlor-field" type="file" id="compose-image" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </label>
+                    <p id="compose-image-error" class="ledger-error" role="status"></p>
+                    <div id="compose-image-preview" class="parlor-photo-preview" hidden>
+                        <img id="compose-image-thumb" alt="" width="88" height="88">
+                        <button type="button" id="compose-image-clear" class="parlor-photo-clear">Remove photograph</button>
+                    </div>
+                </div>
                 <button type="submit" id="compose-submit" class="ledger-write">Save to this tab</button>
             </form>
-            <div id="ledger-list" class="ledger-list" aria-live="polite"></div>
+            <div id="ledger-list" class="ledger-list" aria-live="polite" aria-busy="true">
+                <div class="ledger-placeholder" aria-hidden="true"></div>
+                <div class="ledger-placeholder" aria-hidden="true"></div>
+                <div class="ledger-placeholder" aria-hidden="true"></div>
+            </div>
         </section>
     </main>
 
@@ -132,6 +147,17 @@
                     <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">The writing</span>
                     <textarea class="parlor-field" id="work-body" name="body" maxlength="12000" rows="10"></textarea>
                 </label>
+                <div id="work-image-edit" class="parlor-photo-pick work-edit-block">
+                    <label class="block text-left parlor-file">
+                        <span class="block w-full text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Photograph (optional)</span>
+                        <input class="parlor-field" type="file" id="work-image" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </label>
+                    <p id="work-image-error" class="ledger-error" role="status"></p>
+                    <div id="work-image-preview" class="parlor-photo-preview" hidden>
+                        <img id="work-image-thumb" alt="" width="88" height="88">
+                        <button type="button" id="work-image-clear" class="parlor-photo-clear">Remove photograph</button>
+                    </div>
+                </div>
                 <div id="work-reader" class="work-reader" hidden>
                     <div class="folio" id="work-folio">
                         <div class="folio-cover-edge"></div>
@@ -254,8 +280,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="parlor-config.js?v=8"></script>
-    <script src="parlor-auth.js?v=9"></script>
+    <script src="parlor-auth.js?v=10"></script>
     <script src="parlor-nav.js?v=14"></script>
-    <script src="member.js?v=26"></script>
+    <script src="member.js?v=27"></script>
 </body>
 </html>

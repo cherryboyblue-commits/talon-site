@@ -448,13 +448,18 @@
             body.is-reading main {
                 display: none;
             }
+            body.is-reading header.sub-head {
+                position: relative;
+                z-index: 60;
+            }
             body.is-reading .open-book-layer {
                 position: relative;
                 inset: auto;
                 width: 100%;
                 height: auto;
-                margin-top: calc(-1 * var(--reader-head, 0px));
-                z-index: 50;
+                margin-top: 0;
+                padding-top: var(--reader-crest-gap, 0.75rem);
+                z-index: 30;
             }
             .folio {
                 flex-direction: column;
@@ -495,8 +500,20 @@
                 min-height: 2.75rem;
             }
             .reader-bar {
-                flex-wrap: wrap;
+                display: grid;
+                grid-template-columns: 1fr;
+                justify-items: stretch;
+                gap: 0.55rem;
                 margin-bottom: 0.65rem;
+                padding-top: 0.15rem;
+            }
+            #return-shelf {
+                justify-self: start;
+                position: relative;
+                z-index: 2;
+            }
+            #volume-label {
+                margin: 0;
             }
             .reader-controls { gap: 0.55rem; margin-top: 0.85rem; }
             .leather-book {
@@ -700,11 +717,15 @@
 
         function placeReader() {
             const head = document.querySelector('header.sub-head');
+            const crest = document.querySelector('.site-crest-seal');
             if (!isPhoneReader() || !document.body.classList.contains('is-reading') || !head) {
-                document.documentElement.style.removeProperty('--reader-head');
+                document.documentElement.style.removeProperty('--reader-crest-gap');
                 return;
             }
-            document.documentElement.style.setProperty('--reader-head', head.offsetHeight + 'px');
+            const gap = crest
+                ? Math.max(0, Math.ceil(crest.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom))
+                : 0;
+            document.documentElement.style.setProperty('--reader-crest-gap', (gap + 20) + 'px');
         }
 
         function pageStep() {
@@ -971,6 +992,39 @@
             return el.scrollHeight <= el.clientHeight;
         }
 
+        function isSectionHeading(unit, format) {
+            if (format !== 'structured') return false;
+            return structuredKind(String(unit || '').replace(/\s+/g, ' ').trim()) === 'heading';
+        }
+
+        function glueHeading(heading, follow, layout, format, make) {
+            if (isSectionHeading(follow, format)) {
+                const both = joinUnits([heading, follow], layout);
+                if (pageContentFits(make(both))) return { chunk: both, rest: '' };
+                return null;
+            }
+            const words = String(follow || '').split(/\s+/).filter(Boolean);
+            if (!words.length) return null;
+            let lo = 1;
+            let hi = words.length;
+            let best = 0;
+            while (lo <= hi) {
+                const mid = Math.floor((lo + hi) / 2);
+                const trial = joinUnits([heading, words.slice(0, mid).join(' ')], layout);
+                if (pageContentFits(make(trial))) {
+                    best = mid;
+                    lo = mid + 1;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            if (!best) return null;
+            return {
+                chunk: joinUnits([heading, words.slice(0, best).join(' ')], layout),
+                rest: words.slice(best).join(' ')
+            };
+        }
+
         function textUnits(text, layout) {
             const raw = String(text || '').replace(/\r\n/g, '\n').replace(/^\s+|\s+$/g, '');
             if (layout === 'verse') return raw.split('\n');
@@ -1034,17 +1088,30 @@
             while (i < units.length) {
                 let lo = 1;
                 let hi = units.length - i;
-                let best = 1;
+                let best = 0;
                 while (lo <= hi) {
                     const mid = Math.floor((lo + hi) / 2);
                     const trial = joinUnits(units.slice(i, i + mid), layout);
-                    if (pageContentFits(make(trial, continued))) {
+                    const orphans = isSectionHeading(units[i + mid - 1], meta.format) && (i + mid) < units.length;
+                    if (pageContentFits(make(trial, continued)) && !orphans) {
                         best = mid;
                         lo = mid + 1;
                     } else {
                         hi = mid - 1;
                     }
                 }
+                if (best === 0 && isSectionHeading(units[i], meta.format) && i + 1 < units.length) {
+                    const glued = glueHeading(units[i], units[i + 1], layout, meta.format, (chunk) => make(chunk, continued));
+                    if (glued) {
+                        out.push(make(glued.chunk, continued));
+                        if (glued.rest) units.splice(i + 1, 1, glued.rest);
+                        else units.splice(i + 1, 1);
+                        i += 1;
+                        continued = true;
+                        continue;
+                    }
+                }
+                if (best < 1) best = 1;
                 if (best === 1 && !pageContentFits(make(units[i], continued))) {
                     if (layout === 'verse' && units.length - i > 1) {
                         best = Math.min(15, units.length - i);
@@ -1142,6 +1209,23 @@
             return parts.length ? parts : [cleaned];
         }
 
+        function rejoinOrphanHeadings(parts, format) {
+            if (format !== 'structured' || !parts || parts.length < 2) return parts || [];
+            const out = [];
+            for (let n = 0; n < parts.length; n += 1) {
+                const paras = String(parts[n] || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+                const last = paras[paras.length - 1] || '';
+                if (n < parts.length - 1 && structuredKind(last.replace(/\s+/g, ' ').trim()) === 'heading') {
+                    paras.pop();
+                    if (paras.length) out.push(paras.join('\n\n'));
+                    parts[n + 1] = last + '\n\n' + parts[n + 1];
+                } else if (parts[n]) {
+                    out.push(parts[n]);
+                }
+            }
+            return out.length ? out : parts;
+        }
+
         function buildPages(bookKey) {
             const data = libraryData[bookKey];
             const layout = (bookKey === 'poetry' || bookKey === 'lyrics') ? 'verse' : 'prose';
@@ -1185,7 +1269,7 @@
                 const meta = { kicker, baseTitle: entry.title, date: entry.date, entryIndex, format: entry.format };
                 const pieces = canMeasure
                     ? paginateText(entry.text, layout, meta)
-                    : chunkText(entry.text, layout === 'verse' ? 720 : 980).map((chunk, n) => ({
+                    : rejoinOrphanHeadings(chunkText(entry.text, layout === 'verse' ? 720 : 980), entry.format).map((chunk, n) => ({
                         type: 'body',
                         layout,
                         kicker,

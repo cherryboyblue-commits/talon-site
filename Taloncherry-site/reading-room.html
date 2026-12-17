@@ -48,8 +48,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css">
-    <link rel="stylesheet" href="parlor-extras.css?v=2">
+    <link rel="stylesheet" href="parlor.css?v=15">
+    <link rel="stylesheet" href="parlor-extras.css?v=3">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -82,7 +82,11 @@
             <p class="text-zinc-400 text-sm mt-2 font-light">The first lines of what members have bound in their ledgers. Members read the whole page inside.</p>
         </div>
         <p id="rr-error" class="rr-error" hidden></p>
-        <div id="rr-grid" class="rr-grid" aria-live="polite"></div>
+        <div id="rr-grid" class="rr-grid" aria-live="polite" aria-busy="true">
+            <article class="rr-card rr-placeholder parlor-ledger" aria-hidden="true"></article>
+            <article class="rr-card rr-placeholder parlor-ledger" aria-hidden="true"></article>
+            <article class="rr-card rr-placeholder parlor-ledger" aria-hidden="true"></article>
+        </div>
         <section id="rr-join" class="rr-join parlor-ledger" hidden>
             <p>Want the rest of the story? Sign the guest book and read every page.</p>
             <a class="rr-button" href="signup.html?mode=signup">Join to read more</a>
@@ -123,7 +127,7 @@
     <script src="indieweb.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="parlor-config.js?v=8"></script>
-    <script src="parlor-auth.js?v=9"></script>
-    <script src="reading-room.js?v=3"></script>
+    <script src="parlor-auth.js?v=10"></script>
+    <script src="reading-room.js?v=4"></script>
 </body>
 </html>
