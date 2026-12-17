@@ -100,12 +100,14 @@
         gtag('config', 'G-GDV4EFN1Q5');
       })();
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="site-atmosphere.css">
     <link rel="stylesheet" href="studio.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
         .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
 
@@ -129,6 +131,37 @@
             color: inherit;
             box-shadow: 0 8px 20px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.15);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .radio-poster {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            width: 100%;
+            margin: 0;
+            padding: 1rem;
+            border: 0;
+            background:
+                radial-gradient(circle at 50% 40%, rgba(196, 163, 90, 0.22), transparent 55%),
+                #120c09;
+            color: #f3e6c4;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.35rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+        }
+        .radio-poster span {
+            display: block;
+            margin-top: 0.35rem;
+            font-family: ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #d9ab55;
+        }
+        @media (max-width: 768px) {
+            #radio-stage:not(.is-live) .radio-poster { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+            #radio-stage:not(.is-live) #radio-iframe { visibility: hidden; }
         }
         .radio-knob::after {
             content: '';
@@ -222,8 +255,9 @@
                     </div>
 
                     <!-- YouTube Embed Frame -->
-                    <div class="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-[#382216] shadow-inner bg-zinc-900">
-                        <iframe id="radio-iframe" class="absolute inset-0 w-full h-full" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLBdtLFHJumFRVJ8E4Ho45ta27in43jgOT" title="Talon Cherry Radio" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    <div id="radio-stage" class="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-[#382216] shadow-inner bg-zinc-900">
+                        <button type="button" id="radio-poster" class="radio-poster">Campfire Radio<span>Tap the dial to tune in</span></button>
+                        <iframe id="radio-iframe" class="absolute inset-0 w-full h-full" title="Talon Cherry Radio" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     </div>
 
                     <!-- Broadcast Status Indicator -->
@@ -273,7 +307,7 @@
 
         <div class="h-entry h-entry-host mb-16">
             <a class="album-listen album-listen--hero u-url" href="studio.html">
-                <img class="u-photo" src="Images/The-Keeper-of-Her-Shadow.jpg" width="640" height="640" alt="Album cover for The Keeper of Her Shadow by Talon Cherry">
+                <img class="u-photo" src="Images/The-Keeper-of-Her-Shadow.jpg" width="640" height="640" alt="Album cover for The Keeper of Her Shadow by Talon Cherry" loading="lazy" decoding="async">
                 <span>
                     <span class="album-listen-kicker">Listen to the album</span>
                     <span class="album-listen-title p-name">The Keeper of Her Shadow</span>
@@ -360,6 +394,8 @@
         ];
 
         let currentStationIndex = 0;
+        const phoneRadio = window.matchMedia('(max-width: 768px)');
+        let radioLive = !phoneRadio.matches;
 
         function knobAngle(index, count) {
             if (count < 2) return 0;
@@ -371,8 +407,11 @@
             currentStationIndex = ((index % stations.length) + stations.length) % stations.length;
             const station = stations[currentStationIndex];
             const knob = document.getElementById('tuner-knob');
+            const stage = document.getElementById('radio-stage');
+            const frame = document.getElementById('radio-iframe');
             if (knob) knob.style.transform = 'rotate(' + knobAngle(currentStationIndex, stations.length) + 'deg)';
-            document.getElementById('radio-iframe').src = station.embedUrl;
+            if (stage) stage.classList.toggle('is-live', radioLive);
+            if (frame && radioLive && frame.src !== station.embedUrl) frame.src = station.embedUrl;
             document.getElementById('frequency-display').innerText = 'FREQ: ' + station.freq;
             document.getElementById('journal-title').innerText = station.title;
             document.getElementById('journal-text').innerText = station.notes;
@@ -386,14 +425,35 @@
         const tunerKnob = document.getElementById('tuner-knob');
         if (tunerKnob) tunerKnob.addEventListener('click', rotateKnob);
 
+        function armRadio() {
+            if (radioLive) return false;
+            radioLive = true;
+            const stage = document.getElementById('radio-stage');
+            if (stage) stage.classList.add('is-live');
+            paintStation(currentStationIndex);
+            document.getElementById('broadcast-status').innerText = 'Live Signal Locked';
+            return true;
+        }
+
         function rotateKnob() {
             if (!stations.length) return;
+            if (armRadio()) return;
             document.getElementById('broadcast-status').innerText = 'Tuning Frequency...';
             paintStation(currentStationIndex + 1);
             setTimeout(function () {
                 document.getElementById('broadcast-status').innerText = 'Live Signal Locked';
             }, 600);
         }
+
+        const radioPoster = document.getElementById('radio-poster');
+        if (radioPoster) radioPoster.addEventListener('click', armRadio);
+        if (phoneRadio.matches) {
+            const status = document.getElementById('broadcast-status');
+            if (status) status.innerText = 'Tap the dial to tune in';
+        }
+        phoneRadio.addEventListener('change', function () {
+            if (!phoneRadio.matches && !radioLive) armRadio();
+        });
 
         if (window.siteContentReady) {
             window.siteContentReady.then(function () {

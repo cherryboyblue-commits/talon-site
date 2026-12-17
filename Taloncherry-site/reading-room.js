@@ -69,7 +69,11 @@
     var el = document.createElement("article");
     el.className = "rr-card parlor-ledger";
     el.id = "piece-" + row.id;
-    el.innerHTML = '<p class="rr-kicker">' + meta + "</p>" +
+    var safePhoto = window.parlorSafeMediaUrl ? window.parlorSafeMediaUrl(row.image_url) : "";
+    var photo = safePhoto
+      ? '<img class="rr-photo" src="' + esc(safePhoto) + '" alt="" width="640" height="480" loading="lazy" decoding="async">'
+      : "";
+    el.innerHTML = photo + '<p class="rr-kicker">' + meta + "</p>" +
       "<h2>" + esc(String(row.title).trim()) + "</h2>" +
       '<p class="rr-excerpt">' + esc(String(row.excerpt || "").trim()) + (row.is_truncated ? "…" : "") + "</p>" +
       "<div>" + action + "</div>" + shareBar(row);
@@ -107,6 +111,8 @@
         if (hit > 0) rows.unshift(rows.splice(hit, 1)[0]);
         if (hit >= 0) document.title = String(rows[0].title).trim() + " | The Reading Room | Talon T. Cherry";
       }
+      grid.querySelectorAll(".rr-placeholder").forEach(function (el) { el.remove(); });
+      grid.setAttribute("aria-busy", "false");
       if (!rows.length) {
         grid.innerHTML = '<p class="rr-empty">The ledgers are quiet right now. Check back soon.</p>';
         grid.classList.add("is-settled-empty");
@@ -119,6 +125,8 @@
       join.hidden = member;
     } catch (e) {
       err.hidden = false;
+      grid.querySelectorAll(".rr-placeholder").forEach(function (el) { el.remove(); });
+      grid.setAttribute("aria-busy", "false");
       grid.classList.add("is-settled-empty");
       err.textContent = e.message || "The reading room is closed for a moment.";
     }

@@ -242,6 +242,7 @@
     const aliases = categoryAliases(category);
     const userFilter = "&user_id=eq." + encodeURIComponent(userId);
     const attempts = [
+      "?select=id,user_id,category,title,body,content,image_url,created_at&order=created_at.asc",
       "?select=id,user_id,category,title,body,content,created_at&order=created_at.asc",
       "?select=id,user_id,category,title,body,created_at&order=created_at.asc",
       "?select=id,user_id,category,title,content,created_at&order=created_at.asc",
@@ -262,6 +263,7 @@
             category: row.category,
             title: row.title || row.name || "Untitled",
             body: row.body || row.content || row.note || row.text || "",
+            imageUrl: displayMediaUrl(row.image_url),
             created_at: row.created_at,
             sort_order: Number(row.sort_order),
             likeCount: 0,
@@ -390,6 +392,7 @@
     const listEl = document.getElementById("ledger-list");
     let tabRows = [];
     let openWork = null;
+    let workImageRemoved = false;
     let workPages = [];
     let workCursor = 0;
     let workFlipping = false;
@@ -497,8 +500,11 @@
     function pageInnerHtml(page) {
       if (!page || page.type === "blank") return "";
       if (page.type === "title") {
+        const photo = page.imageUrl
+          ? '<img class="ledger-page-photo" src="' + escapeHtml(page.imageUrl) + '" alt="" width="640" height="480" loading="lazy" decoding="async">'
+          : "";
         return '<div class="title-plate"><p class="page-kicker">' + escapeHtml(page.kicker) +
-          "</p><h2>" + escapeHtml(page.title) + '</h2><div class="title-rule"></div><p>' +
+          "</p><h2>" + escapeHtml(page.title) + '</h2><div class="title-rule"></div>' + photo + '<p>' +
           escapeHtml(page.text) + "</p></div>";
       }
       const verse = page.layout === "verse";
@@ -540,6 +546,11 @@
       return el.scrollHeight <= el.clientHeight;
     }
 
+    function isSectionHeading(unit) {
+      const p = String(unit || "").replace(/\s+/g, " ").trim();
+      return /^\d{1,2}\.\s+\S/.test(p) && p.length <= 120;
+    }
+
     function textUnits(text, layout) {
       const raw = String(text || "").replace(/\r\n/g, "\n").replace(/^\s+|\s+$/g, "");
       if (layout === "verse") return raw.split("\n");
@@ -551,6 +562,34 @@
 
     function joinUnits(units, layout) {
       return layout === "verse" ? units.join("\n") : units.join("\n\n");
+    }
+
+    function glueHeading(heading, follow, layout, make) {
+      if (isSectionHeading(follow)) {
+        const both = joinUnits([heading, follow], layout);
+        if (pageContentFits(make(both))) return { chunk: both, rest: "" };
+        return null;
+      }
+      const words = String(follow || "").split(/\s+/).filter(Boolean);
+      if (!words.length) return null;
+      let lo = 1;
+      let hi = words.length;
+      let best = 0;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const trial = joinUnits([heading, words.slice(0, mid).join(" ")], layout);
+        if (pageContentFits(make(trial))) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      if (!best) return null;
+      return {
+        chunk: joinUnits([heading, words.slice(0, best).join(" ")], layout),
+        rest: words.slice(best).join(" ")
+      };
     }
 
     function splitLongUnit(unit, layout, make) {
@@ -603,17 +642,32 @@
       while (i < units.length) {
         let lo = 1;
         let hi = units.length - i;
-        let best = 1;
+        let best = 0;
         while (lo <= hi) {
           const mid = Math.floor((lo + hi) / 2);
           const trial = joinUnits(units.slice(i, i + mid), layout);
-          if (pageContentFits(make(trial, continued))) {
+          const orphans = layout !== "verse" && mid < units.length - i && isSectionHeading(units[i + mid - 1]);
+          if (pageContentFits(make(trial, continued)) && !orphans) {
             best = mid;
             lo = mid + 1;
           } else {
             hi = mid - 1;
           }
         }
+        if (best === 0 && layout !== "verse" && isSectionHeading(units[i]) && i + 1 < units.length) {
+          const glued = glueHeading(units[i], units[i + 1], layout, function (chunk) {
+            return make(chunk, continued);
+          });
+          if (glued) {
+            out.push(make(glued.chunk, continued));
+            if (glued.rest) units.splice(i + 1, 1, glued.rest);
+            else units.splice(i + 1, 1);
+            i += 1;
+            continued = true;
+            continue;
+          }
+        }
+        if (best < 1) best = 1;
         if (best === 1 && !pageContentFits(make(units[i], continued))) {
           if (layout === "verse" && units.length - i > 1) {
             best = Math.min(15, units.length - i);
@@ -687,7 +741,8 @@
         type: "title",
         kicker: kicker,
         title: title,
-        text: author + (dated ? "\n\n" + dated : "")
+        text: author + (dated ? "\n\n" + dated : ""),
+        imageUrl: displayMediaUrl(row.imageUrl || row.image_url)
       }];
       const canMeasure = prepareMeasure();
       const meta = { kicker: kicker, baseTitle: title };
@@ -804,6 +859,7 @@
       const body = document.getElementById("work-body");
       const titleEdit = document.getElementById("work-title-edit");
       const bodyEdit = document.getElementById("work-body-edit");
+      const imageEdit = document.getElementById("work-image-edit");
       const reader = document.getElementById("work-reader");
       title.value = row.title || "";
       body.value = writing;
@@ -813,7 +869,13 @@
       body.readOnly = !canEdit;
       titleEdit.hidden = !canEdit;
       bodyEdit.hidden = !canEdit;
+      if (imageEdit) imageEdit.hidden = !canEdit;
       reader.hidden = canEdit;
+      workImageRemoved = false;
+      if (workImagePicker) {
+        workImagePicker.clear();
+        if (canEdit && row.imageUrl) workImagePicker.showUrl(row.imageUrl, "Photograph on this page");
+      }
       if (workCard) workCard.classList.toggle("is-reading", !canEdit);
       document.getElementById("work-save").hidden = !canEdit;
       document.getElementById("work-delete").hidden = !canEdit;
@@ -832,6 +894,7 @@
 
     function renderWorks() {
       listEl.replaceChildren();
+      listEl.setAttribute("aria-busy", "false");
       if (!tabRows.length) {
         const empty = document.createElement("p");
         empty.className = "ledger-empty";
@@ -870,13 +933,27 @@
         main.type = "button";
         main.className = "ledger-work-main";
         main.dataset.open = row.id;
+        const copy = document.createElement("span");
+        copy.className = "ledger-work-copy";
         const title = document.createElement("h3");
         title.className = "ledger-work-title";
         title.innerHTML = escapeHtml(row.title || "Untitled");
         const meta = document.createElement("p");
         meta.className = "ledger-work-meta";
         meta.textContent = (isOwn ? "Open to edit · " : "Open to read · ") + formatDate(row.created_at);
-        main.append(title, meta);
+        copy.append(title, meta);
+        main.append(copy);
+        if (row.imageUrl) {
+          const photo = document.createElement("img");
+          photo.className = "ledger-work-photo";
+          photo.src = row.imageUrl;
+          photo.alt = "";
+          photo.width = 88;
+          photo.height = 66;
+          photo.loading = "lazy";
+          photo.decoding = "async";
+          main.append(photo);
+        }
         item.append(main, createHeartButton(row));
         listEl.append(item);
       });
@@ -914,6 +991,7 @@
         renderWorks();
       } catch (err) {
         listEl.replaceChildren();
+        listEl.setAttribute("aria-busy", "false");
         if (errorEl) {
           errorEl.textContent = "Run member_ledger.sql in Supabase, then refresh. " + (err.message || "");
         }
@@ -926,6 +1004,24 @@
       showTab(btn.dataset.category);
     });
 
+    const composeImagePicker = window.parlorBindImagePicker ? window.parlorBindImagePicker({
+      input: document.getElementById("compose-image"),
+      preview: document.getElementById("compose-image-preview"),
+      thumb: document.getElementById("compose-image-thumb"),
+      clearButton: document.getElementById("compose-image-clear"),
+      errorEl: document.getElementById("compose-image-error"),
+      emptyText: ""
+    }) : null;
+    const workImagePicker = window.parlorBindImagePicker ? window.parlorBindImagePicker({
+      input: document.getElementById("work-image"),
+      preview: document.getElementById("work-image-preview"),
+      thumb: document.getElementById("work-image-thumb"),
+      clearButton: document.getElementById("work-image-clear"),
+      errorEl: document.getElementById("work-image-error"),
+      emptyText: "",
+      onClear: function () { workImageRemoved = true; }
+    }) : null;
+
     compose.addEventListener("submit", async function (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -933,31 +1029,47 @@
       const title = String(document.getElementById("compose-title").value || "").trim();
       const body = String(document.getElementById("compose-body").value || "").trim();
       if (!title || !body) return;
+      const imageFile = (document.getElementById("compose-image").files || [])[0] || null;
+      if (imageFile && window.parlorValidateImageFile) {
+        const problem = window.parlorValidateImageFile(imageFile);
+        if (problem) {
+          document.getElementById("compose-image-error").textContent = problem;
+          return;
+        }
+      }
       const submit = document.getElementById("compose-submit");
       submit.disabled = true;
       const text = body.slice(0, 12000);
       const heading = title.slice(0, 160);
       const aliases = categoryAliases(active);
       try {
+        let imageUrl = "";
+        if (imageFile && window.parlorUploadMedia) {
+          imageUrl = await window.parlorUploadMedia(imageFile, "entries");
+        }
         let saved = null;
         let lastDetail = "";
         for (let a = 0; a < aliases.length && !saved; a += 1) {
+          const withImage = function (payload) {
+            if (imageUrl) payload.image_url = imageUrl;
+            return payload;
+          };
           const payloads = [
-            {
+            withImage({
               user_id: currentUser.id,
               category: aliases[a],
               title: heading,
               body: text,
               content: text,
               sort_order: tabRows.length
-            },
-            {
+            }),
+            withImage({
               user_id: currentUser.id,
               category: aliases[a],
               title: heading,
               body: text,
               content: text
-            }
+            })
           ];
           for (let i = 0; i < payloads.length && !saved; i += 1) {
             const res = await fetch(entriesUrl(), {
@@ -978,6 +1090,7 @@
         }
         if (!saved) throw new Error(lastDetail || "The page would not take the ink.");
         compose.reset();
+        if (composeImagePicker) composeImagePicker.clear();
         await showTab(active);
       } catch (err) {
         if (errorEl) errorEl.textContent = err.message || "The page would not take the ink.";
@@ -1169,14 +1282,28 @@
       const title = String(document.getElementById("work-title").value || "").trim();
       const body = String(document.getElementById("work-body").value || "").trim();
       if (!title || !body) return;
+      const imageFile = (document.getElementById("work-image").files || [])[0] || null;
+      if (imageFile && window.parlorValidateImageFile) {
+        const problem = window.parlorValidateImageFile(imageFile);
+        if (problem) {
+          document.getElementById("work-image-error").textContent = problem;
+          return;
+        }
+      }
       const save = document.getElementById("work-save");
       save.disabled = true;
       try {
-        await patchEntry(openWork.id, {
+        const payload = {
           title: title.slice(0, 160),
           body: body.slice(0, 12000),
           content: body.slice(0, 12000)
-        });
+        };
+        if (imageFile && window.parlorUploadMedia) {
+          payload.image_url = await window.parlorUploadMedia(imageFile, "entries");
+        } else if (workImageRemoved) {
+          payload.image_url = null;
+        }
+        await patchEntry(openWork.id, payload);
         closeWorkModal();
         await showTab(active);
       } catch (err) {

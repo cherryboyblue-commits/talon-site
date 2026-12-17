@@ -119,6 +119,37 @@
     padding: 0.5rem 1.35rem 1.75rem;
     min-height: 12rem;
 }
+.ledger-placeholder {
+    min-height: 4.75rem;
+    margin: 0.45rem 0;
+    border: 1px solid rgba(196, 163, 90, 0.35);
+    background: linear-gradient(90deg, rgba(244, 230, 196, 0.65), rgba(250, 243, 223, 0.9));
+}
+#gate-msg,
+#ledger-main {
+    min-height: 48rem;
+}
+.ledger-work-photo,
+.ledger-page-photo {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #f3e6c8;
+}
+.ledger-work-photo {
+    width: 4.5rem;
+    height: 3.4rem;
+    aspect-ratio: auto;
+    flex: none;
+    border: 1px solid #c4a35a;
+}
+.ledger-page-photo {
+    margin: 0.2rem auto 0.85rem;
+    max-height: 14rem;
+}
 .ledger-compose {
     margin: 0.35rem 1.35rem 0.85rem;
     padding: 1rem 1rem 1.05rem;
@@ -161,6 +192,9 @@
     flex-shrink: 0;
 }
 .ledger-work-main {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     flex: 1;
     min-width: 0;
     appearance: none;
@@ -170,6 +204,10 @@
     cursor: pointer;
     color: inherit;
     padding: 0;
+}
+.ledger-work-copy {
+    flex: 1;
+    min-width: 0;
 }
 .ledger-work-title {
     margin: 0;
