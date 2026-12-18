@@ -108,6 +108,7 @@ collections:
                 summary: "{{fields.freq}} — {{fields.title}}"
                 min: 1
                 fields:
+                  - { name: key, label: Link key, widget: string, hint: "Short word for song links, such as originals, covers, or christmas" }
                   - { name: freq, label: Frequency label, widget: string }
                   - { name: title, label: Station title, widget: string }
                   - { name: playlist_id, label: YouTube playlist ID, widget: string, hint: "The PL… id, or paste a playlist URL" }

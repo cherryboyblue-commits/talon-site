@@ -1,0 +1,182 @@
+Campfire Radio song links
+https://www.taloncherry.com/music.html?station=STATION&song=SLUG
+Generated: 2026-12-18T22:55:37.288Z
+A station and a song open that song. Any other visit starts the radio the usual way.
+
+station	title	url
+# originals	28 songs	updated 2026-12-18T22:55:36.738Z
+originals	A stranger with Your Face	https://www.taloncherry.com/music.html?station=originals&song=a-stranger-with-your-face
+originals	The Ides of Everything	https://www.taloncherry.com/music.html?station=originals&song=the-ides-of-everything
+originals	Goodnight Liberty	https://www.taloncherry.com/music.html?station=originals&song=goodnight-liberty
+originals	Cowboys Never Die	https://www.taloncherry.com/music.html?station=originals&song=cowboys-never-die
+originals	The Big Picture	https://www.taloncherry.com/music.html?station=originals&song=the-big-picture
+originals	Finding Home	https://www.taloncherry.com/music.html?station=originals&song=finding-home
+originals	Sweet Memory	https://www.taloncherry.com/music.html?station=originals&song=sweet-memory
+originals	Rearview Heartache	https://www.taloncherry.com/music.html?station=originals&song=rearview-heartache
+originals	Glass House	https://www.taloncherry.com/music.html?station=originals&song=glass-house
+originals	Free Men Get Louder	https://www.taloncherry.com/music.html?station=originals&song=free-men-get-louder
+originals	The Song of my Life	https://www.taloncherry.com/music.html?station=originals&song=the-song-of-my-life
+originals	They call me Soldier	https://www.taloncherry.com/music.html?station=originals&song=they-call-me-soldier
+originals	The Confession	https://www.taloncherry.com/music.html?station=originals&song=the-confession
+originals	The Keeper of Her Shadow	https://www.taloncherry.com/music.html?station=originals&song=the-keeper-of-her-shadow
+originals	For the Glory of God: Rearview Heartache Re-done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-rearview-heartache-re-done
+originals	For the Glory of God: The Big Picture Re-Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-the-big-picture-re-done
+originals	For the Glory of God: Sweet Memory Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-sweet-memory-re-done
+originals	For the Glory of God: Glass house Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-glass-house-re-done
+originals	For the Glory of God: Finding Home Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-finding-home-re-done
+originals	For the Glory of God: Cowboys Never Die Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-cowboys-never-die-re-done
+originals	For the Glory of God: Free Men Get Louder Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-free-men-get-louder-re-done
+originals	For the Glory of God: The Ides of Everything Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-the-ides-of-everything-re-done
+originals	For the Glory of God: Goodnight Liberty Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-goodnight-liberty-re-done
+originals	For the Glory of God: The Song of my Life Re Done	https://www.taloncherry.com/music.html?station=originals&song=for-the-glory-of-god-the-song-of-my-life-re-done
+originals	The Last in Line	https://www.taloncherry.com/music.html?station=originals&song=the-last-in-line
+originals	A Stranger with your face	https://www.taloncherry.com/music.html?station=originals&song=a-stranger-with-your-face-khy9
+originals	If I should Ever Recall	https://www.taloncherry.com/music.html?station=originals&song=if-i-should-ever-recall
+originals	Indelible	https://www.taloncherry.com/music.html?station=originals&song=indelible
+# covers	133 songs	updated 2026-12-18T22:55:37.151Z
+covers	To leave something behind	https://www.taloncherry.com/music.html?station=covers&song=to-leave-something-behind
+covers	Sign of the times	https://www.taloncherry.com/music.html?station=covers&song=sign-of-the-times
+covers	I Just Dropped in to see What Condition my Condition was In	https://www.taloncherry.com/music.html?station=covers&song=i-just-dropped-in-to-see-what-condition-my-condition-was-in
+covers	One Last Breath	https://www.taloncherry.com/music.html?station=covers&song=one-last-breath
+covers	Welcome to the machine	https://www.taloncherry.com/music.html?station=covers&song=welcome-to-the-machine
+covers	Lord lead me home	https://www.taloncherry.com/music.html?station=covers&song=lord-lead-me-home
+covers	Misery	https://www.taloncherry.com/music.html?station=covers&song=misery
+covers	Something in the Orange	https://www.taloncherry.com/music.html?station=covers&song=something-in-the-orange
+covers	Ugly Side	https://www.taloncherry.com/music.html?station=covers&song=ugly-side
+covers	Leave room for a Miracle	https://www.taloncherry.com/music.html?station=covers&song=leave-room-for-a-miracle
+covers	I wish you were here	https://www.taloncherry.com/music.html?station=covers&song=i-wish-you-were-here
+covers	Blead Out	https://www.taloncherry.com/music.html?station=covers&song=blead-out
+covers	The Weight	https://www.taloncherry.com/music.html?station=covers&song=the-weight
+covers	Lodi	https://www.taloncherry.com/music.html?station=covers&song=lodi
+covers	Have you ever seen the Rain	https://www.taloncherry.com/music.html?station=covers&song=have-you-ever-seen-the-rain
+covers	Fortunate Son	https://www.taloncherry.com/music.html?station=covers&song=fortunate-son
+covers	The streets of Aberdeen "Abilene"	https://www.taloncherry.com/music.html?station=covers&song=the-streets-of-aberdeen-abilene
+covers	Vincent	https://www.taloncherry.com/music.html?station=covers&song=vincent
+covers	Soulshine	https://www.taloncherry.com/music.html?station=covers&song=soulshine
+covers	When you come back to me agin	https://www.taloncherry.com/music.html?station=covers&song=when-you-come-back-to-me-agin
+covers	Raining in Baltimore	https://www.taloncherry.com/music.html?station=covers&song=raining-in-baltimore
+covers	Creep	https://www.taloncherry.com/music.html?station=covers&song=creep
+covers	Cherokee	https://www.taloncherry.com/music.html?station=covers&song=cherokee
+covers	The Road to Nowhere	https://www.taloncherry.com/music.html?station=covers&song=the-road-to-nowhere
+covers	Father and Son	https://www.taloncherry.com/music.html?station=covers&song=father-and-son
+covers	Faithfully	https://www.taloncherry.com/music.html?station=covers&song=faithfully
+covers	Zombie	https://www.taloncherry.com/music.html?station=covers&song=zombie
+covers	You dont care for me enough to cry	https://www.taloncherry.com/music.html?station=covers&song=you-dont-care-for-me-enough-to-cry
+covers	Wrote a song	https://www.taloncherry.com/music.html?station=covers&song=wrote-a-song
+covers	The sound of Silence2	https://www.taloncherry.com/music.html?station=covers&song=the-sound-of-silence2
+covers	The Famous Final Scene	https://www.taloncherry.com/music.html?station=covers&song=the-famous-final-scene
+covers	Sunday Mornin Commin Down	https://www.taloncherry.com/music.html?station=covers&song=sunday-mornin-commin-down
+covers	Round Here	https://www.taloncherry.com/music.html?station=covers&song=round-here
+covers	Roll me away	https://www.taloncherry.com/music.html?station=covers&song=roll-me-away
+covers	Rich men north of Richmond	https://www.taloncherry.com/music.html?station=covers&song=rich-men-north-of-richmond
+covers	One more Time	https://www.taloncherry.com/music.html?station=covers&song=one-more-time
+covers	Loves Devine	https://www.taloncherry.com/music.html?station=covers&song=loves-devine
+covers	Love Hurts	https://www.taloncherry.com/music.html?station=covers&song=love-hurts
+covers	Lord Help me Jesus	https://www.taloncherry.com/music.html?station=covers&song=lord-help-me-jesus
+covers	Hang me in the Tulsa County Stars	https://www.taloncherry.com/music.html?station=covers&song=hang-me-in-the-tulsa-county-stars
+covers	Hallelujah	https://www.taloncherry.com/music.html?station=covers&song=hallelujah
+covers	Friend of the Devil	https://www.taloncherry.com/music.html?station=covers&song=friend-of-the-devil
+covers	Fear	https://www.taloncherry.com/music.html?station=covers&song=fear
+covers	Farther Along	https://www.taloncherry.com/music.html?station=covers&song=farther-along
+covers	Dyin Aint Much of a Livin	https://www.taloncherry.com/music.html?station=covers&song=dyin-aint-much-of-a-livin
+covers	desperado	https://www.taloncherry.com/music.html?station=covers&song=desperado
+covers	Blood Money	https://www.taloncherry.com/music.html?station=covers&song=blood-money
+covers	Bang A Drum	https://www.taloncherry.com/music.html?station=covers&song=bang-a-drum
+covers	Am I the only One	https://www.taloncherry.com/music.html?station=covers&song=am-i-the-only-one
+covers	A better man	https://www.taloncherry.com/music.html?station=covers&song=a-better-man
+covers	Monsters	https://www.taloncherry.com/music.html?station=covers&song=monsters
+covers	Mr Jones	https://www.taloncherry.com/music.html?station=covers&song=mr-jones
+covers	Long December	https://www.taloncherry.com/music.html?station=covers&song=long-december
+covers	Round Here	https://www.taloncherry.com/music.html?station=covers&song=round-here-lxeq
+covers	Slow movin outlaw	https://www.taloncherry.com/music.html?station=covers&song=slow-movin-outlaw
+covers	The old Nashville Cowboys	https://www.taloncherry.com/music.html?station=covers&song=the-old-nashville-cowboys
+covers	Whiskey in the Jar	https://www.taloncherry.com/music.html?station=covers&song=whiskey-in-the-jar
+covers	Chasing cars	https://www.taloncherry.com/music.html?station=covers&song=chasing-cars
+covers	Whiskey river	https://www.taloncherry.com/music.html?station=covers&song=whiskey-river
+covers	Ive always been crazy	https://www.taloncherry.com/music.html?station=covers&song=ive-always-been-crazy
+covers	A good hearted woman	https://www.taloncherry.com/music.html?station=covers&song=a-good-hearted-woman
+covers	Born and Raised in Black and White	https://www.taloncherry.com/music.html?station=covers&song=born-and-raised-in-black-and-white
+covers	Highwayman	https://www.taloncherry.com/music.html?station=covers&song=highwayman
+covers	You were always on my mind	https://www.taloncherry.com/music.html?station=covers&song=you-were-always-on-my-mind
+covers	Congratulations	https://www.taloncherry.com/music.html?station=covers&song=congratulations
+covers	Help me Hold On	https://www.taloncherry.com/music.html?station=covers&song=help-me-hold-on
+covers	Mad World	https://www.taloncherry.com/music.html?station=covers&song=mad-world
+covers	Melissa	https://www.taloncherry.com/music.html?station=covers&song=melissa
+covers	So long as I can see the Light	https://www.taloncherry.com/music.html?station=covers&song=so-long-as-i-can-see-the-light
+covers	Say Something	https://www.taloncherry.com/music.html?station=covers&song=say-something
+covers	Im still here	https://www.taloncherry.com/music.html?station=covers&song=im-still-here
+covers	Spinning the Truth Around	https://www.taloncherry.com/music.html?station=covers&song=spinning-the-truth-around
+covers	Iris	https://www.taloncherry.com/music.html?station=covers&song=iris
+covers	Like a Rock	https://www.taloncherry.com/music.html?station=covers&song=like-a-rock
+covers	Against the wind	https://www.taloncherry.com/music.html?station=covers&song=against-the-wind
+covers	Forever Young	https://www.taloncherry.com/music.html?station=covers&song=forever-young
+covers	Close enough to perfect	https://www.taloncherry.com/music.html?station=covers&song=close-enough-to-perfect
+covers	Love without end	https://www.taloncherry.com/music.html?station=covers&song=love-without-end
+covers	Silent Night	https://www.taloncherry.com/music.html?station=covers&song=silent-night
+covers	Garden	https://www.taloncherry.com/music.html?station=covers&song=garden
+covers	Anywhere	https://www.taloncherry.com/music.html?station=covers&song=anywhere
+covers	Dont Let the old man In	https://www.taloncherry.com/music.html?station=covers&song=dont-let-the-old-man-in
+covers	Am I the only one	https://www.taloncherry.com/music.html?station=covers&song=am-i-the-only-one-n4v6
+covers	Cherokee	https://www.taloncherry.com/music.html?station=covers&song=cherokee-uiku
+covers	Hang me in The Tulsa County Stars	https://www.taloncherry.com/music.html?station=covers&song=hang-me-in-the-tulsa-county-stars-dln2
+covers	Zombie	https://www.taloncherry.com/music.html?station=covers&song=zombie-zn87
+covers	Loves Devine	https://www.taloncherry.com/music.html?station=covers&song=loves-devine-xfmu
+covers	3AM	https://www.taloncherry.com/music.html?station=covers&song=3am
+covers	If I could be like That	https://www.taloncherry.com/music.html?station=covers&song=if-i-could-be-like-that
+covers	Sweet Child of Mine	https://www.taloncherry.com/music.html?station=covers&song=sweet-child-of-mine
+covers	The Sound Of Silence	https://www.taloncherry.com/music.html?station=covers&song=the-sound-of-silence
+covers	Hearts Grown Cold	https://www.taloncherry.com/music.html?station=covers&song=hearts-grown-cold
+covers	The Famous Final Scene	https://www.taloncherry.com/music.html?station=covers&song=the-famous-final-scene-qiin
+covers	Dying aint much of a living	https://www.taloncherry.com/music.html?station=covers&song=dying-aint-much-of-a-living
+covers	A horse called Music	https://www.taloncherry.com/music.html?station=covers&song=a-horse-called-music
+covers	Hallelujah	https://www.taloncherry.com/music.html?station=covers&song=hallelujah-dbyl
+covers	Arms of the Angel	https://www.taloncherry.com/music.html?station=covers&song=arms-of-the-angel
+covers	Let it Be	https://www.taloncherry.com/music.html?station=covers&song=let-it-be
+covers	This years love	https://www.taloncherry.com/music.html?station=covers&song=this-years-love
+covers	A wonderful future behind me	https://www.taloncherry.com/music.html?station=covers&song=a-wonderful-future-behind-me
+covers	Father and son	https://www.taloncherry.com/music.html?station=covers&song=father-and-son-1tgk
+covers	Both Sids	https://www.taloncherry.com/music.html?station=covers&song=both-sids
+covers	Imagine	https://www.taloncherry.com/music.html?station=covers&song=imagine
+covers	Friend of the Devil	https://www.taloncherry.com/music.html?station=covers&song=friend-of-the-devil-2tw2
+covers	Faithfully	https://www.taloncherry.com/music.html?station=covers&song=faithfully-u8qt
+covers	Poncho and Lefty at chucks	https://www.taloncherry.com/music.html?station=covers&song=poncho-and-lefty-at-chucks
+covers	Someday Never Comes	https://www.taloncherry.com/music.html?station=covers&song=someday-never-comes
+covers	You dont care for me enough to cry	https://www.taloncherry.com/music.html?station=covers&song=you-dont-care-for-me-enough-to-cry-nhoc
+covers	why me lord	https://www.taloncherry.com/music.html?station=covers&song=why-me-lord
+covers	unfair Weather friend	https://www.taloncherry.com/music.html?station=covers&song=unfair-weather-friend
+covers	Take on me	https://www.taloncherry.com/music.html?station=covers&song=take-on-me
+covers	wish you were here	https://www.taloncherry.com/music.html?station=covers&song=wish-you-were-here
+covers	seven spanish angels	https://www.taloncherry.com/music.html?station=covers&song=seven-spanish-angels
+covers	Its so hard to say goodbye to yesterday	https://www.taloncherry.com/music.html?station=covers&song=its-so-hard-to-say-goodbye-to-yesterday
+covers	Will you Remember Mine	https://www.taloncherry.com/music.html?station=covers&song=will-you-remember-mine
+covers	old hippie	https://www.taloncherry.com/music.html?station=covers&song=old-hippie
+covers	SanteFe	https://www.taloncherry.com/music.html?station=covers&song=santefe
+covers	The Rose	https://www.taloncherry.com/music.html?station=covers&song=the-rose
+covers	Knocking n Heavens Doors	https://www.taloncherry.com/music.html?station=covers&song=knocking-n-heavens-doors
+covers	The Times	https://www.taloncherry.com/music.html?station=covers&song=the-times
+covers	Wrote a song	https://www.taloncherry.com/music.html?station=covers&song=wrote-a-song-d9ov
+covers	Mr weatherman	https://www.taloncherry.com/music.html?station=covers&song=mr-weatherman
+covers	Sunday Mornin Comin Down	https://www.taloncherry.com/music.html?station=covers&song=sunday-mornin-comin-down
+covers	When shes gone	https://www.taloncherry.com/music.html?station=covers&song=when-shes-gone
+covers	Me and Bobby Mcgee	https://www.taloncherry.com/music.html?station=covers&song=me-and-bobby-mcgee
+covers	Let it Go	https://www.taloncherry.com/music.html?station=covers&song=let-it-go
+covers	pancho and lefty	https://www.taloncherry.com/music.html?station=covers&song=pancho-and-lefty
+covers	Raining in Baltimore	https://www.taloncherry.com/music.html?station=covers&song=raining-in-baltimore-zewq
+covers	lay me down	https://www.taloncherry.com/music.html?station=covers&song=lay-me-down
+covers	Love Hurts	https://www.taloncherry.com/music.html?station=covers&song=love-hurts-xipv
+covers	old ways	https://www.taloncherry.com/music.html?station=covers&song=old-ways
+covers	hurt	https://www.taloncherry.com/music.html?station=covers&song=hurt
+covers	mammas dont let your babys grow up to be cowboys	https://www.taloncherry.com/music.html?station=covers&song=mammas-dont-let-your-babys-grow-up-to-be-cowboys
+# christmas	12 songs	updated 2026-12-18T22:55:37.288Z
+christmas	1 Poor wayfaring stranger	https://www.taloncherry.com/music.html?station=christmas&song=1-poor-wayfaring-stranger
+christmas	2 Little Drummer Boy	https://www.taloncherry.com/music.html?station=christmas&song=2-little-drummer-boy
+christmas	3 Ill be home for Christmas	https://www.taloncherry.com/music.html?station=christmas&song=3-ill-be-home-for-christmas
+christmas	4 Christmas Dont be late	https://www.taloncherry.com/music.html?station=christmas&song=4-christmas-dont-be-late
+christmas	5 Do you hear what I hear	https://www.taloncherry.com/music.html?station=christmas&song=5-do-you-hear-what-i-hear
+christmas	6 Grandma got ran over	https://www.taloncherry.com/music.html?station=christmas&song=6-grandma-got-ran-over
+christmas	7 Silver Bells	https://www.taloncherry.com/music.html?station=christmas&song=7-silver-bells
+christmas	8 Jingle Bell Rock	https://www.taloncherry.com/music.html?station=christmas&song=8-jingle-bell-rock
+christmas	9 Ill have a blue Christmas	https://www.taloncherry.com/music.html?station=christmas&song=9-ill-have-a-blue-christmas
+christmas	10 Silent Night	https://www.taloncherry.com/music.html?station=christmas&song=10-silent-night
+christmas	11 The christmas song	https://www.taloncherry.com/music.html?station=christmas&song=11-the-christmas-song
+christmas	The Greates Christmas Album Special	https://www.taloncherry.com/music.html?station=christmas&song=the-greates-christmas-album-special

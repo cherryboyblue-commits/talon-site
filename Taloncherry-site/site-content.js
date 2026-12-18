@@ -27,6 +27,17 @@
     return "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(id);
   }
 
+  function stationKey(station, id) {
+    const raw = String(station && station.key || "").trim().toLowerCase();
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw)) return raw;
+    const known = {
+      "PLBdtLFHJumFRVJ8E4Ho45ta27in43jgOT": "originals",
+      "PLBdtLFHJumFT7clrjH-dQZIrex0Ha87fd": "covers",
+      "PLBdtLFHJumFTS0oKkRWQmKB1CrXDMV4nx": "christmas"
+    };
+    return known[id] || "";
+  }
+
   function markCurrent(anchor) {
     try {
       const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -170,7 +181,10 @@
       } catch (err) { /* leave bundled schema */ }
     }
     window.SITE_STATIONS = (data.music && data.music.stations || []).map(function (station) {
+      const id = playlistId(station.playlist_id || station.embedUrl);
       return {
+        key: stationKey(station, id),
+        playlistId: id,
         freq: station.freq,
         title: station.title,
         embedUrl: embedUrl(station),
