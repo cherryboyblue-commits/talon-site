@@ -888,7 +888,9 @@
             stations = hydrate(fallbackStations);
             const resolved = resolveTune(readTune());
             if (resolved) {
-                paintStation(resolved.index, { song: resolved.song, autoplay: false });
+                // A song link asks YouTube to start that song. On a phone the
+                // player stays unloaded until a tap, and that tap starts it.
+                paintStation(resolved.index, { song: resolved.song, autoplay: true });
                 if (location.hash) writeTune(stations[resolved.index].key, resolved.song.slug);
                 setStatus(radioLive ? ('Tuned: ' + resolved.song.title) : ('Tap to play ' + resolved.song.title));
                 announce(resolved.song.title + ' is ready on ' + stations[resolved.index].title + '.');
