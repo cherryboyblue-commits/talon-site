@@ -102,6 +102,7 @@
     "broadcast_note": "Broadcasted from the desk by the window. Click knob to tune.",
     "stations": [
       {
+        "key": "originals",
         "freq": "88.5 MHz [ORIGINALS]",
         "title": "Original Studio & Acoustic Sessions",
         "playlist_id": "PLBdtLFHJumFRVJ8E4Ho45ta27in43jgOT",
@@ -109,6 +110,7 @@
         "notes": "Original songwriting capturing the transition from the crisp mountain pines of Oregon down into the wide-open skies of West Texas. Recorded live with an honest heart."
       },
       {
+        "key": "covers",
         "freq": "94.3 MHz [ACOUSTIC COVERS]",
         "title": "Live Acoustic Covers Archive",
         "playlist_id": "PLBdtLFHJumFT7clrjH-dQZIrex0Ha87fd",
@@ -116,6 +118,7 @@
         "notes": "Raw, stripped-down interpretations of timeless tracks. Just a mahogany acoustic guitar, live vocal stems, and an open window."
       },
       {
+        "key": "christmas",
         "freq": "101.9 MHz [CHRISTMAS ALBUM]",
         "title": "Holiday & Seasonal Sessions",
         "playlist_id": "PLBdtLFHJumFTS0oKkRWQmKB1CrXDMV4nx",

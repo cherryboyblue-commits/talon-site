@@ -163,6 +163,193 @@
             #radio-stage:not(.is-live) .radio-poster { display: flex; flex-direction: column; align-items: center; justify-content: center; }
             #radio-stage:not(.is-live) #radio-iframe { visibility: hidden; }
         }
+        #radio-poster-title {
+            margin-top: 0;
+            max-width: 92%;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.35rem;
+            line-height: 1.25;
+            letter-spacing: 0.03em;
+            text-transform: none;
+            color: #f3e6c4;
+        }
+        .radio-meta { min-width: 0; }
+        .radio-meta > span:first-child {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        #broadcast-status {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        @media (max-width: 768px) {
+            #campfire-main { padding-top: 0.85rem; }
+            #campfire-main > .text-center { margin-bottom: 0.9rem; }
+            #radio-shell { padding: 0.85rem; }
+            .radio-meta { flex-wrap: wrap; row-gap: 0.35rem; }
+            .radio-meta > a { margin-left: auto; }
+        }
+        .station-songs { margin: 0 0 1.15rem; }
+        @media (min-width: 1024px) {
+            .station-songs { margin: 1.35rem 0 0; }
+        }
+        .station-songs[hidden] { display: none !important; }
+        .station-songs-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 0.45rem;
+        }
+        .station-songs h2 {
+            margin: 0;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #f0d089;
+        }
+        .station-songs-count {
+            flex: 0 0 auto;
+            font-family: ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #f3e6c4;
+        }
+        .station-songs-label {
+            display: block;
+            margin: 0 0 0.3rem;
+            font-family: ui-monospace, monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #f0d089;
+        }
+        #song-search {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid #8a6240;
+            border-radius: 6px;
+            background: #120c09;
+            color: #f6edd8;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            line-height: 1.3;
+        }
+        #song-search::placeholder { color: #e4d3b4; }
+        .song-list {
+            list-style: none;
+            margin: 0.5rem 0 0;
+            padding: 0.2rem;
+            max-height: 11.5rem;
+            overflow: auto;
+            overscroll-behavior: contain;
+            border: 1px solid #6b4a30;
+            border-radius: 8px;
+            background: #100a07;
+            scrollbar-color: #c4a35a #100a07;
+        }
+        .song-list[hidden] { display: none !important; }
+        @media (max-width: 768px) {
+            .song-list { max-height: 14rem; }
+        }
+        @media (min-width: 1024px) {
+            .song-list { max-height: 13rem; }
+        }
+        .song-slip { margin: 0; padding: 0; }
+        .song-pick {
+            width: 100%;
+            min-height: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            text-align: left;
+            background: transparent;
+            color: #f6edd8;
+            border: 0;
+            border-radius: 4px;
+            padding: 0.35rem 0.45rem;
+            font: inherit;
+            font-size: 0.92rem;
+            line-height: 1.3;
+            cursor: pointer;
+        }
+        .song-num {
+            flex: 0 0 2.2rem;
+            font-family: ui-monospace, monospace;
+            font-size: 11px;
+            color: #f0d089;
+        }
+        .song-title {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .song-now {
+            flex: 0 0 auto;
+            font-family: ui-monospace, monospace;
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #fbbf24;
+        }
+        .song-pick[aria-selected="true"] {
+            background: rgba(217, 171, 85, 0.22);
+            box-shadow: inset 3px 0 0 #fbbf24;
+        }
+        .song-pick:hover { background: rgba(217, 171, 85, 0.14); }
+        .song-pick:focus-visible,
+        #song-search:focus-visible,
+        #song-copy:focus-visible,
+        #tuner-knob:focus-visible,
+        #radio-poster:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
+        }
+        .song-empty {
+            margin: 0.55rem 0 0;
+            color: #f6edd8;
+            font-size: 0.9rem;
+        }
+        .song-empty[hidden] { display: none !important; }
+        #song-copy {
+            margin-top: 0.55rem;
+            min-height: 2.75rem;
+            padding: 0.4rem 0.9rem;
+            border: 1px solid #c4a35a;
+            border-radius: 999px;
+            background: transparent;
+            color: #f6edd8;
+            font-family: ui-monospace, monospace;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        #song-copy:disabled {
+            cursor: default;
+            opacity: 0.55;
+        }
+        .song-sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
         .radio-knob::after {
             content: '';
             position: absolute;
@@ -207,7 +394,7 @@
     </header>
 
     <!-- Main Campfire Radio Room -->
-    <main class="relative z-10 max-w-5xl mx-auto px-6 py-10">
+    <main id="campfire-main" class="relative z-10 max-w-5xl mx-auto px-6 py-10">
         
         <!-- Header Banner -->
         <div class="text-center mb-10">
@@ -232,8 +419,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-10">
             
             <!-- Left: The Radio Receiver Console (7 Cols) -->
-            <div class="lg:col-span-7">
-                <div class="p-6 bg-[#160d09]/95 border-[6px] border-[#2b1910] rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,0.95)] backdrop-blur-md relative">
+            <div class="lg:col-span-7 min-w-0">
+                <div id="radio-shell" class="p-6 bg-[#160d09]/95 border-[6px] border-[#2b1910] rounded-2xl shadow-[0_30px_70px_rgba(0,0,0,0.95)] backdrop-blur-md relative">
                     <div class="absolute inset-0 border-2 border-[#090503] rounded-xl pointer-events-none z-30"></div>
 
                     <!-- Analog Radio Tuner Panel -->
@@ -256,12 +443,12 @@
 
                     <!-- YouTube Embed Frame -->
                     <div id="radio-stage" class="relative w-full aspect-video rounded-lg overflow-hidden border-2 border-[#382216] shadow-inner bg-zinc-900">
-                        <button type="button" id="radio-poster" class="radio-poster">Campfire Radio<span>Tap the dial to tune in</span></button>
+                        <button type="button" id="radio-poster" class="radio-poster"><span id="radio-poster-title">Campfire Radio</span><span id="radio-poster-hint">Tap the dial to tune in</span></button>
                         <iframe id="radio-iframe" class="absolute inset-0 w-full h-full" title="Talon Cherry Radio" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     </div>
 
                     <!-- Broadcast Status Indicator -->
-                    <div class="mt-4 flex justify-between items-center px-2 text-xs font-mono text-zinc-400">
+                    <div class="radio-meta mt-4 flex justify-between items-center px-2 text-xs font-mono text-zinc-400">
                         <span class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                             <span id="broadcast-status">Live Signal Locked</span>
@@ -272,7 +459,7 @@
             </div>
 
             <!-- Right: The Journal & Archive parchment (5 Cols) -->
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-5 min-w-0">
                 <div class="journal-paper p-6 md:p-8 border-2 border-[#2b1910] rounded-2xl shadow-xl relative min-h-[420px] flex flex-col justify-between backdrop-blur-sm">
                     <!-- Corner decorative framing -->
                     <div class="absolute top-2 left-2 w-2 h-2 border-t border-l border-amber-500/30"></div>
@@ -280,7 +467,20 @@
                     <div class="absolute bottom-2 left-2 w-2 h-2 border-b border-l border-amber-500/30"></div>
                     <div class="absolute bottom-2 right-2 w-2 h-2 border-b border-r border-amber-500/30"></div>
 
-                    <div>
+                    <section id="station-songs" class="station-songs order-1 lg:order-2" hidden aria-labelledby="station-songs-heading">
+                        <div class="station-songs-head">
+                            <h2 id="station-songs-heading">Songs on this station</h2>
+                            <span id="station-songs-count" class="station-songs-count"></span>
+                        </div>
+                        <label class="station-songs-label" for="song-search">Search songs</label>
+                        <input id="song-search" type="search" placeholder="Type a title" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+                        <ul id="song-list" class="song-list" role="listbox" aria-label="Songs on this station"></ul>
+                        <p id="song-empty" class="song-empty" hidden role="status">No songs match that search.</p>
+                        <button type="button" id="song-copy" disabled>Copy link</button>
+                        <p id="song-live" class="song-sr" aria-live="polite"></p>
+                    </section>
+
+                    <div class="order-2 lg:order-1">
                         <div class="flex justify-between items-center mb-4 pb-3 border-b border-zinc-800/80">
                             <span class="font-serif-custom text-xs uppercase tracking-[0.2em] text-amber-500/90 font-semibold" data-site="music.journal_kicker">Station Log & Notes</span>
                             <span id="journal-date" class="text-[10px] font-mono text-zinc-400">ARCHIVE 01</span>
@@ -295,7 +495,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-8 pt-4 border-t border-zinc-900 text-center">
+                    <div class="order-3 mt-8 pt-4 border-t border-zinc-900 text-center">
                         <p class="text-[11px] text-zinc-400 font-mono tracking-wider" data-site="music.broadcast_note">
                             Broadcasted from the desk by the window. Click knob to tune.
                         </p>
@@ -366,11 +566,14 @@
         <p class="cookie-aside">We use Google Analytics just to see if anyone is reading this, or if I'm shouting into the void.</p>
     </footer>
 
-    <script src="site-content.js?v=radio"></script>
+    <script src="station-songs.js?v=9052ebc755"></script>
+    <script src="site-content.js?v=songs"></script>
     <script src="indieweb.js"></script>
     <script data-cookieconsent="ignore">
-        let stations = [
+        const fallbackStations = [
             {
+                key: 'originals',
+                playlistId: 'PLBdtLFHJumFRVJ8E4Ho45ta27in43jgOT',
                 freq: '88.5 MHz [ORIGINALS]',
                 title: 'Original Studio & Acoustic Sessions',
                 embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PLBdtLFHJumFRVJ8E4Ho45ta27in43jgOT',
@@ -378,6 +581,8 @@
                 notes: 'Original songwriting capturing the transition from the crisp mountain pines of Oregon down into the wide-open skies of West Texas. Recorded live with an honest heart.'
             },
             {
+                key: 'covers',
+                playlistId: 'PLBdtLFHJumFT7clrjH-dQZIrex0Ha87fd',
                 freq: '94.3 MHz [ACOUSTIC COVERS]',
                 title: 'Live Acoustic Covers Archive',
                 embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PLBdtLFHJumFT7clrjH-dQZIrex0Ha87fd',
@@ -385,6 +590,8 @@
                 notes: 'Raw, stripped-down interpretations of timeless tracks. Just a mahogany acoustic guitar, live vocal stems, and an open window.'
             },
             {
+                key: 'christmas',
+                playlistId: 'PLBdtLFHJumFTS0oKkRWQmKB1CrXDMV4nx',
                 freq: '101.9 MHz [CHRISTMAS ALBUM]',
                 title: 'Holiday & Seasonal Sessions',
                 embedUrl: 'https://www.youtube-nocookie.com/embed/videoseries?list=PLBdtLFHJumFTS0oKkRWQmKB1CrXDMV4nx',
@@ -393,7 +600,10 @@
             }
         ];
 
+        let stations = fallbackStations;
         let currentStationIndex = 0;
+        let cuedSong = null;
+        let shownSlug = '';
         const phoneRadio = window.matchMedia('(max-width: 768px)');
         let radioLive = !phoneRadio.matches;
 
@@ -402,63 +612,370 @@
             return (360 / count) * index;
         }
 
-        function paintStation(index) {
-            if (!stations.length) return;
-            currentStationIndex = ((index % stations.length) + stations.length) % stations.length;
+        function playlistFromEmbed(url) {
+            const match = String(url || '').match(/[?&]list=([A-Za-z0-9_-]+)/);
+            return match ? match[1] : '';
+        }
+
+        function songsFor(station) {
+            const all = (window.STATION_SONGS && window.STATION_SONGS.stations) || {};
+            const keys = Object.keys(all);
+            for (let i = 0; i < keys.length; i++) {
+                const entry = all[keys[i]];
+                if (entry && station.playlistId && entry.playlistId === station.playlistId) return entry.songs || [];
+            }
+            if (station.key && all[station.key] && Array.isArray(all[station.key].songs)) return all[station.key].songs;
+            return [];
+        }
+
+        function hydrate(list) {
+            return list.map(function (station) {
+                const next = {
+                    key: station.key || '',
+                    playlistId: station.playlistId || playlistFromEmbed(station.embedUrl),
+                    freq: station.freq,
+                    title: station.title,
+                    embedUrl: station.embedUrl,
+                    date: station.date,
+                    notes: station.notes,
+                    songs: []
+                };
+                next.songs = songsFor(next);
+                return next;
+            });
+        }
+
+        function embedFor(station, song, autoplay) {
+            const list = station.playlistId || '';
+            let url = '';
+            if (song && song.id && list) {
+                url = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(song.id) + '?list=' + encodeURIComponent(list);
+            } else if (station.embedUrl) {
+                url = station.embedUrl;
+            } else if (list) {
+                url = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(list);
+            }
+            if (!url) return '';
+            if (autoplay) url += (url.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1';
+            return url;
+        }
+
+        function tuneParams(raw) {
+            const text = String(raw || '').replace(/^[?#]/, '');
+            const params = new URLSearchParams(text);
+            return {
+                station: (params.get('station') || '').trim().toLowerCase(),
+                song: (params.get('song') || '').trim().toLowerCase()
+            };
+        }
+
+        function readTune() {
+            const query = tuneParams(location.search);
+            if (query.station || query.song) return query;
+            if (location.hash.length > 1) return tuneParams(location.hash);
+            return query;
+        }
+
+        function resolveTune(tune) {
+            if (!tune || !tune.station || !tune.song) return null;
+            let index = -1;
+            for (let i = 0; i < stations.length; i++) {
+                if ((stations[i].key || '').toLowerCase() === tune.station) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0) return null;
+            const songs = stations[index].songs || [];
+            for (let i = 0; i < songs.length; i++) {
+                if ((songs[i].slug || '').toLowerCase() === tune.song) return { index: index, song: songs[i] };
+            }
+            return null;
+        }
+
+        function writeTune(key, slug) {
+            if (!key || !slug) return;
+            const next = location.pathname + '?station=' + encodeURIComponent(key) + '&song=' + encodeURIComponent(slug);
+            if (location.pathname + location.search + location.hash === next) return;
+            history.replaceState(null, '', next);
+        }
+
+        function clearTune() {
+            if (!location.search && !location.hash) return;
+            history.replaceState(null, '', location.pathname);
+        }
+
+        function setStatus(text) {
+            const el = document.getElementById('broadcast-status');
+            if (!el) return;
+            el.textContent = text;
+            el.title = text;
+        }
+
+        function announce(text) {
+            const el = document.getElementById('song-live');
+            if (el) el.textContent = text;
+        }
+
+        function paintPoster(song) {
+            const title = document.getElementById('radio-poster-title');
+            const hint = document.getElementById('radio-poster-hint');
+            if (!title || !hint) return;
+            if (!radioLive && song) {
+                title.textContent = song.title;
+                hint.textContent = 'Tap once to play';
+            } else {
+                title.textContent = 'Campfire Radio';
+                hint.textContent = 'Tap the dial to tune in';
+            }
+        }
+
+        function renderSongs() {
+            const section = document.getElementById('station-songs');
             const station = stations[currentStationIndex];
+            if (!section || !station) return;
+            const songs = station.songs || [];
+            section.hidden = songs.length === 0;
+            const list = document.getElementById('song-list');
+            const empty = document.getElementById('song-empty');
+            const count = document.getElementById('station-songs-count');
+            const search = document.getElementById('song-search');
+            const copy = document.getElementById('song-copy');
+            if (!list) return;
+            if (!songs.length) {
+                list.replaceChildren();
+                return;
+            }
+            const query = (search && search.value || '').trim().toLowerCase();
+            const matches = [];
+            for (let i = 0; i < songs.length; i++) {
+                if (!query || String(songs[i].title || '').toLowerCase().indexOf(query) !== -1) {
+                    matches.push({ song: songs[i], n: i + 1 });
+                }
+            }
+            if (count) {
+                count.textContent = query
+                    ? (matches.length + ' of ' + songs.length)
+                    : (songs.length + (songs.length === 1 ? ' song' : ' songs'));
+            }
+            list.setAttribute('aria-label', 'Songs on ' + station.title);
+            const focusSlug = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.slug || '') : '';
+            const selectedSlug = cuedSong ? cuedSong.slug : '';
+            list.replaceChildren();
+            matches.forEach(function (row) {
+                const li = document.createElement('li');
+                li.className = 'song-slip';
+                li.setAttribute('role', 'none');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'song-pick';
+                button.setAttribute('role', 'option');
+                button.dataset.slug = row.song.slug;
+                button.title = row.song.title;
+                const selected = row.song.slug === selectedSlug;
+                button.setAttribute('aria-selected', selected ? 'true' : 'false');
+                button.tabIndex = -1;
+                const num = document.createElement('span');
+                num.className = 'song-num';
+                num.textContent = String(row.n);
+                const title = document.createElement('span');
+                title.className = 'song-title';
+                title.textContent = row.song.title;
+                button.appendChild(num);
+                button.appendChild(title);
+                if (selected) {
+                    const mark = document.createElement('span');
+                    mark.className = 'song-now';
+                    mark.textContent = radioLive ? 'On air' : 'Cued';
+                    button.appendChild(mark);
+                }
+                button.addEventListener('click', function () { playSong(row.song); });
+                li.appendChild(button);
+                list.appendChild(li);
+            });
+            const options = list.querySelectorAll('.song-pick');
+            let tabbed = false;
+            options.forEach(function (button) {
+                if (!tabbed && (button.dataset.slug === selectedSlug || !selectedSlug)) {
+                    button.tabIndex = 0;
+                    tabbed = true;
+                }
+            });
+            if (!tabbed && options.length) options[0].tabIndex = 0;
+            if (empty) empty.hidden = matches.length !== 0;
+            list.hidden = matches.length === 0;
+            if (copy) copy.disabled = !cuedSong;
+            if (focusSlug) {
+                const again = list.querySelector('[data-slug="' + (window.CSS && CSS.escape ? CSS.escape(focusSlug) : focusSlug) + '"]');
+                if (again) again.focus();
+            }
+            if (cuedSong && cuedSong.slug !== shownSlug) {
+                shownSlug = cuedSong.slug;
+                const selected = list.querySelector('[aria-selected="true"]');
+                if (selected) {
+                    const listRect = list.getBoundingClientRect();
+                    const buttonRect = selected.getBoundingClientRect();
+                    if (buttonRect.top < listRect.top) list.scrollTop -= listRect.top - buttonRect.top;
+                    else if (buttonRect.bottom > listRect.bottom) list.scrollTop += buttonRect.bottom - listRect.bottom;
+                }
+            }
+            if (!cuedSong) shownSlug = '';
+        }
+
+        function paintStation(index, opts) {
+            opts = opts || {};
+            if (!stations.length) return;
+            const previous = currentStationIndex;
+            currentStationIndex = ((index % stations.length) + stations.length) % stations.length;
+            if (previous !== currentStationIndex) {
+                const search = document.getElementById('song-search');
+                if (search) search.value = '';
+            }
+            const station = stations[currentStationIndex];
+            const song = opts.song || null;
+            cuedSong = song;
             const knob = document.getElementById('tuner-knob');
             const stage = document.getElementById('radio-stage');
             const frame = document.getElementById('radio-iframe');
             if (knob) knob.style.transform = 'rotate(' + knobAngle(currentStationIndex, stations.length) + 'deg)';
             if (stage) stage.classList.toggle('is-live', radioLive);
-            if (frame && radioLive && frame.src !== station.embedUrl) frame.src = station.embedUrl;
-            document.getElementById('frequency-display').innerText = 'FREQ: ' + station.freq;
-            document.getElementById('journal-title').innerText = station.title;
-            document.getElementById('journal-text').innerText = station.notes;
-            document.getElementById('journal-date').innerText = station.date;
-            const hint = document.getElementById('dial-hint');
-            if (hint) {
-                hint.textContent = stations.length + (stations.length === 1 ? ' Station' : ' Stations');
+            const src = embedFor(station, song, !!opts.autoplay);
+            if (frame && radioLive && src && frame.dataset.tuned !== src) {
+                frame.dataset.tuned = src;
+                frame.src = src;
             }
+            if (frame) frame.title = song ? (song.title + ' — Talon Cherry Radio') : 'Talon Cherry Radio';
+            document.getElementById('frequency-display').textContent = 'FREQ: ' + station.freq;
+            document.getElementById('journal-title').textContent = station.title;
+            document.getElementById('journal-text').textContent = station.notes;
+            document.getElementById('journal-date').textContent = station.date;
+            const hint = document.getElementById('dial-hint');
+            if (hint) hint.textContent = stations.length + (stations.length === 1 ? ' Station' : ' Stations');
+            paintPoster(song);
+            renderSongs();
         }
 
-        const tunerKnob = document.getElementById('tuner-knob');
-        if (tunerKnob) tunerKnob.addEventListener('click', rotateKnob);
+        function playSong(song) {
+            const station = stations[currentStationIndex];
+            if (!station || !song) return;
+            radioLive = true;
+            paintStation(currentStationIndex, { song: song, autoplay: true });
+            writeTune(station.key, song.slug);
+            setStatus('Tuned: ' + song.title);
+            announce('Playing ' + song.title + '. The link is in the address bar.');
+        }
 
         function armRadio() {
             if (radioLive) return false;
             radioLive = true;
-            const stage = document.getElementById('radio-stage');
-            if (stage) stage.classList.add('is-live');
-            paintStation(currentStationIndex);
-            document.getElementById('broadcast-status').innerText = 'Live Signal Locked';
+            paintStation(currentStationIndex, { song: cuedSong, autoplay: !!cuedSong });
+            setStatus(cuedSong ? ('Tuned: ' + cuedSong.title) : 'Live Signal Locked');
             return true;
         }
 
         function rotateKnob() {
             if (!stations.length) return;
             if (armRadio()) return;
-            document.getElementById('broadcast-status').innerText = 'Tuning Frequency...';
-            paintStation(currentStationIndex + 1);
+            setStatus('Tuning Frequency...');
+            clearTune();
+            paintStation(currentStationIndex + 1, { song: null });
             setTimeout(function () {
-                document.getElementById('broadcast-status').innerText = 'Live Signal Locked';
+                setStatus('Live Signal Locked');
             }, 600);
         }
 
+        function boot() {
+            stations = hydrate(fallbackStations);
+            const resolved = resolveTune(readTune());
+            if (resolved) {
+                paintStation(resolved.index, { song: resolved.song, autoplay: false });
+                if (location.hash) writeTune(stations[resolved.index].key, resolved.song.slug);
+                setStatus(radioLive ? ('Tuned: ' + resolved.song.title) : ('Tap to play ' + resolved.song.title));
+                announce(resolved.song.title + ' is ready on ' + stations[resolved.index].title + '.');
+            } else {
+                paintStation(0, { song: null });
+                if (!radioLive) setStatus('Tap the dial to tune in');
+            }
+        }
+
+        function mergeStations(list) {
+            const key = stations[currentStationIndex] ? stations[currentStationIndex].key : '';
+            const slug = cuedSong ? cuedSong.slug : '';
+            const frame = document.getElementById('radio-iframe');
+            const tuned = frame ? (frame.dataset.tuned || '') : '';
+            stations = hydrate(list);
+            let index = 0;
+            for (let i = 0; i < stations.length; i++) {
+                if (stations[i].key === key) index = i;
+            }
+            let song = null;
+            if (slug && stations[index]) {
+                const songs = stations[index].songs || [];
+                for (let i = 0; i < songs.length; i++) {
+                    if (songs[i].slug === slug) song = songs[i];
+                }
+            }
+            paintStation(index, { song: song, autoplay: !!(song && tuned.indexOf('autoplay=1') !== -1) });
+        }
+
+        const tunerKnob = document.getElementById('tuner-knob');
+        if (tunerKnob) tunerKnob.addEventListener('click', rotateKnob);
         const radioPoster = document.getElementById('radio-poster');
         if (radioPoster) radioPoster.addEventListener('click', armRadio);
-        if (phoneRadio.matches) {
-            const status = document.getElementById('broadcast-status');
-            if (status) status.innerText = 'Tap the dial to tune in';
+        const songSearch = document.getElementById('song-search');
+        if (songSearch) songSearch.addEventListener('input', renderSongs);
+        const songSection = document.getElementById('station-songs');
+        if (songSection) {
+            songSection.addEventListener('keydown', function (event) {
+                if (event.key === 'ArrowDown' && event.target && event.target.id === 'song-search') {
+                    const first = document.querySelector('#song-list .song-pick');
+                    if (first) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                    return;
+                }
+                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) === -1) return;
+                if (event.target && event.target.id === 'song-search') return;
+                const options = Array.prototype.slice.call(document.querySelectorAll('#song-list .song-pick'));
+                if (!options.length) return;
+                const current = options.indexOf(document.activeElement);
+                let next = current < 0 ? 0 : current;
+                if (event.key === 'ArrowDown') next = Math.min(options.length - 1, current < 0 ? 0 : current + 1);
+                if (event.key === 'ArrowUp') next = Math.max(0, current < 0 ? options.length - 1 : current - 1);
+                if (event.key === 'Home') next = 0;
+                if (event.key === 'End') next = options.length - 1;
+                event.preventDefault();
+                options.forEach(function (el, i) { el.tabIndex = i === next ? 0 : -1; });
+                options[next].focus();
+            });
+        }
+        const songCopy = document.getElementById('song-copy');
+        if (songCopy) {
+            songCopy.addEventListener('click', function () {
+                const station = stations[currentStationIndex];
+                if (!station || !cuedSong) return;
+                writeTune(station.key, cuedSong.slug);
+                const link = location.origin + location.pathname + '?station=' + encodeURIComponent(station.key) + '&song=' + encodeURIComponent(cuedSong.slug);
+                const done = function (label) {
+                    songCopy.textContent = label;
+                    setTimeout(function () { songCopy.textContent = 'Copy link'; }, 1600);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(link).then(function () { done('Copied'); }, function () { done('Link is in the address bar'); });
+                } else {
+                    done('Link is in the address bar');
+                }
+            });
         }
         phoneRadio.addEventListener('change', function () {
             if (!phoneRadio.matches && !radioLive) armRadio();
         });
 
+        boot();
         if (window.siteContentReady) {
             window.siteContentReady.then(function () {
-                if (window.SITE_STATIONS && window.SITE_STATIONS.length) stations = window.SITE_STATIONS;
-                paintStation(0);
+                if (window.SITE_STATIONS && window.SITE_STATIONS.length) mergeStations(window.SITE_STATIONS);
             });
         }
     </script>
