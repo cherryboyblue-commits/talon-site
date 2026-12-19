@@ -130,33 +130,8 @@ create trigger parlor_comments_parent_same_note
 
 revoke execute on function public.parlor_comments_parent_same_note() from public, anon, authenticated;
 
--- RLS stays the existing comment rules: members read, insert as themselves, delete own or steward.
-alter table public.parlor_comments enable row level security;
-
-drop policy if exists "parlor_comments_member_read" on public.parlor_comments;
-create policy "parlor_comments_member_read"
-  on public.parlor_comments
-  for select
-  to authenticated
-  using (true);
-
-drop policy if exists "parlor_comments_member_insert" on public.parlor_comments;
-drop policy if exists parlor_comments_insert on public.parlor_comments;
-create policy parlor_comments_insert
-  on public.parlor_comments
-  for insert
-  to authenticated
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "parlor_comments_member_delete" on public.parlor_comments;
-create policy "parlor_comments_member_delete"
-  on public.parlor_comments
-  for delete
-  to authenticated
-  using ((select auth.uid()) = user_id or public.is_parlor_admin());
-
-grant select, insert, delete on table public.parlor_comments to authenticated;
-revoke all on table public.parlor_comments from anon;
+-- Existing parlor_comments policies, grants, and delete behavior stay as they are.
+-- Replies use the same insert check: auth.uid() = user_id. parent_id is just another column.
 
 -- ---------------------------------------------------------------------------
 -- member_work_comments.parent_id
@@ -266,30 +241,7 @@ create trigger member_work_comments_parent_same_entry
 
 revoke execute on function public.member_work_comments_parent_same_entry() from public, anon, authenticated;
 
-alter table public.member_work_comments enable row level security;
-
-drop policy if exists "member_work_comments_read" on public.member_work_comments;
-create policy "member_work_comments_read"
-  on public.member_work_comments
-  for select
-  to authenticated
-  using (true);
-
-drop policy if exists "member_work_comments_insert" on public.member_work_comments;
-create policy member_work_comments_insert
-  on public.member_work_comments
-  for insert
-  to authenticated
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "member_work_comments_delete" on public.member_work_comments;
-create policy member_work_comments_delete
-  on public.member_work_comments
-  for delete
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
-grant select, insert, delete on table public.member_work_comments to authenticated;
-revoke all on table public.member_work_comments from anon;
+-- Existing member_work_comments policies, grants, and delete behavior stay as they are.
+-- Replies use the same insert check: auth.uid() = user_id. parent_id is just another column.
 
 notify pgrst, 'reload schema';

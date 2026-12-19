@@ -251,8 +251,6 @@
     list-style: none;
     margin: 0 0 0.7rem;
     padding: 0;
-    max-height: 22rem;
-    overflow-y: auto;
 }
 .work-comment-item {
     margin: 0 0 0.4rem;

@@ -110,7 +110,7 @@ Signing in, posting, liking, and opening a ledger do not change.
 
 ## Comment replies (not applied yet)
 
-`supabase/migrations/20261219_comment_replies.sql` adds nullable `parent_id` on `parlor_comments` and `member_work_comments`. Existing rows stay top-level. The file is safe to re-run. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
+`supabase/migrations/20261219_comment_replies.sql` adds nullable `parent_id` on `parlor_comments` and `member_work_comments`. Existing rows stay top-level. The file is safe to re-run. It does not change comment policies, grants, or delete behavior. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
 
 Heart lists need no migration. Likes already store `user_id`, and members can already read likes and `parlor_profiles`.
 

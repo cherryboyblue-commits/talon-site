@@ -724,8 +724,6 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     margin: 0.45rem 0 0;
     padding: 0;
     list-style: none;
-    max-height: 22rem;
-    overflow-y: auto;
 }
 .pin-reply-drawer {
     display: none;
@@ -928,6 +926,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 }
 .pin-like-count {
     appearance: none;
+    position: relative;
     margin: 0;
     padding: 0.15rem 0.1rem;
     border: 0;
@@ -938,6 +937,11 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     letter-spacing: 0.08em;
     min-width: 0.7rem;
     cursor: pointer;
+}
+.pin-like-count::before {
+    content: "";
+    position: absolute;
+    inset: -0.9rem -0.85rem -0.9rem -0.15rem;
 }
 .pin-like-count:disabled {
     cursor: default;
