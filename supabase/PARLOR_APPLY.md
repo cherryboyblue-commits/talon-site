@@ -107,3 +107,11 @@ If `git apply --check` fails because the page files have moved, and the edits ar
 - Post a comment on someone else's note and confirm a mail arrives. The function logs should not show the Resend body on failure.
 
 Signing in, posting, liking, and opening a ledger do not change.
+
+## Comment replies (not applied yet)
+
+`supabase/migrations/20261219_comment_replies.sql` adds nullable `parent_id` on `parlor_comments` and `member_work_comments`. Existing rows stay top-level. The file is safe to re-run. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
+
+Heart lists need no migration. Likes already store `user_id`, and members can already read likes and `parlor_profiles`.
+
+After the column exists, redeploy `notify-parlor-comment` so a reply emails the person whose comment was answered, without sending that person two copies. Until that deploy, reply mail still goes only to the note author. Do not deploy the function from this pull request.

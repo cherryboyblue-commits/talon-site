@@ -47,7 +47,7 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=15">
+    <link rel="stylesheet" href="parlor.css?v=16">
     <link rel="stylesheet" href="parlor-extras.css?v=2">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -273,28 +273,39 @@
     <script src="parlor-config.js?v=8"></script>
     <script src="parlor-auth.js?v=10"></script>
     <script src="parlor-nav.js?v=14"></script>
-    <script src="parlor-board.js?v=13"></script>
+    <script src="parlor-board.js?v=14"></script>
+    <script src="parlor-thread.js?v=1"></script>
     <script src="parlor-theme.js?v=1"></script>
     <script>
         function paintHeartButton(button, liked, count) {
+            if (typeof parlorPaintHeartCluster === 'function') {
+                parlorPaintHeartCluster(button, liked, count, 'note');
+                return;
+            }
             const safeCount = Math.max(0, Number(count) || 0);
             button.dataset.liked = liked ? '1' : '0';
             button.dataset.count = String(safeCount);
             button.classList.toggle('is-liked', liked);
             button.setAttribute('aria-pressed', liked ? 'true' : 'false');
-            button.setAttribute('aria-label', liked ? 'Unlike this note, ' + safeCount + ' likes' : 'Like this note, ' + safeCount + ' likes');
-            const tally = button.querySelector('.pin-like-count');
-            if (tally) tally.textContent = String(safeCount);
+            button.setAttribute('aria-label', liked ? 'Unlike this note' : 'Like this note');
         }
 
         function createHeartButton(record) {
             const liked = Boolean(record && record.liked);
             const count = Number(record && record.likeCount) || 0;
+            if (typeof parlorCreateHeartCluster === 'function') {
+                return parlorCreateHeartCluster({
+                    noteId: record && record.id,
+                    liked: liked,
+                    count: count,
+                    likeLabel: 'note'
+                });
+            }
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'pin-like';
             if (record && record.id != null) button.dataset.noteId = String(record.id);
-            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.2-4.35-9.3-8.22C1.2 8.9 2.4 5.6 5.5 4.7c1.85-.54 3.7.18 4.7 1.7 1-1.52 2.85-2.24 4.7-1.7 3.1.9 4.3 4.2 2.8 7.08C19.2 15.65 12 20 12 20z"/></svg><span class="pin-like-count">0</span>';
+            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.2-4.35-9.3-8.22C1.2 8.9 2.4 5.6 5.5 4.7c1.85-.54 3.7.18 4.7 1.7 1-1.52 2.85-2.24 4.7-1.7 3.1.9 4.3 4.2 2.8 7.08C19.2 15.65 12 20 12 20z"/></svg>';
             paintHeartButton(button, liked, count);
             return button;
         }
@@ -309,6 +320,7 @@
             const nextCount = Math.max(0, count + (nextLiked ? 1 : -1));
             button.dataset.busy = '1';
             paintHeartButton(button, nextLiked, nextCount);
+            if (typeof parlorToggleLiker === 'function') parlorToggleLiker('note', noteId, currentUser.id, nextLiked);
             if (nextLiked) {
                 button.classList.remove('is-pop');
                 void button.offsetWidth;
@@ -319,6 +331,7 @@
                 else await parlorUnlikeNote(noteId, currentUser.id);
             } catch (err) {
                 paintHeartButton(button, liked, count);
+                if (typeof parlorToggleLiker === 'function') parlorToggleLiker('note', noteId, currentUser.id, liked);
                 pinError.textContent = err.message || 'The heart would not hold.';
             } finally {
                 button.dataset.busy = '0';
@@ -572,22 +585,92 @@
                 .replace(/"/g, '&quot;');
         }
 
-        function createCommentItem(comment) {
+        const expandedCommentThreads = {};
+
+        function createCommentReplyForm(comment) {
+            const form = document.createElement('form');
+            form.className = 'pin-comment-reply-form';
+            form.hidden = true;
+            if (comment && comment.id) form.dataset.parentId = String(comment.id);
+            const input = document.createElement('textarea');
+            input.className = 'pin-comment-input';
+            input.rows = 2;
+            input.maxLength = 280;
+            const who = (comment && comment.author) || 'Member';
+            input.placeholder = 'Reply to ' + who + '…';
+            input.setAttribute('aria-label', 'Reply to ' + who);
+            const actions = document.createElement('div');
+            actions.className = 'pin-comment-reply-actions';
+            const submit = document.createElement('button');
+            submit.type = 'submit';
+            submit.className = 'pin-comment-submit';
+            submit.textContent = 'Pin';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'pin-comment-cancel';
+            cancel.textContent = 'Cancel';
+            actions.append(submit, cancel);
+            form.append(input, actions);
+            return form;
+        }
+
+        function createCommentItem(comment, opts) {
+            const options = opts || {};
             const item = document.createElement('li');
             item.className = 'pin-comment-item';
             if (comment && comment.id) item.dataset.commentId = comment.id;
             const who = escapePinHtml((comment && comment.author) || 'Member');
             const text = escapePinHtml((comment && comment.comment) || '');
-            item.innerHTML = '<span class="pin-comment-author">' + who + '</span>' +
-                '<p class="pin-comment-text">' + text + '</p>';
+            let html = '<span class="pin-comment-author">' + who + '</span>';
+            if (options.nested && options.replyToAuthor) {
+                html += '<span class="pin-comment-to">to ' + escapePinHtml(options.replyToAuthor) + '</span>';
+            }
+            html += '<p class="pin-comment-text">' + text + '</p>';
+            item.innerHTML = html;
+            if (comment && comment.id) {
+                const reply = document.createElement('button');
+                reply.type = 'button';
+                reply.className = 'pin-comment-reply';
+                reply.dataset.replyTo = String(comment.id);
+                reply.textContent = 'Reply';
+                item.append(reply, createCommentReplyForm(comment));
+            }
             return item;
         }
 
         function fillReplyList(list, comments) {
             if (!list) return;
             list.replaceChildren();
-            (comments || []).forEach(function (item) {
-                list.append(createCommentItem(item));
+            const threads = (typeof parlorBuildCommentThreads === 'function')
+                ? parlorBuildCommentThreads(comments)
+                : (comments || []).map(function (item) { return { comment: item, replies: [] }; });
+            const preview = (typeof parlorReplyPreviewCount === 'function') ? parlorReplyPreviewCount() : 2;
+            threads.forEach(function (thread) {
+                const item = createCommentItem(thread.comment);
+                const replies = thread.replies || [];
+                if (replies.length) {
+                    const nest = document.createElement('ul');
+                    nest.className = 'pin-comment-replies';
+                    const threadKey = String((thread.comment && thread.comment.id) || '');
+                    const expanded = Boolean(expandedCommentThreads[threadKey]);
+                    const shown = expanded ? replies : replies.slice(0, preview);
+                    shown.forEach(function (reply) {
+                        nest.append(createCommentItem(reply.comment, {
+                            nested: reply.nested,
+                            replyToAuthor: reply.replyToAuthor
+                        }));
+                    });
+                    if (replies.length > preview) {
+                        const more = document.createElement('button');
+                        more.type = 'button';
+                        more.className = 'pin-comment-more';
+                        more.dataset.threadId = threadKey;
+                        more.textContent = expanded ? 'Show fewer replies' : 'Show more replies';
+                        nest.append(more);
+                    }
+                    item.append(nest);
+                }
+                list.append(item);
             });
         }
 
@@ -690,6 +773,7 @@
             corkboard.setAttribute('aria-busy', 'true');
             const ledger = await parlorLoadNotes(currentUser);
             avatarMap = ledger.avatars || {};
+            if (typeof parlorRememberAvatarMap === 'function') parlorRememberAvatarMap(avatarMap);
             corkboard.replaceChildren();
             corkboard.setAttribute('aria-busy', 'false');
             pinCount = 0;
@@ -1167,7 +1251,8 @@
         });
 
         corkboard.addEventListener('submit', async function (event) {
-            const form = event.target.closest('.pin-comment-form');
+            const replyForm = event.target.closest('.pin-comment-reply-form');
+            const form = replyForm || event.target.closest('.pin-comment-form');
             if (!form) return;
             event.preventDefault();
             const noteEl = form.closest('.pin-note');
@@ -1178,8 +1263,16 @@
             if (!noteId || !text) return;
             if (submit) submit.disabled = true;
             const wrap = noteEl.querySelector('.pin-comments');
+            const parentId = replyForm ? replyForm.dataset.parentId : '';
             try {
-                await parlorPostComment(noteId, text);
+                await parlorPostComment(noteId, text, parentId || null);
+                if (parentId) {
+                    const parentItem = noteEl.querySelector('[data-comment-id="' + parentId + '"]');
+                    const threadRoot = parentItem && parentItem.closest('.pin-comments-list > .pin-comment-item');
+                    if (threadRoot && threadRoot.dataset.commentId) {
+                        expandedCommentThreads[threadRoot.dataset.commentId] = true;
+                    }
+                }
                 await refreshReplyList(noteEl, noteId);
                 if (wrap) {
                     wrap.classList.add('is-open');
@@ -1203,8 +1296,50 @@
                 wrap.classList.toggle('is-open', open);
                 replyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
                 if (open) {
-                    const field = wrap.querySelector('.pin-comment-input');
+                    const field = wrap.querySelector('.pin-comment-form .pin-comment-input');
                     if (field) field.focus();
+                }
+                return;
+            }
+            const replyBtn = event.target.closest('.pin-comment-reply');
+            if (replyBtn) {
+                const item = replyBtn.closest('.pin-comment-item');
+                const noteEl = replyBtn.closest('.pin-note');
+                if (noteEl) {
+                    noteEl.querySelectorAll('.pin-comment-reply-form').forEach(function (form) {
+                        form.hidden = true;
+                    });
+                }
+                const form = item && item.querySelector('.pin-comment-reply-form');
+                if (form) {
+                    form.hidden = false;
+                    const field = form.querySelector('.pin-comment-input');
+                    if (field) field.focus();
+                }
+                return;
+            }
+            const cancelReply = event.target.closest('.pin-comment-cancel');
+            if (cancelReply) {
+                const form = cancelReply.closest('.pin-comment-reply-form');
+                if (form) form.hidden = true;
+                return;
+            }
+            const moreReplies = event.target.closest('.pin-comment-more');
+            if (moreReplies) {
+                const threadId = moreReplies.dataset.threadId;
+                const noteEl = moreReplies.closest('.pin-note');
+                const noteId = noteEl && noteEl.dataset.recordId;
+                if (threadId) expandedCommentThreads[threadId] = !expandedCommentThreads[threadId];
+                if (noteEl && noteId) await refreshReplyList(noteEl, noteId);
+                return;
+            }
+            const heartCount = event.target.closest('.pin-like-count');
+            if (heartCount) {
+                event.preventDefault();
+                event.stopPropagation();
+                const noteId = heartCount.dataset.noteId;
+                if (typeof parlorOpenHeartList === 'function') {
+                    await parlorOpenHeartList(heartCount, 'note', noteId);
                 }
                 return;
             }

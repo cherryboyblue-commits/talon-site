@@ -90,10 +90,19 @@
       counts[key] = (counts[key] || 0) + 1;
       if (selfId && row.user_id === selfId) mine[key] = true;
     });
+    const likers = {};
+    (likeRows || []).forEach(function (row) {
+      if (!row || row.note_id == null || !row.user_id) return;
+      const key = String(row.note_id);
+      if (!likers[key]) likers[key] = [];
+      likers[key].push(row.user_id);
+    });
     notes.forEach(function (note) {
       const key = String(note.id);
       note.likeCount = counts[key] || 0;
       note.liked = Boolean(mine[key]);
+      note.likerIds = likers[key] || [];
+      if (window.parlorRememberLikers) window.parlorRememberLikers("note", key, note.likerIds);
     });
     return notes;
   }
@@ -151,13 +160,15 @@
   };
 
   function mapComment(row) {
+    const parent = row && (row.parent_id != null ? row.parent_id : row.parentId);
     return {
       id: row && row.id,
       noteId: row && (row.note_id || row.noteId),
       userId: row && (row.user_id || row.userId) || "",
       author: (row && (row.author || row.username)) || "A member",
       comment: (row && (row.comment || row.body || row.note)) || "",
-      created: (row && (row.created_at || row.created)) || ""
+      created: (row && (row.created_at || row.created)) || "",
+      parentId: parent == null || parent === "" ? null : parent
     };
   }
 
@@ -189,13 +200,21 @@
     const collected = [];
     for (let c = 0; c < chunks.length; c += 1) {
       const encoded = chunks[c].map(function (id) { return encodeURIComponent(String(id)); }).join(",");
-      const res = await fetch(
-        window.parlorCommentsUrl() +
-          "?select=id,note_id,user_id,author,comment,created_at&note_id=in.(" + encoded + ")&order=created_at.asc",
-        { method: "GET", headers: headers }
-      );
-      if (!res.ok) {
-        console.warn("parlor_comments read failed", res.status);
+      const selects = [
+        "id,note_id,user_id,author,comment,created_at,parent_id",
+        "id,note_id,user_id,author,comment,created_at"
+      ];
+      let res = null;
+      for (let s = 0; s < selects.length; s += 1) {
+        res = await fetch(
+          window.parlorCommentsUrl() +
+            "?select=" + selects[s] + "&note_id=in.(" + encoded + ")&order=created_at.asc",
+          { method: "GET", headers: headers }
+        );
+        if (res.ok) break;
+      }
+      if (!res || !res.ok) {
+        console.warn("parlor_comments read failed", res && res.status);
         return collected;
       }
       const rows = await res.json();
@@ -225,7 +244,7 @@
     return prefix || "Member";
   };
 
-  window.parlorPostComment = async function (noteId, commentText) {
+  window.parlorPostComment = async function (noteId, commentText, parentId) {
     const text = String(commentText || "").trim();
     if (!text) throw new Error("Write a word before you pin the reply.");
     const client = window.parlorClient && window.parlorClient();
@@ -240,6 +259,8 @@
       author: author,
       comment: text.slice(0, 280)
     };
+    const parent = parentId == null || parentId === "" ? null : parentId;
+    if (parent != null) body.parent_id = parent;
     const res = await fetch(window.parlorCommentsUrl(), {
       method: "POST",
       headers: await window.parlorRestHeaders(),
@@ -247,6 +268,9 @@
     });
     if (!res.ok) {
       const detail = await res.text();
+      if (parent != null && /parent_id|schema cache|PGRST204/i.test(detail)) {
+        throw new Error("Replies need a ledger update before they can be pinned.");
+      }
       throw new Error(detail || "The reply would not hold.");
     }
     const rows = await res.json();

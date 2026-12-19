@@ -52,10 +52,16 @@ function commentEmailHtml(opts: {
   author: string;
   comment: string;
   note: string;
+  heading: string;
+  lead: string;
+  quoteLabel: string;
 }) {
   const author = escapeHtml(opts.author);
   const comment = escapeHtml(opts.comment).replace(/\n/g, "<br>");
   const note = escapeHtml(opts.note).replace(/\n/g, "<br>");
+  const heading = escapeHtml(opts.heading);
+  const lead = opts.lead;
+  const quoteLabel = escapeHtml(opts.quoteLabel);
   return `<!DOCTYPE html>
 <html>
   <body style="margin:0;padding:24px;background:#2c1a12;font-family:Georgia,'Times New Roman',serif;">
@@ -63,13 +69,13 @@ function commentEmailHtml(opts: {
       <tr>
         <td style="padding:28px 32px 24px;color:#2c1a12;">
           <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#8a6420;">The Parlor</p>
-          <h1 style="margin:0 0 18px;font-size:26px;font-weight:normal;color:#3d2418;">A reply was pinned to your note</h1>
+          <h1 style="margin:0 0 18px;font-size:26px;font-weight:normal;color:#3d2418;">${heading}</h1>
           <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">
-            <strong>${author}</strong> left a word on your corkboard.
+            ${lead}
           </p>
           <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#7a4e18;">Their reply</p>
           <p style="margin:0 0 20px;padding:14px 16px;background:#f7ecd0;border:1px solid ${BRASS};font-size:17px;line-height:1.45;">${comment}</p>
-          <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#7a4e18;">Your note</p>
+          <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#7a4e18;">${quoteLabel}</p>
           <p style="margin:0 0 24px;font-size:15px;line-height:1.45;color:#5c3310;font-style:italic;">${note}</p>
           <p style="margin:0;">
             <a href="${FORUM_URL}" style="display:inline-block;padding:10px 18px;background:${BRASS};color:#3d2418;text-decoration:none;letter-spacing:0.08em;text-transform:uppercase;font-size:12px;">Open the parlor</a>
@@ -79,6 +85,40 @@ function commentEmailHtml(opts: {
     </table>
   </body>
 </html>`;
+}
+
+async function sendParlorMail(opts: {
+  resendKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}) {
+  const resendRes = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + opts.resendKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: opts.from,
+      to: [opts.to],
+      subject: opts.subject,
+      html: opts.html,
+      text: opts.text,
+    }),
+  });
+  return resendRes.ok;
+}
+
+async function emailForUser(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+) {
+  const { data: owner, error: ownerError } = await supabase.auth.admin.getUserById(userId);
+  if (ownerError || !owner?.user) return "";
+  return asText(owner.user.email);
 }
 
 Deno.serve(async (req) => {
@@ -131,20 +171,31 @@ Deno.serve(async (req) => {
       return json(200, { ok: true, skipped: "no_record" });
     }
 
-    const { data: stored, error: commentErr } = await supabase
+    let stored: Record<string, unknown> | null = null;
+    const withParent = await supabase
       .from("parlor_comments")
-      .select("id, note_id, user_id, author, comment")
+      .select("id, note_id, user_id, author, comment, parent_id")
       .eq("id", commentId)
       .maybeSingle();
-
-    if (commentErr || !stored) {
-      return json(200, { ok: true, skipped: "comment_missing" });
+    if (!withParent.error && withParent.data) {
+      stored = withParent.data as Record<string, unknown>;
+    } else {
+      const fallback = await supabase
+        .from("parlor_comments")
+        .select("id, note_id, user_id, author, comment")
+        .eq("id", commentId)
+        .maybeSingle();
+      if (fallback.error || !fallback.data) {
+        return json(200, { ok: true, skipped: "comment_missing" });
+      }
+      stored = fallback.data as Record<string, unknown>;
     }
 
     const note_id = asText(stored.note_id);
     const commenterId = asText(stored.user_id);
     const author = asText(stored.author) || "A member";
     const comment = asText(stored.comment);
+    const parentId = asText(stored.parent_id);
     if (!note_id || !commenterId || !comment) {
       return json(200, { ok: true, skipped: "incomplete_comment" });
     }
@@ -163,46 +214,67 @@ Deno.serve(async (req) => {
     if (!ownerId) {
       return json(200, { ok: true, skipped: "note_missing" });
     }
-    if (ownerId === commenterId) {
-      return json(200, { ok: true, skipped: "self_reply" });
-    }
-
-    const { data: owner, error: ownerError } = await supabase.auth.admin.getUserById(ownerId);
-    if (ownerError || !owner?.user) {
-      return json(200, { ok: true, skipped: "no_recipient_email" });
-    }
-    const to = asText(owner.user.email);
-    if (!to) {
-      return json(200, { ok: true, skipped: "no_recipient_email" });
-    }
 
     const noteText = asText(parentNote.note) || "(untitled pin)";
     const from = Deno.env.get("RESEND_FROM") || "The Parlor <notifications@taloncherry.com>";
-    const resendRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + resendKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const sentTo = new Set<string>();
+
+    async function mailUser(userId: string, kind: "note" | "comment", quoted: string) {
+      if (!userId || userId === commenterId || sentTo.has(userId)) return true;
+      const to = await emailForUser(supabase, userId);
+      if (!to) return true;
+      sentTo.add(userId);
+      const answeringComment = kind === "comment";
+      return sendParlorMail({
+        resendKey,
         from,
-        to: [to],
-        subject: author + " replied on The Parlor",
+        to,
+        subject: answeringComment
+          ? author + " answered your word on The Parlor"
+          : author + " replied on The Parlor",
         html: commentEmailHtml({
           author,
           comment,
-          note: noteText.slice(0, 600),
+          note: quoted.slice(0, 600),
+          heading: answeringComment
+            ? "Someone answered your word"
+            : "A reply was pinned to your note",
+          lead: answeringComment
+            ? "<strong>" + escapeHtml(author) + "</strong> answered the word you left on the corkboard."
+            : "<strong>" + escapeHtml(author) + "</strong> left a word on your corkboard.",
+          quoteLabel: answeringComment ? "Your word" : "Your note",
         }),
-        text:
-          author +
-          " replied to your note on The Parlor.\n\n" +
-          comment +
-          "\n\nOpen the board: " +
-          FORUM_URL,
-      }),
-    });
+        text: answeringComment
+          ? author + " answered your word on The Parlor.\n\n" + comment + "\n\nOpen the board: " + FORUM_URL
+          : author + " replied to your note on The Parlor.\n\n" + comment + "\n\nOpen the board: " + FORUM_URL,
+      });
+    }
 
-    if (!resendRes.ok) {
+    let parentAuthorId = "";
+    let parentCommentText = "";
+    if (parentId) {
+      const parentLookup = await supabase
+        .from("parlor_comments")
+        .select("user_id, comment")
+        .eq("id", parentId)
+        .maybeSingle();
+      if (!parentLookup.error && parentLookup.data) {
+        parentAuthorId = asText(parentLookup.data.user_id);
+        parentCommentText = asText(parentLookup.data.comment);
+      }
+    }
+
+    let ok = true;
+    if (parentAuthorId) {
+      ok = (await mailUser(parentAuthorId, "comment", parentCommentText || comment)) && ok;
+    }
+    if (!parentAuthorId || ownerId !== parentAuthorId) {
+      ok = (await mailUser(ownerId, "note", noteText)) && ok;
+    }
+    if (!sentTo.size) {
+      return json(200, { ok: true, skipped: parentAuthorId || ownerId === commenterId ? "self_reply" : "no_recipient_email" });
+    }
+    if (!ok) {
       return json(502, { ok: false, error: "Mail could not be sent." });
     }
 

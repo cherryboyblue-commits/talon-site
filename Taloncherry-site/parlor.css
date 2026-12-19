@@ -724,7 +724,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     margin: 0.45rem 0 0;
     padding: 0;
     list-style: none;
-    max-height: 8.5rem;
+    max-height: 16rem;
     overflow-y: auto;
 }
 .pin-reply-drawer {
@@ -756,6 +756,88 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     line-height: 1.2;
     color: #2c1a12;
     white-space: pre-wrap;
+}
+.pin-comment-to {
+    display: block;
+    margin: 0 0 0.1rem;
+    font-family: ui-monospace, monospace;
+    font-size: 7px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8a6420;
+}
+.pin-comment-reply {
+    appearance: none;
+    display: inline-block;
+    margin: 0.18rem 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #7a4e18;
+    font-family: ui-monospace, monospace;
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.pin-comment-reply:hover,
+.pin-comment-reply:focus-visible {
+    color: #8a6420;
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+.pin-comment-replies {
+    list-style: none;
+    margin: 0.28rem 0 0 0.7rem;
+    padding: 0 0 0 0.45rem;
+    border-left: 1px solid rgba(138, 98, 56, 0.35);
+}
+.pin-comment-replies .pin-comment-item {
+    background: rgba(250, 244, 228, 0.38);
+}
+.pin-comment-more {
+    appearance: none;
+    display: inline-block;
+    margin: 0.1rem 0 0.2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #6b4a28;
+    font-family: ui-monospace, monospace;
+    font-size: 7px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.pin-comment-more:hover,
+.pin-comment-more:focus-visible {
+    color: #8a6420;
+    outline: none;
+}
+.pin-comment-reply-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    margin: 0.3rem 0 0.15rem;
+}
+.pin-comment-reply-actions {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+.pin-comment-cancel {
+    appearance: none;
+    margin: 0;
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    background: transparent;
+    color: #6b4a28;
+    font-family: ui-monospace, monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
 }
 .pin-comment-form {
     display: flex;
@@ -806,8 +888,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     opacity: 0.55;
     cursor: wait;
 }
-.pin-like {
-    appearance: none;
+.pin-like-cluster {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -820,6 +901,18 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     border-radius: 999px;
     background: transparent;
     color: #6b4a28;
+    -webkit-tap-highlight-color: transparent;
+}
+.pin-like {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
@@ -834,24 +927,83 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     transform-origin: center;
 }
 .pin-like-count {
+    appearance: none;
+    margin: 0;
+    padding: 0.15rem 0.1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
     font-family: ui-monospace, monospace;
     font-size: 10px;
     letter-spacing: 0.08em;
     min-width: 0.7rem;
-    pointer-events: none;
+    cursor: pointer;
 }
-.pin-like:hover,
-.pin-like:focus-visible {
+.pin-like-count:disabled {
+    cursor: default;
+}
+.pin-like-cluster:hover,
+.pin-like-cluster:focus-within {
     color: #9f1239;
     background: rgba(127, 29, 29, 0.08);
-    outline: none;
 }
+.pin-like:focus-visible,
+.pin-like-count:focus-visible {
+    outline: 1px solid #c4a35a;
+    outline-offset: 2px;
+}
+.pin-like-cluster:has(.pin-like.is-liked),
 .pin-like.is-liked {
     color: #9f1239;
 }
 .pin-like.is-liked svg {
     fill: #9f1239;
     stroke: #9f1239;
+}
+.parlor-heart-pop {
+    position: fixed;
+    z-index: 80;
+    max-width: calc(100vw - 16px);
+    padding: 0.55rem 0.65rem 0.6rem;
+    background: #fdf6e3;
+    color: #2c1a12;
+    border: 1px solid #c4a35a;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+.parlor-heart-pop-title {
+    margin: 0 0 0.35rem;
+    font-family: ui-monospace, monospace;
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7a4e18;
+}
+.parlor-heart-pop-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 11rem;
+    overflow-y: auto;
+}
+.parlor-heart-pop-list a {
+    display: block;
+    padding: 0.28rem 0.1rem;
+    color: #2c1a12;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1rem;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(138, 98, 56, 0.35);
+}
+.parlor-heart-pop-list a:hover,
+.parlor-heart-pop-list a:focus-visible {
+    color: #8a6420;
+    outline: none;
+}
+.parlor-heart-pop-empty {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    color: #7a4e18;
+    font-size: 0.92rem;
 }
 .pin-like.is-pop svg {
     animation: heart-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -867,7 +1019,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
         padding: 1rem;
         gap: 1rem;
     }
-    .pin-like {
+    .pin-like-cluster {
         min-width: 3rem;
         min-height: 3rem;
     }

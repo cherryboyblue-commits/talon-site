@@ -2,6 +2,8 @@
 
 Sends a Resend email when a row is inserted into `public.parlor_comments`. The function loads that row by id with the service role. Text in the request body is ignored. Self-replies return 200 and skip mail.
 
+A top-level comment still emails the note author. After `parlor_comments.parent_id` exists, a reply emails the person whose comment was answered. If that person is also the note author, they get one email. If the note author is someone else, they still get the note mail unless they wrote the reply. The function falls back to the old column list if `parent_id` is not there yet. Do not deploy this change until Talon approves publishing, and apply `supabase/migrations/20261219_comment_replies.sql` first.
+
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the Edge runtime. Do not put them in git.
 
 The ordered steps are in `supabase/PARLOR_APPLY.md`. The comment-mail secret lives only in Vault. This file is a repo record of the deployed function; the site workflow does not deploy it.
