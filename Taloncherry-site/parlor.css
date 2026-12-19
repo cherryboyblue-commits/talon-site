@@ -724,7 +724,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     margin: 0.45rem 0 0;
     padding: 0;
     list-style: none;
-    max-height: 16rem;
+    max-height: 22rem;
     overflow-y: auto;
 }
 .pin-reply-drawer {
