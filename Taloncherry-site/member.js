@@ -26,7 +26,7 @@
   }
 
   const HEART_MARK =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.2-4.35-9.3-8.22C1.2 8.9 2.4 5.6 5.5 4.7c1.85-.54 3.7.18 4.7 1.7 1-1.52 2.85-2.24 4.7-1.7 3.1.9 4.3 4.2 2.8 7.08C19.2 15.65 12 20 12 20z"/></svg><span class="pin-like-count">0</span>';
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.2-4.35-9.3-8.22C1.2 8.9 2.4 5.6 5.5 4.7c1.85-.54 3.7.18 4.7 1.7 1-1.52 2.85-2.24 4.7-1.7 3.1.9 4.3 4.2 2.8 7.08C19.2 15.65 12 20 12 20z"/></svg>';
 
   function likesMissingMessage(detail) {
     return /PGRST205|does not exist|schema cache|member_work_likes/i.test(String(detail || ""))
@@ -36,20 +36,27 @@
 
   function paintHeartButton(button, liked, count) {
     if (!button) return;
+    if (typeof window.parlorPaintHeartCluster === "function") {
+      window.parlorPaintHeartCluster(button, liked, count, "work");
+      return;
+    }
     const safeCount = Math.max(0, Number(count) || 0);
     button.dataset.liked = liked ? "1" : "0";
     button.dataset.count = String(safeCount);
     button.classList.toggle("is-liked", liked);
     button.setAttribute("aria-pressed", liked ? "true" : "false");
-    button.setAttribute(
-      "aria-label",
-      liked ? "Unlike this work, " + safeCount + " likes" : "Like this work, " + safeCount + " likes"
-    );
-    const tally = button.querySelector(".pin-like-count");
-    if (tally) tally.textContent = String(safeCount);
+    button.setAttribute("aria-label", liked ? "Unlike this work" : "Like this work");
   }
 
   function createHeartButton(row) {
+    if (typeof window.parlorCreateHeartCluster === "function") {
+      return window.parlorCreateHeartCluster({
+        entryId: row && row.id,
+        liked: Boolean(row && row.liked),
+        count: Number(row && row.likeCount) || 0,
+        likeLabel: "work"
+      });
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pin-like";
@@ -65,6 +72,11 @@
         paintHeartButton(button, liked, count);
       }
     });
+    document.querySelectorAll(".pin-like-cluster[data-entry-id]").forEach(function (cluster) {
+      if (String(cluster.dataset.entryId) === String(entryId)) {
+        paintHeartButton(cluster, liked, count);
+      }
+    });
   }
 
   function applyWorkLikes(rows, likeRows, userId) {
@@ -77,10 +89,19 @@
       counts[key] = (counts[key] || 0) + 1;
       if (selfId && String(row.user_id) === selfId) mine[key] = true;
     });
+    const likers = {};
+    (likeRows || []).forEach(function (row) {
+      if (!row || row.entry_id == null || !row.user_id) return;
+      const key = String(row.entry_id);
+      if (!likers[key]) likers[key] = [];
+      likers[key].push(row.user_id);
+    });
     (rows || []).forEach(function (row) {
       const key = String(row.id);
       row.likeCount = counts[key] || 0;
       row.liked = Boolean(mine[key]);
+      row.likerIds = likers[key] || [];
+      if (window.parlorRememberLikers) window.parlorRememberLikers("work", key, row.likerIds);
     });
     return rows;
   }
@@ -347,6 +368,14 @@
       location.replace("login.html");
     });
     await window.parlorMountChrome(currentUser, "ledger");
+    if (window.parlorLoadAvatarMap) {
+      try {
+        const map = await window.parlorLoadAvatarMap();
+        if (window.parlorRememberAvatarMap) window.parlorRememberAvatarMap(map);
+      } catch (err) {
+        console.warn(err);
+      }
+    }
 
     const lookup = parseQuery();
     let profile = null;
@@ -403,21 +432,100 @@
       return commentsUrl();
     }
 
+    const expandedWorkThreads = {};
+    let workCommentRows = [];
+
+    function createWorkReplyForm(row) {
+      const form = document.createElement("form");
+      form.className = "work-comment-reply-form";
+      form.hidden = true;
+      if (row && row.id) form.dataset.parentId = String(row.id);
+      const input = document.createElement("textarea");
+      input.className = "parlor-field";
+      input.rows = 2;
+      input.maxLength = 280;
+      const who = (row && row.author) || "Member";
+      input.placeholder = "Reply to " + who + "…";
+      input.setAttribute("aria-label", "Reply to " + who);
+      const actions = document.createElement("div");
+      actions.className = "work-comment-reply-actions";
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.className = "ledger-write";
+      submit.textContent = "Pin word";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "work-comment-cancel";
+      cancel.textContent = "Cancel";
+      actions.append(submit, cancel);
+      form.append(input, actions);
+      return form;
+    }
+
+    function createWorkCommentItem(row, opts) {
+      const options = opts || {};
+      const item = document.createElement("li");
+      item.className = "work-comment-item";
+      if (row && row.id) item.dataset.commentId = String(row.id);
+      let html = '<span class="work-comment-author">' + escapeHtml(row.author || "Member") + "</span>";
+      if (options.nested && options.replyToAuthor) {
+        html += '<span class="work-comment-to">to ' + escapeHtml(options.replyToAuthor) + "</span>";
+      }
+      html += '<p class="work-comment-text">' + linkify(row.comment || "") + "</p>";
+      item.innerHTML = html;
+      if (row && row.id) {
+        const reply = document.createElement("button");
+        reply.type = "button";
+        reply.className = "work-comment-reply";
+        reply.dataset.replyTo = String(row.id);
+        reply.textContent = "Reply";
+        item.append(reply, createWorkReplyForm(row));
+      }
+      return item;
+    }
+
     function renderWorkComments(rows) {
       const list = document.getElementById("work-comment-list");
       list.replaceChildren();
-      if (!rows.length) {
+      workCommentRows = Array.isArray(rows) ? rows : [];
+      if (!workCommentRows.length) {
         const empty = document.createElement("p");
         empty.className = "work-comment-empty";
         empty.textContent = "No encouragement yet. Leave a kind word.";
         list.append(empty);
         return;
       }
-      rows.forEach(function (row) {
-        const item = document.createElement("li");
-        item.className = "work-comment-item";
-        item.innerHTML = '<span class="work-comment-author">' + escapeHtml(row.author || "Member") +
-          '</span><p class="work-comment-text">' + linkify(row.comment || "") + "</p>";
+      const threads = (typeof window.parlorBuildCommentThreads === "function")
+        ? window.parlorBuildCommentThreads(workCommentRows)
+        : workCommentRows.map(function (row) { return { comment: row, replies: [] }; });
+      const preview = (typeof window.parlorReplyPreviewCount === "function")
+        ? window.parlorReplyPreviewCount()
+        : 2;
+      threads.forEach(function (thread) {
+        const item = createWorkCommentItem(thread.comment);
+        const replies = thread.replies || [];
+        if (replies.length) {
+          const nest = document.createElement("ul");
+          nest.className = "work-comment-replies";
+          const threadKey = String((thread.comment && thread.comment.id) || "");
+          const expanded = Boolean(expandedWorkThreads[threadKey]);
+          const shown = expanded ? replies : replies.slice(0, preview);
+          shown.forEach(function (reply) {
+            nest.append(createWorkCommentItem(reply.comment, {
+              nested: reply.nested,
+              replyToAuthor: reply.replyToAuthor
+            }));
+          });
+          if (replies.length > preview) {
+            const more = document.createElement("button");
+            more.type = "button";
+            more.className = "work-comment-more";
+            more.dataset.threadId = threadKey;
+            more.textContent = expanded ? "Show fewer replies" : "Show more replies";
+            nest.append(more);
+          }
+          item.append(nest);
+        }
         list.append(item);
       });
     }
@@ -425,16 +533,25 @@
     async function loadWorkComments(entryId) {
       const note = document.getElementById("work-comment-error");
       note.textContent = "";
-      const res = await fetch(
-        commentsUrlLocal() +
-          "?select=id,entry_id,user_id,author,comment,created_at" +
-          "&entry_id=eq." + encodeURIComponent(entryId) +
-          "&order=created_at.asc",
-        { method: "GET", headers: await window.parlorRestHeaders() }
-      );
-      if (!res.ok) {
+      const selects = [
+        "id,entry_id,user_id,author,comment,created_at,parent_id",
+        "id,entry_id,user_id,author,comment,created_at"
+      ];
+      let res = null;
+      let detail = "";
+      for (let s = 0; s < selects.length; s += 1) {
+        res = await fetch(
+          commentsUrlLocal() +
+            "?select=" + selects[s] +
+            "&entry_id=eq." + encodeURIComponent(entryId) +
+            "&order=created_at.asc",
+          { method: "GET", headers: await window.parlorRestHeaders() }
+        );
+        if (res.ok) break;
+        detail = await res.text();
+      }
+      if (!res || !res.ok) {
         renderWorkComments([]);
-        const detail = await res.text();
         const missing = /PGRST205|does not exist|schema cache/i.test(detail);
         note.textContent = missing
           ? "Run member_work_comments.sql in the Supabase SQL editor, then refresh."
@@ -443,6 +560,31 @@
       }
       const rows = await res.json();
       renderWorkComments(Array.isArray(rows) ? rows : []);
+    }
+
+    async function postWorkComment(text, parentId) {
+      const author = (window.parlorCommentAuthorName
+        ? await window.parlorCommentAuthorName(currentUser)
+        : "") || (window.parlorDisplayName ? window.parlorDisplayName(currentUser) : "Member");
+      const payload = {
+        entry_id: openWork.id,
+        user_id: currentUser.id,
+        author: author,
+        comment: text.slice(0, 280)
+      };
+      if (parentId) payload.parent_id = parentId;
+      const res = await fetch(commentsUrlLocal(), {
+        method: "POST",
+        headers: await window.parlorRestHeaders(),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const detail = await res.text();
+        if (parentId && /parent_id|schema cache|PGRST204/i.test(detail)) {
+          throw new Error("Replies need a ledger update before they can be pinned.");
+        }
+        throw new Error(detail || "The word would not hold.");
+      }
     }
 
     async function patchEntry(id, payload) {
@@ -882,6 +1024,12 @@
       document.getElementById("work-date").textContent = formatDate(row.created_at);
       const modalHeart = document.getElementById("work-like");
       modalHeart.dataset.entryId = String(row.id);
+      const modalCluster = modalHeart.closest(".pin-like-cluster");
+      if (modalCluster) {
+        modalCluster.dataset.entryId = String(row.id);
+        const modalCount = modalCluster.querySelector(".pin-like-count");
+        if (modalCount) modalCount.dataset.entryId = String(row.id);
+      }
       paintHeartButton(modalHeart, Boolean(row.liked), Number(row.likeCount) || 0);
       const likeNote = document.getElementById("work-like-error");
       if (likeNote) likeNote.textContent = "";
@@ -1112,6 +1260,7 @@
       if (errorEl && document.getElementById("work-modal").hidden) errorEl.textContent = "";
       button.dataset.busy = "1";
       paintHeartsFor(entryId, nextLiked, nextCount);
+      if (window.parlorToggleLiker) window.parlorToggleLiker("work", entryId, currentUser.id, nextLiked);
       if (nextLiked) {
         button.classList.remove("is-pop");
         void button.offsetWidth;
@@ -1131,6 +1280,7 @@
         }
       } catch (err) {
         paintHeartsFor(entryId, liked, count);
+        if (window.parlorToggleLiker) window.parlorToggleLiker("work", entryId, currentUser.id, liked);
         const msg = err.message || "The heart would not hold.";
         if (note) note.textContent = msg;
         if (errorEl && document.getElementById("work-modal").hidden) errorEl.textContent = msg;
@@ -1140,6 +1290,15 @@
     }
 
     listEl.addEventListener("click", async function (event) {
+      const heartCount = event.target.closest(".pin-like-count");
+      if (heartCount) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (window.parlorOpenHeartList) {
+          await window.parlorOpenHeartList(heartCount, "work", heartCount.dataset.entryId);
+        }
+        return;
+      }
       const heart = event.target.closest(".pin-like");
       if (heart) {
         event.preventDefault();
@@ -1161,7 +1320,7 @@
 
     let dragId = "";
     listEl.addEventListener("dragstart", function (event) {
-      if (event.target.closest(".pin-like")) {
+      if (event.target.closest(".pin-like") || event.target.closest(".pin-like-count") || event.target.closest(".pin-like-cluster")) {
         event.preventDefault();
         return;
       }
@@ -1200,20 +1359,7 @@
       submit.disabled = true;
       note.textContent = "";
       try {
-        const author = (window.parlorCommentAuthorName
-          ? await window.parlorCommentAuthorName(currentUser)
-          : "") || (window.parlorDisplayName ? window.parlorDisplayName(currentUser) : "Member");
-        const res = await fetch(commentsUrlLocal(), {
-          method: "POST",
-          headers: await window.parlorRestHeaders(),
-          body: JSON.stringify({
-            entry_id: openWork.id,
-            user_id: currentUser.id,
-            author: author,
-            comment: text.slice(0, 280)
-          })
-        });
-        if (!res.ok) throw new Error((await res.text()) || "The word would not hold.");
+        await postWorkComment(text);
         input.value = "";
         await loadWorkComments(openWork.id);
       } catch (err) {
@@ -1227,6 +1373,70 @@
       event.preventDefault();
       event.stopPropagation();
       await toggleWorkHeart(event.currentTarget);
+    });
+    const workHeartCount = document.querySelector("#work-modal .pin-like-count");
+    if (workHeartCount) {
+      workHeartCount.addEventListener("click", async function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (window.parlorOpenHeartList) {
+          await window.parlorOpenHeartList(event.currentTarget, "work", event.currentTarget.dataset.entryId);
+        }
+      });
+    }
+    document.getElementById("work-comment-list").addEventListener("click", async function (event) {
+      const replyBtn = event.target.closest(".work-comment-reply");
+      if (replyBtn) {
+        document.querySelectorAll("#work-comment-list .work-comment-reply-form").forEach(function (form) {
+          form.hidden = true;
+        });
+        const item = replyBtn.closest(".work-comment-item");
+        const form = item && item.querySelector(".work-comment-reply-form");
+        if (form) {
+          form.hidden = false;
+          const field = form.querySelector("textarea");
+          if (field) field.focus();
+        }
+        return;
+      }
+      const cancel = event.target.closest(".work-comment-cancel");
+      if (cancel) {
+        const form = cancel.closest(".work-comment-reply-form");
+        if (form) form.hidden = true;
+        return;
+      }
+      const more = event.target.closest(".work-comment-more");
+      if (more) {
+        const threadId = more.dataset.threadId;
+        if (threadId) expandedWorkThreads[threadId] = !expandedWorkThreads[threadId];
+        renderWorkComments(workCommentRows);
+      }
+    });
+    document.getElementById("work-comment-list").addEventListener("submit", async function (event) {
+      const form = event.target.closest(".work-comment-reply-form");
+      if (!form || !openWork) return;
+      event.preventDefault();
+      const input = form.querySelector("textarea");
+      const submit = form.querySelector("button[type='submit']");
+      const note = document.getElementById("work-comment-error");
+      const text = input ? String(input.value || "").trim() : "";
+      if (!text) return;
+      if (submit) submit.disabled = true;
+      note.textContent = "";
+      try {
+        const parentId = form.dataset.parentId || "";
+        await postWorkComment(text, parentId);
+        const parentItem = form.closest(".work-comment-item");
+        const threadRoot = parentItem && parentItem.closest("#work-comment-list > .work-comment-item");
+        if (threadRoot && threadRoot.dataset.commentId) {
+          expandedWorkThreads[threadRoot.dataset.commentId] = true;
+        }
+        await loadWorkComments(openWork.id);
+      } catch (err) {
+        note.textContent = err.message || "The word would not hold.";
+      } finally {
+        if (submit) submit.disabled = false;
+      }
     });
     workModal.addEventListener("click", function (event) {
       if (event.target === workModal) closeWorkModal();
