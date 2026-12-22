@@ -118,6 +118,6 @@ After the column exists, redeploy `notify-parlor-comment` so a reply emails the 
 
 ## Ledger notifications (not applied yet)
 
-`supabase/migrations/20261222_ledger_notifications.sql` adds `member_notification_marks`, so a member can mark a response viewed and later remove it. The file is safe to re-run. It does not change comment, like, note, or ledger policies. A member can read and write only their own marks. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
+`supabase/migrations/20261222_ledger_notifications.sql` adds `member_notification_marks`, so a member can mark a comment, reply, or heart viewed and later remove it. Marks use a text `item_key` because the list covers `parlor_comments`, `member_work_comments`, `parlor_likes`, and `member_work_likes`. The file is safe to re-run. It does not change comment, like, note, or ledger policies. A member can read and write only their own marks. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
 
-Until that table exists, the ledger can still list responses on the member's own page, but Remove and Clear viewed cannot be saved. Hearts are not treated as responses.
+Until that table exists, the ledger can still list comments, replies, and hearts on the member's own page, but Remove and Clear viewed cannot be saved. A member's own hearts on their own notes or pages are left out.

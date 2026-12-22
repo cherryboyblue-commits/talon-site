@@ -1,16 +1,21 @@
--- Ledger notifications: a member's own record of responses they have viewed or set aside.
+-- Ledger notifications: a member's own record of responses and hearts they have viewed or set aside.
 -- Safe to re-run. Does not change comment, like, note, or ledger policies.
 --
 -- Apply this in the Supabase SQL editor when Talon approves publishing.
 -- Do not apply it from the site workflow, and do not apply it to preview the pages.
 --
--- What counts as a response (assembled on the member's own ledger, from rows
--- members can already read):
+-- What the member's own ledger lists, from rows members can already read:
 --   * a comment on that member's corkboard note
 --   * a reply to that member's corkboard comment
 --   * a comment on that member's ledger piece (member_entries)
 --   * a reply to that member's ledger comment
--- The member's own comments and replies are left out. Hearts are left out.
+--   * a heart from someone else on that member's corkboard note (parlor_likes)
+--   * a heart from someone else on that member's ledger piece (member_work_likes)
+-- The member's own comments, replies, and hearts are left out.
+--
+-- parlor_likes: id uuid primary key, note_id bigint, user_id uuid, created_at timestamptz
+-- member_work_likes: id uuid primary key, entry_id uuid, user_id uuid, created_at timestamptz
+-- Both like tables also unique (target, user_id). Marks store the like or comment id as item_key.
 --
 -- This table stores only viewed_at and dismissed_at. A member can select,
 -- insert, and update their own rows. They cannot read or change anyone else's.
@@ -20,12 +25,14 @@
 create table if not exists public.member_notification_marks (
   user_id uuid not null references auth.users (id) on delete cascade,
   source text not null,
-  comment_id uuid not null,
+  item_key text not null,
   viewed_at timestamptz,
   dismissed_at timestamptz,
-  primary key (user_id, source, comment_id),
+  primary key (user_id, source, item_key),
   constraint member_notification_marks_source
-    check (source in ('parlor_comment', 'work_comment'))
+    check (source in ('parlor_comment', 'work_comment', 'parlor_like', 'work_like')),
+  constraint member_notification_marks_item_key
+    check (char_length(btrim(item_key)) between 1 and 80)
 );
 
 create index if not exists member_notification_marks_user_idx

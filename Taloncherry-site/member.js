@@ -1856,7 +1856,8 @@
     async function openLinkedWork() {
       const params = new URLSearchParams(location.search);
       const workId = String(params.get("work") || "").trim();
-      const commentId = String(params.get("comment") || (location.hash || "").replace(/^#comment-/, "")).trim();
+      const hash = String(location.hash || "");
+      const commentId = String(params.get("comment") || (hash.indexOf("#comment-") === 0 ? hash.replace(/^#comment-/, "") : "")).trim();
       if (!workId) return;
       let row = tabRows.find(function (item) { return String(item.id) === workId; });
       if (!row) {
@@ -1874,6 +1875,14 @@
         applyWorkLikes([row], likedRows, currentUser && currentUser.id);
       } catch (err) {
         console.warn(err);
+      }
+      let card = null;
+      listEl.querySelectorAll(".ledger-work").forEach(function (item) {
+        if (!card && String(item.dataset.id) === String(row.id)) card = item;
+      });
+      if (card) {
+        card.classList.add("is-target");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       openWorkModal(row, commentId);
     }

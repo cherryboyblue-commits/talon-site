@@ -2,6 +2,8 @@
   const PREVIEW = 4;
   const SOURCE_PARLOR = "parlor_comment";
   const SOURCE_WORK = "work_comment";
+  const SOURCE_PARLOR_LIKE = "parlor_like";
+  const SOURCE_WORK_LIKE = "work_like";
 
   function cfg() {
     return window.PARLOR_CONFIG || {};
@@ -100,9 +102,12 @@
   }
 
   function parlorHref(noteId, commentId) {
-    return "forum.html?note=" + encodeURIComponent(String(noteId)) +
-      "&comment=" + encodeURIComponent(String(commentId)) +
-      "#comment-" + encodeURIComponent(String(commentId));
+    let href = "forum.html?note=" + encodeURIComponent(String(noteId));
+    if (commentId) {
+      href += "&comment=" + encodeURIComponent(String(commentId)) +
+        "#comment-" + encodeURIComponent(String(commentId));
+    }
+    return href;
   }
 
   function workHref(ownerName, ownerId, category, entryId, commentId) {
@@ -110,8 +115,10 @@
     let href = "member.html?user=" + encodeURIComponent(user);
     if (category) href += "&tab=" + encodeURIComponent(String(category));
     href += "&work=" + encodeURIComponent(String(entryId));
-    href += "&comment=" + encodeURIComponent(String(commentId));
-    href += "#comment-" + encodeURIComponent(String(commentId));
+    if (commentId) {
+      href += "&comment=" + encodeURIComponent(String(commentId));
+      href += "#comment-" + encodeURIComponent(String(commentId));
+    }
     return href;
   }
 
@@ -123,7 +130,7 @@
     try {
       return {
         rows: await restGet(
-          "member_notification_marks?select=source,comment_id,viewed_at,dismissed_at&user_id=eq." +
+          "member_notification_marks?select=source,item_key,viewed_at,dismissed_at&user_id=eq." +
             encodeURIComponent(userId)
         ),
         ready: true
@@ -157,19 +164,19 @@
     );
   }
 
-  async function saveMark(userId, source, commentId, patch) {
+  async function saveMark(userId, source, itemKey, patch) {
     const headers = await window.parlorRestHeaders();
     const stamp = new Date().toISOString();
     const body = {
       user_id: userId,
       source: source,
-      comment_id: commentId,
+      item_key: itemKey,
       viewed_at: (patch && patch.viewed_at) || stamp
     };
     if (patch && Object.prototype.hasOwnProperty.call(patch, "dismissed_at")) {
       body.dismissed_at = patch.dismissed_at;
     }
-    const res = await fetch(marksUrl() + "?on_conflict=user_id,source,comment_id", {
+    const res = await fetch(marksUrl() + "?on_conflict=user_id,source,item_key", {
       method: "POST",
       headers: Object.assign({}, headers, {
         Prefer: "resolution=merge-duplicates,return=minimal"
@@ -352,8 +359,8 @@
     const seen = {};
 
     function addItem(item) {
-      const key = item.source + ":" + item.commentId;
-      if (!item.commentId || seen[key]) return;
+      const key = item.source + ":" + item.itemKey;
+      if (!item.itemKey || seen[key]) return;
       seen[key] = true;
       items.push(item);
     }
@@ -382,7 +389,7 @@
       }
       addItem({
         source: SOURCE_PARLOR,
-        commentId: String(row.id),
+        itemKey: String(row.id),
         actor: row.author || "A member",
         kind: kind,
         target: target,
@@ -419,7 +426,7 @@
       const ownerId = entry && entry.user_id;
       addItem({
         source: SOURCE_WORK,
-        commentId: String(row.id),
+        itemKey: String(row.id),
         actor: row.author || "A member",
         kind: kind,
         target: target,
@@ -437,6 +444,78 @@
     commentsOnWorks.forEach(function (row) { considerWork(row, parentKey(row) ? "maybe" : "comment"); });
     repliesToMyWork.forEach(function (row) { considerWork(row, "reply"); });
 
+    let parlorLikes = [];
+    let workLikes = [];
+    try {
+      parlorLikes = await restGetIn(
+        "parlor_likes",
+        "id,note_id,user_id,created_at",
+        "note_id",
+        notes.map(function (row) { return row.id; })
+      );
+    } catch (err) {
+      console.warn(err);
+    }
+    try {
+      workLikes = await restGetIn(
+        "member_work_likes",
+        "id,entry_id,user_id,created_at",
+        "entry_id",
+        entries.map(function (row) { return row.id; })
+      );
+    } catch (err) {
+      console.warn(err);
+    }
+    const likerIds = [];
+    parlorLikes.concat(workLikes).forEach(function (row) {
+      if (row && row.user_id && String(row.user_id) !== selfId) likerIds.push(row.user_id);
+    });
+    const likerName = {};
+    if (likerIds.length) {
+      const profiles = await restGetIn(
+        "parlor_profiles",
+        "user_id,username",
+        "user_id",
+        likerIds
+      );
+      profiles.forEach(function (row) {
+        if (row && row.user_id) likerName[String(row.user_id)] = row.username || "";
+      });
+    }
+    parlorLikes.forEach(function (row) {
+      if (!row || !row.id || String(row.user_id) === selfId) return;
+      const note = noteById[String(row.note_id)];
+      if (!note || String(note.user_id) !== selfId) return;
+      addItem({
+        source: SOURCE_PARLOR_LIKE,
+        itemKey: String(row.id),
+        actor: likerName[String(row.user_id)] || "A member",
+        kind: "heart",
+        target: noteLabel(note),
+        createdAt: row.created_at,
+        href: parlorHref(row.note_id)
+      });
+    });
+    workLikes.forEach(function (row) {
+      if (!row || !row.id || String(row.user_id) === selfId) return;
+      const entry = entryById[String(row.entry_id)];
+      if (!entry || String(entry.user_id) !== selfId) return;
+      addItem({
+        source: SOURCE_WORK_LIKE,
+        itemKey: String(row.id),
+        actor: likerName[String(row.user_id)] || "A member",
+        kind: "heart",
+        target: workLabel(entry),
+        createdAt: row.created_at,
+        href: workHref(
+          ownerName[String(entry.user_id)] || "",
+          entry.user_id,
+          entry.category,
+          entry.id
+        )
+      });
+    });
+
     items.sort(function (a, b) {
       return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
     });
@@ -444,6 +523,7 @@
   }
 
   function verbFor(item) {
+    if (item.kind === "heart") return "left a heart on";
     return item.kind === "reply" ? "replied to" : "commented on";
   }
 
@@ -480,7 +560,7 @@
     const localMarks = {};
 
     function markKey(item) {
-      return item.source + ":" + item.commentId;
+      return item.source + ":" + item.itemKey;
     }
 
     function paint() {
@@ -501,7 +581,7 @@
       if (!visible.length) {
         const empty = document.createElement("li");
         empty.className = "ledger-notices-empty";
-        empty.textContent = "No one has answered you just now.";
+        empty.textContent = "Nothing new just now.";
         list.append(empty);
         if (moreBtn) moreBtn.hidden = true;
         return;
@@ -511,7 +591,7 @@
         const row = document.createElement("li");
         row.className = "ledger-notice" + (item.viewed ? " is-viewed" : " is-unread");
         row.dataset.source = item.source;
-        row.dataset.commentId = item.commentId;
+        row.dataset.itemKey = item.itemKey;
         const link = document.createElement("a");
         link.className = "ledger-notice-link";
         link.href = item.href;
@@ -541,7 +621,7 @@
       paint();
       if (!marksReady) return;
       try {
-        await saveMark(currentUser.id, item.source, item.commentId, { viewed_at: new Date().toISOString() });
+        await saveMark(currentUser.id, item.source, item.itemKey, { viewed_at: new Date().toISOString() });
       } catch (err) {
         console.warn(err);
       }
@@ -554,7 +634,7 @@
         return;
       }
       try {
-        await saveMark(currentUser.id, item.source, item.commentId, {
+        await saveMark(currentUser.id, item.source, item.itemKey, {
           viewed_at: new Date().toISOString(),
           dismissed_at: new Date().toISOString()
         });
@@ -583,7 +663,7 @@
       clearBtn.disabled = true;
       try {
         for (let i = 0; i < viewed.length; i += 1) {
-          await saveMark(currentUser.id, viewed[i].source, viewed[i].commentId, {
+          await saveMark(currentUser.id, viewed[i].source, viewed[i].itemKey, {
             viewed_at: new Date().toISOString(),
             dismissed_at: new Date().toISOString()
           });
@@ -603,7 +683,7 @@
       const row = event.target.closest(".ledger-notice");
       if (!row) return;
       const item = items.find(function (entry) {
-        return entry.source === row.dataset.source && entry.commentId === row.dataset.commentId;
+        return entry.source === row.dataset.source && entry.itemKey === row.dataset.itemKey;
       });
       if (!item) return;
       if (event.target.closest("[data-dismiss]")) {
@@ -636,8 +716,8 @@
       const packed = await loadMarks(currentUser.id);
       marksReady = packed.ready;
       (packed.rows || []).forEach(function (row) {
-        if (!row || !row.comment_id) return;
-        localMarks[String(row.source) + ":" + String(row.comment_id)] = {
+        if (!row || !row.item_key) return;
+        localMarks[String(row.source) + ":" + String(row.item_key)] = {
           viewed: Boolean(row.viewed_at),
           dismissed: Boolean(row.dismissed_at)
         };

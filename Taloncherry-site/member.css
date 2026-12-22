@@ -325,6 +325,11 @@
     background: #faf3df;
     cursor: grab;
 }
+.ledger-work.is-target {
+    outline: 2px solid #c4a35a;
+    outline-offset: 1px;
+    background: #f7ebc8;
+}
 .ledger-work:active {
     cursor: grabbing;
 }
