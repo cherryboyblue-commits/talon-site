@@ -47,7 +47,7 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=18">
+    <link rel="stylesheet" href="parlor.css?v=19">
     <link rel="stylesheet" href="parlor-extras.css?v=2">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -850,7 +850,7 @@
             if (!noteEl) return;
             noteEl.classList.add('is-target');
             const wrap = noteEl.querySelector('.pin-comments');
-            if (wrap) {
+            if (commentId && wrap) {
                 wrap.classList.add('is-open');
                 const toggle = wrap.querySelector('.pin-reply-toggle');
                 if (toggle) toggle.setAttribute('aria-expanded', 'true');
@@ -872,7 +872,7 @@
                     return;
                 }
             }
-            noteEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            noteEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function profilesEndpoint() {

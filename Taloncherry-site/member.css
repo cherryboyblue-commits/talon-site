@@ -325,10 +325,15 @@
     background: #faf3df;
     cursor: grab;
 }
+.ledger-work {
+    scroll-margin-top: 1.25rem;
+}
 .ledger-work.is-target {
-    outline: 2px solid #c4a35a;
-    outline-offset: 1px;
-    background: #f7ebc8;
+    outline: 3px solid #c4a35a;
+    outline-offset: 3px;
+    border-color: #8a6420;
+    background: #f3e0b0;
+    box-shadow: 0 0 0 6px rgba(196, 163, 90, 0.38), 0 10px 22px rgba(44, 26, 18, 0.18);
 }
 .ledger-work:active {
     cursor: grabbing;

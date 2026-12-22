@@ -1047,10 +1047,10 @@
       workCursor = 0;
     }
 
-    function openWorkModal(row, commentId) {
+    function openWorkModal(row, commentId, options) {
       openWork = row;
       pendingWorkCommentId = commentId ? String(commentId) : "";
-      const canEdit = isOwn;
+      const canEdit = isOwn && !(options && options.readOnly);
       const writing = row.body || row.content || "";
       document.getElementById("work-mode").textContent = canEdit ? "Your page" : "A page from this ledger";
       const title = document.getElementById("work-title");
@@ -1882,9 +1882,9 @@
       });
       if (card) {
         card.classList.add("is-target");
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.scrollIntoView({ behavior: "smooth", block: commentId ? "center" : "start" });
       }
-      openWorkModal(row, commentId);
+      if (commentId) openWorkModal(row, commentId, { readOnly: true });
     }
 
     await showTab(active);
