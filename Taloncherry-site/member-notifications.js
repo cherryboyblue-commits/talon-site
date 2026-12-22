@@ -24,10 +24,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  function uuidLike(value) {
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ""));
-  }
-
   function clip(text, limit) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     if (!clean) return "";
@@ -138,53 +134,54 @@
     }
   }
 
+  function waitAtMost(promise, ms) {
+    return new Promise(function (resolve) {
+      let settled = false;
+      const finish = function (value) {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      Promise.resolve(promise).then(finish, finish);
+      setTimeout(function () { finish(null); }, ms);
+    });
+  }
+
+  function opensElsewhere(event) {
+    return Boolean(
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    );
+  }
+
   async function saveMark(userId, source, commentId, patch) {
     const headers = await window.parlorRestHeaders();
     const stamp = new Date().toISOString();
-    const body = Object.assign({ viewed_at: stamp }, patch || {});
-    const filter =
-      "?user_id=eq." + encodeURIComponent(userId) +
-      "&source=eq." + encodeURIComponent(source) +
-      "&comment_id=eq." + encodeURIComponent(commentId);
-    let res = await fetch(marksUrl() + filter, {
-      method: "PATCH",
-      headers: Object.assign({}, headers, { Prefer: "return=representation" }),
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) {
-      const detail = await res.text();
-      throw new Error(detail || "The mark would not hold.");
+    const body = {
+      user_id: userId,
+      source: source,
+      comment_id: commentId,
+      viewed_at: (patch && patch.viewed_at) || stamp
+    };
+    if (patch && Object.prototype.hasOwnProperty.call(patch, "dismissed_at")) {
+      body.dismissed_at = patch.dismissed_at;
     }
-    const updated = await res.json();
-    if (Array.isArray(updated) && updated.length) return updated[0];
-    res = await fetch(marksUrl(), {
+    const res = await fetch(marksUrl() + "?on_conflict=user_id,source,comment_id", {
       method: "POST",
-      headers: Object.assign({}, headers, { Prefer: "return=representation" }),
-      body: JSON.stringify({
-        user_id: userId,
-        source: source,
-        comment_id: commentId,
-        viewed_at: body.viewed_at || stamp,
-        dismissed_at: body.dismissed_at || null
-      })
+      headers: Object.assign({}, headers, {
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify(body),
+      keepalive: true
     });
     if (!res.ok) {
       const detail = await res.text();
-      if (res.status === 409) {
-        const again = await fetch(marksUrl() + filter, {
-          method: "PATCH",
-          headers: Object.assign({}, headers, { Prefer: "return=representation" }),
-          body: JSON.stringify(body)
-        });
-        if (again.ok) {
-          const rows = await again.json();
-          return Array.isArray(rows) ? rows[0] : rows;
-        }
-      }
       throw new Error(detail || "The mark would not hold.");
     }
-    const inserted = await res.json();
-    return Array.isArray(inserted) ? inserted[0] : inserted;
+    return true;
   }
 
   async function collectResponses(userId) {
@@ -553,7 +550,7 @@
     async function dismissItem(item) {
       if (!item) return;
       if (!marksReady) {
-        status.textContent = "Removing a notification needs a ledger update first.";
+        status.textContent = "That notice could not be removed just now.";
         return;
       }
       try {
@@ -566,7 +563,7 @@
         status.textContent = "";
         paint();
       } catch (err) {
-        status.textContent = "That notice would not lift.";
+        status.textContent = "That notice could not be removed just now.";
         console.warn(err);
       }
     }
@@ -580,7 +577,7 @@
       const viewed = items.filter(function (item) { return item.viewed && !item.dismissed; });
       if (!viewed.length) return;
       if (!marksReady) {
-        status.textContent = "Removing a notification needs a ledger update first.";
+        status.textContent = "Those notices could not be cleared just now.";
         return;
       }
       clearBtn.disabled = true;
@@ -595,14 +592,14 @@
         status.textContent = "";
         paint();
       } catch (err) {
-        status.textContent = "Those notices would not lift.";
+        status.textContent = "Those notices could not be cleared just now.";
         console.warn(err);
       } finally {
         clearBtn.disabled = false;
       }
     });
 
-    list.addEventListener("click", async function (event) {
+    async function followNotice(event) {
       const row = event.target.closest(".ledger-notice");
       if (!row) return;
       const item = items.find(function (entry) {
@@ -614,9 +611,25 @@
         await dismissItem(item);
         return;
       }
-      if (event.target.closest(".ledger-notice-link")) {
-        await markViewed(item);
+      const link = event.target.closest(".ledger-notice-link");
+      if (!link) return;
+      const alreadyViewed = Boolean(item.viewed);
+      const save = alreadyViewed ? Promise.resolve() : markViewed(item);
+      if (opensElsewhere(event) || alreadyViewed) {
+        save.catch(function (err) { console.warn(err); });
+        return;
       }
+      event.preventDefault();
+      await waitAtMost(save, 500);
+      location.assign(link.href);
+    }
+
+    list.addEventListener("click", function (event) {
+      followNotice(event);
+    });
+    list.addEventListener("auxclick", function (event) {
+      if (event.button !== 1) return;
+      followNotice(event);
     });
 
     try {
@@ -644,9 +657,5 @@
       status.textContent = "The notices could not be opened just now.";
       list.replaceChildren();
     }
-  };
-
-  window.parlorCommentAnchorId = function (commentId) {
-    return uuidLike(commentId) ? "comment-" + commentId : "";
   };
 })();

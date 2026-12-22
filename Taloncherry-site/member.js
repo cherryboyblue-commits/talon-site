@@ -468,8 +468,12 @@
         expandedWorkThreads[root] = true;
         renderWorkComments(workCommentRows);
       }
-      const item = document.getElementById("comment-" + id) ||
-        document.querySelector('#work-comment-list [data-comment-id="' + id + '"]');
+      let item = document.getElementById("comment-" + id);
+      if (!item) {
+        document.querySelectorAll("#work-comment-list [data-comment-id]").forEach(function (el) {
+          if (!item && el.dataset.commentId === id) item = el;
+        });
+      }
       if (!item) return;
       document.querySelectorAll("#work-comment-list .work-comment-item.is-target").forEach(function (el) {
         el.classList.remove("is-target");

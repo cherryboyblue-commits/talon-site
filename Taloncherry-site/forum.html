@@ -838,9 +838,15 @@
             const commentId = String(params.get('comment') || (location.hash || '').replace(/^#comment-/, '')).trim();
             if (!noteId && !commentId) return;
             if (typeof setBoardDrawer === 'function') setBoardDrawer('all');
-            const noteEl = noteId
-                ? corkboard.querySelector('.pin-note[data-record-id="' + noteId + '"]')
-                : (commentId ? (document.getElementById('comment-' + commentId) || {}).closest('.pin-note') : null);
+            let noteEl = null;
+            if (noteId) {
+                corkboard.querySelectorAll('.pin-note').forEach(function (note) {
+                    if (!noteEl && note.dataset.recordId === noteId) noteEl = note;
+                });
+            } else if (commentId) {
+                const found = document.getElementById('comment-' + commentId);
+                noteEl = found && found.closest ? found.closest('.pin-note') : null;
+            }
             if (!noteEl) return;
             noteEl.classList.add('is-target');
             const wrap = noteEl.querySelector('.pin-comments');
@@ -850,10 +856,6 @@
                 if (toggle) toggle.setAttribute('aria-expanded', 'true');
             }
             if (commentId) {
-                const comments = [];
-                noteEl.querySelectorAll('[data-comment-id]').forEach(function (el) {
-                    comments.push({ id: el.dataset.commentId });
-                });
                 let item = document.getElementById('comment-' + commentId);
                 if (!item && wrap) {
                     const loaded = typeof parlorLoadComments === 'function'
