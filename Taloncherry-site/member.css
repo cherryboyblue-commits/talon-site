@@ -129,6 +129,12 @@
     text-decoration: underline;
     text-underline-offset: 0.15em;
 }
+.ledger-notices-clear[hidden],
+.ledger-notices-more[hidden],
+.ledger-notice-dismiss[hidden],
+.ledger-notices-count[hidden] {
+    display: none !important;
+}
 .ledger-notices-status {
     margin: 0.35rem 0 0;
     min-height: 0;
