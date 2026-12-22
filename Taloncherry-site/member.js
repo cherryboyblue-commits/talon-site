@@ -402,6 +402,13 @@
 
     const isOwn = Boolean(currentUser && currentUser.id && profile.user_id === currentUser.id);
     paintProfile(profile);
+    if (window.parlorMountLedgerNotifications) {
+      window.parlorMountLedgerNotifications({
+        currentUser: currentUser,
+        profile: profile,
+        isOwn: isOwn
+      }).catch(function (err) { console.warn(err); });
+    }
 
     const writeBtn = document.getElementById("ledger-write");
     const editBtn = document.getElementById("ledger-edit");
@@ -434,6 +441,46 @@
 
     const expandedWorkThreads = {};
     let workCommentRows = [];
+    let pendingWorkCommentId = "";
+
+    function workCommentRootId(commentId) {
+      const rows = workCommentRows || [];
+      const byId = {};
+      rows.forEach(function (row) {
+        if (row && row.id) byId[String(row.id)] = row;
+      });
+      let current = byId[String(commentId || "")];
+      let guard = 0;
+      while (current && guard < 20) {
+        const parent = current.parent_id != null ? String(current.parent_id) : "";
+        if (!parent || !byId[parent]) return String(current.id);
+        current = byId[parent];
+        guard += 1;
+      }
+      return String(commentId || "");
+    }
+
+    function focusWorkComment(commentId) {
+      const id = String(commentId || "").trim();
+      if (!id) return;
+      const root = workCommentRootId(id);
+      if (root && root !== id && !expandedWorkThreads[root]) {
+        expandedWorkThreads[root] = true;
+        renderWorkComments(workCommentRows);
+      }
+      let item = document.getElementById("comment-" + id);
+      if (!item) {
+        document.querySelectorAll("#work-comment-list [data-comment-id]").forEach(function (el) {
+          if (!item && el.dataset.commentId === id) item = el;
+        });
+      }
+      if (!item) return;
+      document.querySelectorAll("#work-comment-list .work-comment-item.is-target").forEach(function (el) {
+        el.classList.remove("is-target");
+      });
+      item.classList.add("is-target");
+      item.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 
     function createWorkReplyForm(row) {
       const form = document.createElement("form");
@@ -466,7 +513,10 @@
       const options = opts || {};
       const item = document.createElement("li");
       item.className = "work-comment-item";
-      if (row && row.id) item.dataset.commentId = String(row.id);
+      if (row && row.id) {
+        item.dataset.commentId = String(row.id);
+        item.id = "comment-" + String(row.id);
+      }
       let html = '<span class="work-comment-author">' + escapeHtml(row.author || "Member") + "</span>";
       if (options.nested && options.replyToAuthor) {
         html += '<span class="work-comment-to">to ' + escapeHtml(options.replyToAuthor) + "</span>";
@@ -560,6 +610,11 @@
       }
       const rows = await res.json();
       renderWorkComments(Array.isArray(rows) ? rows : []);
+      if (pendingWorkCommentId) {
+        const focusId = pendingWorkCommentId;
+        pendingWorkCommentId = "";
+        setTimeout(function () { focusWorkComment(focusId); }, 40);
+      }
     }
 
     async function postWorkComment(text, parentId) {
@@ -992,9 +1047,10 @@
       workCursor = 0;
     }
 
-    function openWorkModal(row) {
+    function openWorkModal(row, commentId, options) {
       openWork = row;
-      const canEdit = isOwn;
+      pendingWorkCommentId = commentId ? String(commentId) : "";
+      const canEdit = isOwn && !(options && options.readOnly);
       const writing = row.body || row.content || "";
       document.getElementById("work-mode").textContent = canEdit ? "Your page" : "A page from this ledger";
       const title = document.getElementById("work-title");
@@ -1763,6 +1819,75 @@
       }
     });
 
+    async function fetchEntryById(entryId) {
+      if (!entryId) return null;
+      const headers = await window.parlorRestHeaders();
+      const attempts = [
+        "?select=id,user_id,category,title,body,content,image_url,created_at",
+        "?select=id,user_id,category,title,body,content,created_at",
+        "?select=id,user_id,category,title,body,created_at",
+        "?select=*"
+      ];
+      for (let i = 0; i < attempts.length; i += 1) {
+        const res = await fetch(
+          entriesUrl() + attempts[i] + "&id=eq." + encodeURIComponent(entryId) + "&limit=1",
+          { method: "GET", headers: headers }
+        );
+        if (!res.ok) continue;
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (!row) return null;
+        return {
+          id: row.id,
+          user_id: row.user_id,
+          category: row.category,
+          title: row.title || row.name || "Untitled",
+          body: row.body || row.content || row.note || row.text || "",
+          imageUrl: displayMediaUrl(row.image_url),
+          created_at: row.created_at,
+          sort_order: Number(row.sort_order),
+          likeCount: 0,
+          liked: false
+        };
+      }
+      return null;
+    }
+
+    async function openLinkedWork() {
+      const params = new URLSearchParams(location.search);
+      const workId = String(params.get("work") || "").trim();
+      const hash = String(location.hash || "");
+      const commentId = String(params.get("comment") || (hash.indexOf("#comment-") === 0 ? hash.replace(/^#comment-/, "") : "")).trim();
+      if (!workId) return;
+      let row = tabRows.find(function (item) { return String(item.id) === workId; });
+      if (!row) {
+        row = await fetchEntryById(workId);
+        if (row && String(row.user_id) !== String(profile.user_id)) row = null;
+        if (row) {
+          const cat = normalizeCategory(row.category);
+          if (cat !== active) await showTab(cat);
+          row = tabRows.find(function (item) { return String(item.id) === workId; }) || row;
+        }
+      }
+      if (!row) return;
+      try {
+        const likedRows = await loadWorkLikes([row.id]);
+        applyWorkLikes([row], likedRows, currentUser && currentUser.id);
+      } catch (err) {
+        console.warn(err);
+      }
+      let card = null;
+      listEl.querySelectorAll(".ledger-work").forEach(function (item) {
+        if (!card && String(item.dataset.id) === String(row.id)) card = item;
+      });
+      if (card) {
+        card.classList.add("is-target");
+        card.scrollIntoView({ behavior: "smooth", block: commentId ? "center" : "start" });
+      }
+      if (commentId) openWorkModal(row, commentId, { readOnly: true });
+    }
+
     await showTab(active);
+    await openLinkedWork();
   });
 })();

@@ -413,6 +413,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     position: relative;
     display: flex;
     flex-direction: column;
+    scroll-margin-top: 1.35rem;
     background:
         linear-gradient(180deg, rgba(255, 248, 230, 0.55), transparent 28%),
         #f4e6c4;
@@ -730,6 +731,23 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 }
 .pin-comments.is-open .pin-reply-drawer {
     display: block;
+}
+.pin-comment-item.is-target,
+.pin-comment-item:target {
+    outline: 2px solid #c4a35a;
+    outline-offset: 1px;
+    background: #f7ebc8;
+}
+.pin-note.is-target {
+    outline: 3px solid #c4a35a;
+    outline-offset: 5px;
+    background:
+        linear-gradient(180deg, rgba(255, 244, 214, 0.9), transparent 34%),
+        #f7e7b8;
+    box-shadow:
+        0 0 0 7px rgba(196, 163, 90, 0.42),
+        0 1px 0 rgba(255, 248, 230, 0.9),
+        8px 18px 28px rgba(44, 26, 18, 0.38);
 }
 .pin-comment-item {
     margin: 0 0 0.38rem;

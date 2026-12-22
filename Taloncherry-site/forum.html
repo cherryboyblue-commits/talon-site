@@ -47,7 +47,7 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=17">
+    <link rel="stylesheet" href="parlor.css?v=19">
     <link rel="stylesheet" href="parlor-extras.css?v=2">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -618,7 +618,10 @@
             const options = opts || {};
             const item = document.createElement('li');
             item.className = 'pin-comment-item';
-            if (comment && comment.id) item.dataset.commentId = comment.id;
+            if (comment && comment.id) {
+                item.dataset.commentId = comment.id;
+                item.id = 'comment-' + comment.id;
+            }
             const who = escapePinHtml((comment && comment.author) || 'Member');
             const text = escapePinHtml((comment && comment.comment) || '');
             let html = '<span class="pin-comment-author">' + who + '</span>';
@@ -810,6 +813,66 @@
                 }
             }
             pinSource.textContent = 'Notes are bound to parlor_notes.';
+            await focusBoardCommentFromQuery();
+        }
+
+        function commentRootId(comments, commentId) {
+            const byId = {};
+            (comments || []).forEach(function (row) {
+                if (row && row.id) byId[String(row.id)] = row;
+            });
+            let current = byId[String(commentId || '')];
+            let guard = 0;
+            while (current && guard < 20) {
+                const parent = current.parentId != null ? String(current.parentId) : (current.parent_id != null ? String(current.parent_id) : '');
+                if (!parent || !byId[parent]) return String(current.id);
+                current = byId[parent];
+                guard += 1;
+            }
+            return String(commentId || '');
+        }
+
+        async function focusBoardCommentFromQuery() {
+            const params = new URLSearchParams(location.search);
+            const noteId = String(params.get('note') || '').trim();
+            const commentId = String(params.get('comment') || (location.hash || '').replace(/^#comment-/, '')).trim();
+            if (!noteId && !commentId) return;
+            if (typeof setBoardDrawer === 'function') setBoardDrawer('all');
+            let noteEl = null;
+            if (noteId) {
+                corkboard.querySelectorAll('.pin-note').forEach(function (note) {
+                    if (!noteEl && note.dataset.recordId === noteId) noteEl = note;
+                });
+            } else if (commentId) {
+                const found = document.getElementById('comment-' + commentId);
+                noteEl = found && found.closest ? found.closest('.pin-note') : null;
+            }
+            if (!noteEl) return;
+            noteEl.classList.add('is-target');
+            const wrap = noteEl.querySelector('.pin-comments');
+            if (commentId && wrap) {
+                wrap.classList.add('is-open');
+                const toggle = wrap.querySelector('.pin-reply-toggle');
+                if (toggle) toggle.setAttribute('aria-expanded', 'true');
+            }
+            if (commentId) {
+                let item = document.getElementById('comment-' + commentId);
+                if (!item && wrap) {
+                    const loaded = typeof parlorLoadComments === 'function'
+                        ? await parlorLoadComments([noteEl.dataset.recordId])
+                        : [];
+                    const root = commentRootId(loaded, commentId);
+                    if (root) expandedCommentThreads[root] = true;
+                    await refreshReplyList(noteEl, noteEl.dataset.recordId);
+                    item = document.getElementById('comment-' + commentId);
+                }
+                if (item) {
+                    item.classList.add('is-target');
+                    item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+            noteEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function profilesEndpoint() {
