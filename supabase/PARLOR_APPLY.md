@@ -115,3 +115,9 @@ Signing in, posting, liking, and opening a ledger do not change.
 Heart lists need no migration. Likes already store `user_id`, and members can already read likes and `parlor_profiles`.
 
 After the column exists, redeploy `notify-parlor-comment` so a reply emails the person whose comment was answered, without sending that person two copies. Until that deploy, reply mail still goes only to the note author. Do not deploy the function from this pull request.
+
+## Ledger notifications (not applied yet)
+
+`supabase/migrations/20261222_ledger_notifications.sql` adds `member_notification_marks`, so a member can mark a response viewed and later remove it. The file is safe to re-run. It does not change comment, like, note, or ledger policies. A member can read and write only their own marks. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
+
+Until that table exists, the ledger can still list responses on the member's own page, but Remove and Clear viewed cannot be saved. Hearts are not treated as responses.

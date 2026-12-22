@@ -731,6 +731,15 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 .pin-comments.is-open .pin-reply-drawer {
     display: block;
 }
+.pin-comment-item.is-target,
+.pin-comment-item:target {
+    outline: 2px solid #c4a35a;
+    outline-offset: 1px;
+    background: #f7ebc8;
+}
+.pin-note.is-target {
+    box-shadow: 0 0 0 2px #c4a35a, 0 10px 22px rgba(0, 0, 0, 0.18);
+}
 .pin-comment-item {
     margin: 0 0 0.38rem;
     padding: 0.28rem 0.35rem 0.32rem;
