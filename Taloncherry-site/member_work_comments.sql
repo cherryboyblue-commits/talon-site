@@ -8,7 +8,7 @@ create table if not exists public.member_work_comments (
   author text not null,
   comment text not null,
   created_at timestamptz not null default now(),
-  constraint member_work_comments_len check (char_length(comment) between 1 and 280)
+  constraint member_work_comments_len check (char_length(comment) between 1 and 600)
 );
 
 create index if not exists member_work_comments_entry_idx
@@ -37,6 +37,6 @@ create policy "member_work_comments_delete"
   to authenticated
   using (auth.uid() = user_id);
 
-grant select, insert, delete on table public.member_work_comments to authenticated;
+grant select, insert, update, delete on table public.member_work_comments to authenticated;
 
 notify pgrst, 'reload schema';

@@ -47,8 +47,8 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=19">
-    <link rel="stylesheet" href="parlor-extras.css?v=2">
+    <link rel="stylesheet" href="parlor.css?v=21">
+    <link rel="stylesheet" href="parlor-extras.css?v=4">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -106,6 +106,8 @@
 
         <section id="parlor-theme" class="parlor-theme parlor-ledger" aria-label="Theme of the month" hidden></section>
 
+        <aside id="newest-members" class="newest-members parlor-ledger" hidden aria-label="Newest members"></aside>
+
         <section class="cork-wall" data-drawer="all">
             <div id="cork-filters" class="cork-tabs" role="radiogroup" aria-label="Board drawers">
                 <label class="cork-tab is-active">
@@ -131,6 +133,10 @@
                 <label class="cork-tab">
                     <input type="radio" name="cork-drawer" value="prayer">
                     Prayer Requests
+                </label>
+                <label class="cork-tab">
+                    <input type="radio" name="cork-drawer" value="community">
+                    House threads
                 </label>
             </div>
             <p id="board-error" class="parlor-error cork-board-error" hidden></p>
@@ -186,6 +192,12 @@
                         <option value="Volume: Lyrics">Volume: Lyrics</option>
                         <option value="Volume: Stories">Volume: Stories</option>
                     </optgroup>
+                </select>
+            </label>
+            <label class="block mb-4 text-left parlor-ref">
+                <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Campfire Radio (optional)</span>
+                <select class="parlor-field" id="pin-radio" name="radio">
+                    <option value="">No Campfire Radio track</option>
                 </select>
             </label>
             <div class="parlor-photo-pick">
@@ -271,9 +283,12 @@
     <script src="indieweb.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="parlor-config.js?v=8"></script>
-    <script src="parlor-auth.js?v=10"></script>
+    <script src="parlor-auth.js?v=11"></script>
     <script src="parlor-nav.js?v=14"></script>
-    <script src="parlor-board.js?v=14"></script>
+    <script src="station-songs.js?v=9052ebc755"></script>
+    <script src="parlor-campfire.js?v=1"></script>
+    <script src="parlor-house.js?v=1"></script>
+    <script src="parlor-board.js?v=15"></script>
     <script src="parlor-thread.js?v=1"></script>
     <script src="parlor-theme.js?v=1"></script>
     <script>
@@ -393,7 +408,10 @@
             notes.forEach(function (note) {
                 const drawer = noteDrawer({ category: note.dataset.category, note: (note.querySelector('.pin-body') || {}).textContent });
                 note.dataset.category = drawer;
-                const match = activeFilter === 'all' || drawer === activeFilter;
+                const community = note.dataset.community === '1';
+                const match = activeFilter === 'all'
+                    || (activeFilter === 'community' && community)
+                    || (activeFilter !== 'community' && drawer === activeFilter);
                 note.classList.toggle('is-filtered', !match);
                 if (match) note.removeAttribute('hidden');
                 else note.setAttribute('hidden', '');
@@ -465,6 +483,9 @@
             if (record.userId) article.dataset.userId = record.userId;
             article.dataset.category = noteDrawer(record);
             article.dataset.pinned = pinned ? '1' : '0';
+            article.dataset.community = (typeof parlorIsCommunityNote === 'function' && parlorIsCommunityNote(record)) ? '1' : '0';
+            if (created) article.dataset.created = created;
+            article.dataset.rawNote = message;
 
             const pin = document.createElement('span');
             pin.className = 'pin-head';
@@ -540,6 +561,10 @@
                 });
                 article.append(refs);
             }
+            if (parsed.radio && window.parlorCampfire && window.parlorCampfire.renderLink) {
+                const radioLink = window.parlorCampfire.renderLink(parsed.radio);
+                if (radioLink) article.append(radioLink);
+            }
             if (record.imageUrl) {
                 const photo = document.createElement('img');
                 photo.className = 'pin-photo u-photo';
@@ -553,7 +578,17 @@
             }
             article.append(body, foot, createCommentsBlock(record));
 
-            if (isAdmin && recordId) {
+            const ownNote = Boolean(currentUser && record.userId && record.userId === currentUser.id);
+            const canMendNote = ownNote && typeof parlorWithinEditWindow === 'function' && parlorWithinEditWindow(created);
+            if (canMendNote) {
+                const mend = document.createElement('button');
+                mend.type = 'button';
+                mend.className = 'pin-mend';
+                mend.textContent = 'Mend';
+                mend.setAttribute('aria-label', 'Mend this note');
+                foot.append(mend);
+            }
+            if ((isAdmin || ownNote) && recordId) {
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'pin-delete';
@@ -595,7 +630,7 @@
             const input = document.createElement('textarea');
             input.className = 'pin-comment-input';
             input.rows = 2;
-            input.maxLength = 280;
+            input.maxLength = 600;
             const who = (comment && comment.author) || 'Member';
             input.placeholder = 'Reply to ' + who + '…';
             input.setAttribute('aria-label', 'Reply to ' + who);
@@ -630,13 +665,31 @@
             }
             html += '<p class="pin-comment-text">' + text + '</p>';
             item.innerHTML = html;
+            if (comment && comment.userId) item.dataset.userId = String(comment.userId);
+            if (comment && comment.created) item.dataset.created = String(comment.created);
             if (comment && comment.id) {
                 const reply = document.createElement('button');
                 reply.type = 'button';
                 reply.className = 'pin-comment-reply';
                 reply.dataset.replyTo = String(comment.id);
                 reply.textContent = 'Reply';
-                item.append(reply, createCommentReplyForm(comment));
+                item.append(reply);
+                const ownComment = Boolean(currentUser && comment.userId && comment.userId === currentUser.id);
+                if (ownComment && typeof parlorWithinEditWindow === 'function' && parlorWithinEditWindow(comment.created)) {
+                    const mend = document.createElement('button');
+                    mend.type = 'button';
+                    mend.className = 'pin-comment-mend';
+                    mend.textContent = 'Mend';
+                    item.append(mend);
+                }
+                if (ownComment || isAdmin) {
+                    const drop = document.createElement('button');
+                    drop.type = 'button';
+                    drop.className = 'pin-comment-drop';
+                    drop.textContent = 'Take down';
+                    item.append(drop);
+                }
+                item.append(createCommentReplyForm(comment));
             }
             return item;
         }
@@ -707,7 +760,7 @@
             input.name = 'reply';
             input.className = 'pin-comment-input';
             input.rows = 2;
-            input.maxLength = 280;
+            input.maxLength = 600;
             input.placeholder = 'A word in the margin…';
             input.setAttribute('aria-label', 'Reply to this note');
             const submit = document.createElement('button');
@@ -760,7 +813,9 @@
         }
 
         async function deleteNote(recordId, noteEl) {
-            if (!isAdmin || !recordId) return;
+            if (!recordId) return;
+            const own = noteEl && currentUser && noteEl.dataset.userId === currentUser.id;
+            if (!isAdmin && !own) return;
             await parlorDeleteNote(recordId);
             if (noteEl && noteEl.parentNode) noteEl.remove();
             if (!corkboard.querySelector('.pin-note')) showEmptyState();
@@ -1149,6 +1204,144 @@
             if (!panel.hidden) loadRoster();
         }
 
+        function applyShareFromQuery() {
+            const params = new URLSearchParams(location.search);
+            const drawer = String(params.get('drawer') || '').trim().toLowerCase();
+            const station = String(params.get('station') || '').trim().toLowerCase();
+            const song = String(params.get('song') || '').trim().toLowerCase();
+            if (drawer) setBoardDrawer(drawer);
+            if (station && song) {
+                const music = pinForm.querySelector('input[name="category"][value="music"]');
+                if (music) music.checked = true;
+                const radio = document.getElementById('pin-radio');
+                if (radio) radio.value = station + '/' + song;
+                const message = document.getElementById('pin-message');
+                if (message && !message.value) {
+                    const picked = window.parlorCampfire && radio ? window.parlorCampfire.selectedSong(radio) : null;
+                    message.placeholder = picked
+                        ? ('A thought on ' + picked.title + '…')
+                        : 'A thought on this Campfire Radio track…';
+                    message.focus();
+                }
+            }
+        }
+
+        function startNoteMend(noteEl) {
+            if (!noteEl || noteEl.classList.contains('is-mending')) return;
+            const body = noteEl.querySelector('.pin-body');
+            if (!body) return;
+            noteEl.classList.add('is-mending');
+            noteEl.dataset.originalNote = body.textContent || '';
+            const field = document.createElement('textarea');
+            field.className = 'parlor-field pin-mend-field';
+            field.maxLength = 500;
+            field.rows = 4;
+            field.value = body.textContent || '';
+            const actions = document.createElement('div');
+            actions.className = 'pin-mend-actions';
+            const save = document.createElement('button');
+            save.type = 'button';
+            save.className = 'pin-mend-save';
+            save.textContent = 'Keep';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'pin-mend-cancel';
+            cancel.textContent = 'Leave it';
+            actions.append(save, cancel);
+            body.replaceWith(field);
+            field.after(actions);
+            field.focus();
+        }
+
+        function cancelNoteMend(noteEl) {
+            if (!noteEl) return;
+            const field = noteEl.querySelector('.pin-mend-field');
+            const actions = noteEl.querySelector('.pin-mend-actions');
+            const body = document.createElement('p');
+            body.className = 'pin-body e-content p-name';
+            body.textContent = noteEl.dataset.originalNote || (field && field.value) || '';
+            if (field) field.replaceWith(body);
+            if (actions) actions.remove();
+            noteEl.classList.remove('is-mending');
+        }
+
+        async function saveNoteMend(noteEl) {
+            if (!noteEl) return;
+            const recordId = noteEl.dataset.recordId;
+            const field = noteEl.querySelector('.pin-mend-field');
+            const text = field ? String(field.value || '').trim() : '';
+            if (!recordId || !text) return;
+            const save = noteEl.querySelector('.pin-mend-save');
+            if (save) save.disabled = true;
+            try {
+                const parsed = typeof parlorParseNoteMetadata === 'function'
+                    ? parlorParseNoteMetadata(noteEl.dataset.rawNote || '')
+                    : { refs: [], radio: null };
+                let next = text;
+                (parsed.refs || []).forEach(function (label) {
+                    const tag = '\n[Ref: ' + label + ']';
+                    if (next.length + tag.length > 500) {
+                        next = next.slice(0, Math.max(0, 500 - tag.length)).trimEnd();
+                    }
+                    next += tag;
+                });
+                if (parsed.radio && window.parlorCampfire) {
+                    const radioTag = '\n' + window.parlorCampfire.tagFor(parsed.radio.station, parsed.radio.slug, parsed.radio.title);
+                    if (next.length + radioTag.length > 500) {
+                        next = next.slice(0, Math.max(0, 500 - radioTag.length)).trimEnd();
+                    }
+                    next += radioTag;
+                }
+                await parlorUpdateNote(recordId, { note: next });
+                await fetchExistingNotes();
+            } catch (err) {
+                pinError.textContent = err.message || 'The note would not take the mend.';
+                if (save) save.disabled = false;
+            }
+        }
+
+        function startCommentMend(item) {
+            if (!item || item.classList.contains('is-mending')) return;
+            const textEl = item.querySelector('.pin-comment-text');
+            if (!textEl) return;
+            item.classList.add('is-mending');
+            item.dataset.originalComment = textEl.textContent || '';
+            const field = document.createElement('textarea');
+            field.className = 'pin-comment-input pin-comment-mend-field';
+            field.rows = 3;
+            field.maxLength = 600;
+            field.value = textEl.textContent || '';
+            const actions = document.createElement('div');
+            actions.className = 'pin-comment-reply-actions';
+            const save = document.createElement('button');
+            save.type = 'button';
+            save.className = 'pin-comment-mend-save pin-comment-submit';
+            save.textContent = 'Keep';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'pin-comment-mend-cancel';
+            cancel.textContent = 'Leave it';
+            actions.append(save, cancel);
+            textEl.replaceWith(field);
+            field.after(actions);
+            field.focus();
+        }
+
+        async function saveCommentMendEdit(item) {
+            if (!item) return;
+            const commentId = item.dataset.commentId;
+            const field = item.querySelector('.pin-comment-mend-field');
+            const text = field ? String(field.value || '').trim() : '';
+            const noteEl = item.closest('.pin-note');
+            if (!commentId || !text) return;
+            try {
+                await parlorUpdateComment(commentId, text);
+                if (noteEl) await refreshReplyList(noteEl, noteEl.dataset.recordId);
+            } catch (err) {
+                pinError.textContent = err.message || 'The reply would not take the mend.';
+            }
+        }
+
         (async function boot() {
             const gate = await parlorRequireSession();
             if (!gate.session) return;
@@ -1170,6 +1363,9 @@
             mountCategoryControls();
             mountAdminSanctuary();
             if (window.parlorThemeBanner) window.parlorThemeBanner.mount(currentUser);
+            if (window.parlorCampfire) window.parlorCampfire.fillSelect(document.getElementById('pin-radio'));
+            if (window.parlorMountNewestMembers) window.parlorMountNewestMembers(document.getElementById('newest-members'));
+            applyShareFromQuery();
             try {
                 await fetchExistingNotes();
                 const selfFace = parlorResolveAvatar(currentUser.id, parlorDisplayName(currentUser), avatarMap, currentUser);
@@ -1204,6 +1400,15 @@
                 }
                 message += tag;
             }
+            const radioField = document.getElementById('pin-radio');
+            const radioSong = window.parlorCampfire && radioField ? window.parlorCampfire.selectedSong(radioField) : null;
+            if (radioSong) {
+                const radioTag = '\n' + window.parlorCampfire.tagFor(radioSong.station, radioSong.slug, radioSong.title);
+                if (message.length + radioTag.length > 500) {
+                    message = message.slice(0, Math.max(0, 500 - radioTag.length)).trimEnd();
+                }
+                message += radioTag;
+            }
             const category = parlorNormalizeCategory(data.get('category'));
             const imageInput = document.getElementById('pin-image');
             const imageFile = imageInput.files[0] || null;
@@ -1235,6 +1440,8 @@
                 document.getElementById('pin-hold').checked = false;
                 const refField = document.getElementById('pin-ref');
                 if (refField) refField.value = '';
+                const radioReset = document.getElementById('pin-radio');
+                if (radioReset) radioReset.value = '';
                 const firstCat = pinForm.querySelector('input[name="category"]');
                 if (firstCat) firstCat.checked = true;
             } catch (err) {
@@ -1452,8 +1659,60 @@
                 }
                 return;
             }
+            const mendNote = event.target.closest('.pin-mend');
+            if (mendNote) {
+                startNoteMend(mendNote.closest('.pin-note'));
+                return;
+            }
+            const saveMend = event.target.closest('.pin-mend-save');
+            if (saveMend) {
+                await saveNoteMend(saveMend.closest('.pin-note'));
+                return;
+            }
+            const cancelMend = event.target.closest('.pin-mend-cancel');
+            if (cancelMend) {
+                cancelNoteMend(cancelMend.closest('.pin-note'));
+                return;
+            }
+            const mendComment = event.target.closest('.pin-comment-mend');
+            if (mendComment) {
+                startCommentMend(mendComment.closest('.pin-comment-item'));
+                return;
+            }
+            const saveCommentMend = event.target.closest('.pin-comment-mend-save');
+            if (saveCommentMend) {
+                await saveCommentMendEdit(saveCommentMend.closest('.pin-comment-item'));
+                return;
+            }
+            const cancelCommentMend = event.target.closest('.pin-comment-mend-cancel');
+            if (cancelCommentMend) {
+                const item = cancelCommentMend.closest('.pin-comment-item');
+                const noteEl = cancelCommentMend.closest('.pin-note');
+                if (noteEl) await refreshReplyList(noteEl, noteEl.dataset.recordId);
+                else if (item) item.classList.remove('is-mending');
+                return;
+            }
+            const dropComment = event.target.closest('.pin-comment-drop');
+            if (dropComment) {
+                const item = dropComment.closest('.pin-comment-item');
+                const noteEl = dropComment.closest('.pin-note');
+                const commentId = item && item.dataset.commentId;
+                if (!commentId) return;
+                dropComment.disabled = true;
+                try {
+                    await parlorDeleteComment(commentId);
+                    if (noteEl) await refreshReplyList(noteEl, noteEl.dataset.recordId);
+                } catch (err) {
+                    pinError.textContent = err.message || 'The reply would not come down.';
+                    dropComment.disabled = false;
+                }
+                return;
+            }
             const button = event.target.closest('.pin-delete');
-            if (!button || !isAdmin) return;
+            if (!button) return;
+            const ownerNote = button.closest('.pin-note');
+            const ownDelete = ownerNote && currentUser && ownerNote.dataset.userId === currentUser.id;
+            if (!isAdmin && !ownDelete) return;
             const noteEl = button.closest('.pin-note');
             const recordId = noteEl && noteEl.dataset.recordId;
             if (!recordId) return;

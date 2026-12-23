@@ -25,11 +25,21 @@
       const label = String(match[1] || "").trim();
       if (label) refs.push(label);
     }
-    const display = raw.replace(/\s*\[Ref:\s*[^\]]+\]/gi, "").trim();
+    const radio = window.parlorCampfire && window.parlorCampfire.parse
+      ? window.parlorCampfire.parse(raw)
+      : null;
+    let display = raw.replace(/\s*\[Ref:\s*[^\]]+\]/gi, "");
+    if (window.parlorCampfire && window.parlorCampfire.strip) {
+      display = window.parlorCampfire.strip(display);
+    } else {
+      display = display.replace(/\s*\[Radio:\s*[^\]]+\]/gi, "");
+    }
+    display = display.trim();
     return {
       raw: raw,
       display: display || raw,
-      refs: refs
+      refs: refs,
+      radio: radio
     };
   };
 
@@ -257,7 +267,7 @@
       note_id: parlorCoerceNoteId(noteId),
       user_id: user.id,
       author: author,
-      comment: text.slice(0, 280)
+      comment: text.slice(0, 600)
     };
     const parent = parentId == null || parentId === "" ? null : parentId;
     if (parent != null) body.parent_id = parent;
@@ -438,6 +448,60 @@
     if (!res.ok) {
       const detail = await res.text();
       throw new Error(detail || "The note would not come down.");
+    }
+  };
+
+  window.parlorUpdateNote = async function (recordId, payload) {
+    const body = {};
+    if (payload && payload.note != null) body.note = String(payload.note);
+    if (payload && payload.category != null) {
+      body.category = window.parlorNormalizeCategory
+        ? window.parlorNormalizeCategory(payload.category)
+        : payload.category;
+    }
+    if (payload && Object.prototype.hasOwnProperty.call(payload, "image_url")) {
+      body.image_url = payload.image_url;
+    }
+    const res = await fetch(window.parlorRestUrl() + "?id=eq." + encodeURIComponent(recordId), {
+      method: "PATCH",
+      headers: await window.parlorRestHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(detail || "The note would not take the mend.");
+    }
+    const rows = await res.json();
+    return rows[0] || rows;
+  };
+
+  window.parlorUpdateComment = async function (commentId, commentText) {
+    const text = String(commentText || "").trim().slice(0, 600);
+    if (!text) throw new Error("Write a word before you mend the reply.");
+    const res = await fetch(
+      window.parlorCommentsUrl() + "?id=eq." + encodeURIComponent(String(commentId)),
+      {
+        method: "PATCH",
+        headers: await window.parlorRestHeaders(),
+        body: JSON.stringify({ comment: text })
+      }
+    );
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(detail || "The reply would not take the mend.");
+    }
+    const rows = await res.json();
+    return mapComment((Array.isArray(rows) ? rows[0] : rows) || { id: commentId, comment: text });
+  };
+
+  window.parlorDeleteComment = async function (commentId) {
+    const res = await fetch(
+      window.parlorCommentsUrl() + "?id=eq." + encodeURIComponent(String(commentId)),
+      { method: "DELETE", headers: await window.parlorRestHeaders() }
+    );
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(detail || "The reply would not come down.");
     }
   };
 })();

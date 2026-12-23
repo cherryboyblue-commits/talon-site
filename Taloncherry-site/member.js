@@ -490,7 +490,7 @@
       const input = document.createElement("textarea");
       input.className = "parlor-field";
       input.rows = 2;
-      input.maxLength = 280;
+      input.maxLength = 600;
       const who = (row && row.author) || "Member";
       input.placeholder = "Reply to " + who + "…";
       input.setAttribute("aria-label", "Reply to " + who);
@@ -523,13 +523,31 @@
       }
       html += '<p class="work-comment-text">' + linkify(row.comment || "") + "</p>";
       item.innerHTML = html;
+      if (row && row.user_id) item.dataset.userId = String(row.user_id);
+      if (row && row.created_at) item.dataset.created = String(row.created_at);
       if (row && row.id) {
         const reply = document.createElement("button");
         reply.type = "button";
         reply.className = "work-comment-reply";
         reply.dataset.replyTo = String(row.id);
         reply.textContent = "Reply";
-        item.append(reply, createWorkReplyForm(row));
+        item.append(reply);
+        const ownComment = Boolean(currentUser && row.user_id && String(row.user_id) === String(currentUser.id));
+        if (ownComment && window.parlorWithinEditWindow && window.parlorWithinEditWindow(row.created_at)) {
+          const mend = document.createElement("button");
+          mend.type = "button";
+          mend.className = "work-comment-mend";
+          mend.textContent = "Mend";
+          item.append(mend);
+        }
+        if (ownComment) {
+          const drop = document.createElement("button");
+          drop.type = "button";
+          drop.className = "work-comment-drop";
+          drop.textContent = "Take down";
+          item.append(drop);
+        }
+        item.append(createWorkReplyForm(row));
       }
       return item;
     }
@@ -625,7 +643,7 @@
         entry_id: openWork.id,
         user_id: currentUser.id,
         author: author,
-        comment: text.slice(0, 280)
+        comment: text.slice(0, 600)
       };
       if (parentId) payload.parent_id = parentId;
       const res = await fetch(commentsUrlLocal(), {
@@ -681,17 +699,17 @@
       const paras = String(text || "")
         .replace(/\r\n/g, "\n")
         .split(/\n\s*\n/)
-        .map(function (p) { return p.replace(/\s+/g, " ").trim(); })
+        .map(function (p) { return p.replace(/[ \t]+/g, " ").replace(/^\n+|\n+$/g, ""); })
         .filter(Boolean);
       if (!paras.length) return "";
       return paras.map(function (p, i) {
         const lead = withDropCap && i === 0 && /[A-Za-z]/.test(p.charAt(0));
-        return '<p class="print-p' + (lead ? " is-lead" : "") + '">' + linkify(p) + "</p>";
+        return '<p class="print-p' + (lead ? " is-lead" : "") + '">' + linkify(p).replace(/\n/g, "<br>") + "</p>";
       }).join("");
     }
 
     function formatVerseHtml(text) {
-      return '<div class="print-verse">' + linkify(String(text || "").trim()) + "</div>";
+      return '<div class="print-verse">' + linkify(String(text || "").replace(/^\n+|\n+$/g, "")) + "</div>";
     }
 
     function pageInnerHtml(page) {
@@ -891,7 +909,25 @@
       return out;
     }
 
-    function chunkText(text, limit) {
+    function chunkText(text, limit, layout) {
+      if (layout === "verse") {
+        const raw = String(text || "").replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "");
+        if (raw.length <= limit) return [raw];
+        const parts = [];
+        const lines = raw.split("\n");
+        let buf = [];
+        lines.forEach(function (line) {
+          const trial = buf.concat([line]).join("\n");
+          if (trial.length > limit && buf.length) {
+            parts.push(buf.join("\n"));
+            buf = [line];
+          } else {
+            buf.push(line);
+          }
+        });
+        if (buf.length) parts.push(buf.join("\n"));
+        return parts.length ? parts : [raw];
+      }
       const cleaned = (text || "").replace(/\n{3,}/g, "\n\n").trim();
       if (cleaned.length <= limit) return [cleaned];
       const parts = [];
@@ -927,8 +963,32 @@
       return parts.length ? parts : [cleaned];
     }
 
+    function writingWithoutRadio(text) {
+      if (window.parlorCampfire && window.parlorCampfire.strip) return window.parlorCampfire.strip(text);
+      return String(text || "").replace(/\s*\[Radio:\s*[^\]]+\]/gi, "").trim();
+    }
+
+    function attachRadioTag(text, select) {
+      let next = writingWithoutRadio(text);
+      const song = window.parlorCampfire && select ? window.parlorCampfire.selectedSong(select) : null;
+      if (song) next = (next ? next + "\n" : "") + window.parlorCampfire.tagFor(song.station, song.slug, song.title);
+      return next.slice(0, 12000);
+    }
+
+    function paintPreview(host, title, body, category) {
+      if (!host) return;
+      const layout = category === "poetry" ? "verse" : "prose";
+      const clean = writingWithoutRadio(body);
+      const heading = escapeHtml(title || "Untitled");
+      const rendered = layout === "verse"
+        ? formatVerseHtml(clean)
+        : '<div class="print-prose">' + formatProseHtml(clean, true) + "</div>";
+      host.innerHTML = '<p class="page-kicker">' + escapeHtml(catLabel(category)) +
+        '</p><h3 class="page-title">' + heading + "</h3>" + rendered;
+    }
+
     function buildWorkPages(row) {
-      const writing = row.body || row.content || "";
+      const writing = writingWithoutRadio(row.body || row.content || "");
       const layout = active === "poetry" ? "verse" : "prose";
       const author = document.getElementById("ledger-name").textContent || "Member";
       const dated = formatDate(row.created_at);
@@ -945,7 +1005,7 @@
       const meta = { kicker: kicker, baseTitle: title };
       const pieces = canMeasure
         ? paginateText(writing, layout, meta)
-        : chunkText(writing, layout === "verse" ? 720 : 980).map(function (chunk, n) {
+        : chunkText(writing, layout === "verse" ? 720 : 980, layout).map(function (chunk, n) {
           return {
             type: "body",
             layout: layout,
@@ -1052,6 +1112,7 @@
       pendingWorkCommentId = commentId ? String(commentId) : "";
       const canEdit = isOwn && !(options && options.readOnly);
       const writing = row.body || row.content || "";
+      const radio = window.parlorCampfire ? window.parlorCampfire.parse(writing) : null;
       document.getElementById("work-mode").textContent = canEdit ? "Your page" : "A page from this ledger";
       const title = document.getElementById("work-title");
       const body = document.getElementById("work-body");
@@ -1060,7 +1121,18 @@
       const imageEdit = document.getElementById("work-image-edit");
       const reader = document.getElementById("work-reader");
       title.value = row.title || "";
-      body.value = writing;
+      body.value = writingWithoutRadio(writing);
+      const workRadio = document.getElementById("work-radio");
+      if (window.parlorCampfire && workRadio) {
+        window.parlorCampfire.fillSelect(workRadio, radio ? (radio.station + "/" + radio.slug) : "");
+      }
+      const workPreview = document.getElementById("work-preview");
+      const workPreviewToggle = document.getElementById("work-preview-toggle");
+      if (workPreview) {
+        workPreview.hidden = true;
+        workPreview.replaceChildren();
+      }
+      if (workPreviewToggle) workPreviewToggle.textContent = "Preview the page";
       title.required = canEdit;
       body.required = canEdit;
       title.readOnly = !canEdit;
@@ -1068,6 +1140,11 @@
       titleEdit.hidden = !canEdit;
       bodyEdit.hidden = !canEdit;
       if (imageEdit) imageEdit.hidden = !canEdit;
+      const previewBar = document.getElementById("work-preview-bar");
+      const radioEdit = document.getElementById("work-radio-edit");
+      if (previewBar) previewBar.hidden = !canEdit;
+      if (radioEdit) radioEdit.hidden = !canEdit;
+      if (workPreview) workPreview.hidden = true;
       reader.hidden = canEdit;
       workImageRemoved = false;
       if (workImagePicker) {
@@ -1094,6 +1171,16 @@
       loadWorkComments(row.id);
       if (canEdit) title.focus();
       else paintWorkBook(row);
+      const readerRadio = document.getElementById("work-radio-link");
+      if (readerRadio) readerRadio.remove();
+      if (!canEdit && radio && window.parlorCampfire) {
+        const link = window.parlorCampfire.renderLink(radio);
+        if (link) {
+          link.id = "work-radio-link";
+          const chrome = document.querySelector(".work-form-chrome");
+          if (chrome) chrome.prepend(link);
+        }
+      }
     }
 
     function renderWorks() {
@@ -1231,8 +1318,8 @@
       event.stopPropagation();
       if (!isOwn) return;
       const title = String(document.getElementById("compose-title").value || "").trim();
-      const body = String(document.getElementById("compose-body").value || "").trim();
-      if (!title || !body) return;
+      const body = attachRadioTag(String(document.getElementById("compose-body").value || "").trim(), document.getElementById("compose-radio"));
+      if (!title || !writingWithoutRadio(body)) return;
       const imageFile = (document.getElementById("compose-image").files || [])[0] || null;
       if (imageFile && window.parlorValidateImageFile) {
         const problem = window.parlorValidateImageFile(imageFile);
@@ -1295,6 +1382,14 @@
         if (!saved) throw new Error(lastDetail || "The page would not take the ink.");
         compose.reset();
         if (composeImagePicker) composeImagePicker.clear();
+        const composePreview = document.getElementById("compose-preview");
+        if (composePreview) {
+          composePreview.hidden = true;
+          composePreview.replaceChildren();
+        }
+        const composeToggle = document.getElementById("compose-preview-toggle");
+        if (composeToggle) composeToggle.textContent = "Preview the page";
+        if (window.parlorCampfire) window.parlorCampfire.fillSelect(document.getElementById("compose-radio"));
         await showTab(active);
       } catch (err) {
         if (errorEl) errorEl.textContent = err.message || "The page would not take the ink.";
@@ -1441,6 +1536,80 @@
       });
     }
     document.getElementById("work-comment-list").addEventListener("click", async function (event) {
+      const mendBtn = event.target.closest(".work-comment-mend");
+      if (mendBtn) {
+        const item = mendBtn.closest(".work-comment-item");
+        const textEl = item && item.querySelector(".work-comment-text");
+        if (!item || !textEl || item.classList.contains("is-mending")) return;
+        item.classList.add("is-mending");
+        const field = document.createElement("textarea");
+        field.className = "parlor-field work-comment-mend-field";
+        field.rows = 3;
+        field.maxLength = 600;
+        field.value = textEl.textContent || "";
+        const actions = document.createElement("div");
+        actions.className = "work-comment-reply-actions";
+        const save = document.createElement("button");
+        save.type = "button";
+        save.className = "ledger-write work-comment-mend-save";
+        save.textContent = "Keep";
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "work-comment-mend-cancel";
+        cancel.textContent = "Leave it";
+        actions.append(save, cancel);
+        textEl.replaceWith(field);
+        field.after(actions);
+        field.focus();
+        return;
+      }
+      const saveMend = event.target.closest(".work-comment-mend-save");
+      if (saveMend) {
+        const item = saveMend.closest(".work-comment-item");
+        const field = item && item.querySelector(".work-comment-mend-field");
+        const text = field ? String(field.value || "").trim() : "";
+        const note = document.getElementById("work-comment-error");
+        if (!item || !item.dataset.commentId || !text) return;
+        try {
+          const res = await fetch(
+            commentsUrlLocal() + "?id=eq." + encodeURIComponent(item.dataset.commentId),
+            {
+              method: "PATCH",
+              headers: await window.parlorRestHeaders(),
+              body: JSON.stringify({ comment: text.slice(0, 600) })
+            }
+          );
+          if (!res.ok) throw new Error((await res.text()) || "The word would not take the mend.");
+          if (openWork) await loadWorkComments(openWork.id);
+        } catch (err) {
+          if (note) note.textContent = err.message || "The word would not take the mend.";
+        }
+        return;
+      }
+      const cancelMend = event.target.closest(".work-comment-mend-cancel");
+      if (cancelMend) {
+        if (openWork) await loadWorkComments(openWork.id);
+        return;
+      }
+      const dropBtn = event.target.closest(".work-comment-drop");
+      if (dropBtn) {
+        const item = dropBtn.closest(".work-comment-item");
+        const note = document.getElementById("work-comment-error");
+        if (!item || !item.dataset.commentId) return;
+        dropBtn.disabled = true;
+        try {
+          const res = await fetch(
+            commentsUrlLocal() + "?id=eq." + encodeURIComponent(item.dataset.commentId),
+            { method: "DELETE", headers: await window.parlorRestHeaders() }
+          );
+          if (!res.ok) throw new Error((await res.text()) || "The word would not come down.");
+          if (openWork) await loadWorkComments(openWork.id);
+        } catch (err) {
+          if (note) note.textContent = err.message || "The word would not come down.";
+          dropBtn.disabled = false;
+        }
+        return;
+      }
       const replyBtn = event.target.closest(".work-comment-reply");
       if (replyBtn) {
         document.querySelectorAll("#work-comment-list .work-comment-reply-form").forEach(function (form) {
@@ -1546,8 +1715,8 @@
       event.preventDefault();
       if (!isOwn || !openWork) return;
       const title = String(document.getElementById("work-title").value || "").trim();
-      const body = String(document.getElementById("work-body").value || "").trim();
-      if (!title || !body) return;
+      const body = attachRadioTag(String(document.getElementById("work-body").value || "").trim(), document.getElementById("work-radio"));
+      if (!title || !writingWithoutRadio(body)) return;
       const imageFile = (document.getElementById("work-image").files || [])[0] || null;
       if (imageFile && window.parlorValidateImageFile) {
         const problem = window.parlorValidateImageFile(imageFile);
@@ -1887,6 +2056,147 @@
       if (commentId) openWorkModal(row, commentId, { readOnly: true });
     }
 
+    function bindPreviewToggle(toggleId, previewId, titleId, bodyId, categoryFn) {
+      const toggle = document.getElementById(toggleId);
+      const preview = document.getElementById(previewId);
+      if (!toggle || !preview) return;
+      toggle.addEventListener("click", function () {
+        const open = preview.hidden;
+        preview.hidden = !open;
+        toggle.textContent = open ? "Hide the preview" : "Preview the page";
+        if (open) {
+          paintPreview(
+            preview,
+            String((document.getElementById(titleId) || {}).value || "").trim(),
+            String((document.getElementById(bodyId) || {}).value || ""),
+            categoryFn()
+          );
+        }
+      });
+    }
+
+    bindPreviewToggle("compose-preview-toggle", "compose-preview", "compose-title", "compose-body", function () {
+      return active;
+    });
+    bindPreviewToggle("work-preview-toggle", "work-preview", "work-title", "work-body", function () {
+      return openWork ? normalizeCategory(openWork.category) : active;
+    });
+
+    async function mountRecentWritings() {
+      const host = document.getElementById("ledger-recent");
+      const list = document.getElementById("ledger-recent-list");
+      const status = document.getElementById("ledger-recent-status");
+      if (!host || !list) return;
+      let filter = "all";
+      let rows = [];
+
+      function catName(raw) {
+        const id = normalizeCategory(raw);
+        const found = CATS.find(function (item) { return item.id === id; });
+        return found ? found.label : "Piece";
+      }
+
+      function paint() {
+        list.replaceChildren();
+        const shown = rows.filter(function (row) {
+          return filter === "all" || normalizeCategory(row.category) === filter;
+        }).slice(0, 8);
+        if (!shown.length) {
+          const empty = document.createElement("li");
+          empty.className = "ledger-recent-empty";
+          empty.textContent = "No pages in this drawer just now.";
+          list.append(empty);
+          return;
+        }
+        shown.forEach(function (row) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          const tab = normalizeCategory(row.category);
+          const who = row.username || row.user_id || "";
+          link.href = "member.html?user=" + encodeURIComponent(who) +
+            "&tab=" + encodeURIComponent(tab) +
+            "&work=" + encodeURIComponent(String(row.id));
+          link.className = "ledger-recent-link";
+          const title = document.createElement("span");
+          title.className = "ledger-recent-title";
+          title.textContent = row.title || "Untitled";
+          const meta = document.createElement("span");
+          meta.className = "ledger-recent-meta";
+          meta.textContent = (row.username || "A member") + " · " + catName(row.category) +
+            (row.created_at ? " · " + formatDate(row.created_at) : "");
+          link.append(title, meta);
+          item.append(link);
+          list.append(item);
+        });
+      }
+
+      host.querySelectorAll(".ledger-recent-filter").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filter = btn.dataset.recent || "all";
+          host.querySelectorAll(".ledger-recent-filter").forEach(function (other) {
+            const on = other === btn;
+            other.classList.toggle("is-active", on);
+            other.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          paint();
+        });
+      });
+
+      try {
+        const headers = await window.parlorRestHeaders();
+        const attempts = [
+          "?select=id,user_id,category,title,created_at&order=created_at.desc&limit=40",
+          "?select=id,user_id,category,title,created_at&order=created_at.desc"
+        ];
+        let loaded = [];
+        for (let i = 0; i < attempts.length; i += 1) {
+          const res = await fetch(entriesUrl() + attempts[i], { method: "GET", headers: headers });
+          if (!res.ok) continue;
+          loaded = await res.json();
+          break;
+        }
+        const entries = Array.isArray(loaded) ? loaded : [];
+        const ids = [];
+        const seen = {};
+        entries.forEach(function (row) {
+          if (row && row.user_id && !seen[row.user_id]) {
+            seen[row.user_id] = true;
+            ids.push(row.user_id);
+          }
+        });
+        const names = {};
+        if (ids.length && window.parlorProfilesUrl) {
+          const encoded = ids.map(function (id) { return encodeURIComponent(String(id)); }).join(",");
+          const res = await fetch(
+            window.parlorProfilesUrl() + "?select=user_id,username,revoked&user_id=in.(" + encoded + ")",
+            { method: "GET", headers: headers }
+          );
+          if (res.ok) {
+            const profiles = await res.json();
+            (Array.isArray(profiles) ? profiles : []).forEach(function (row) {
+              if (row && row.user_id && !row.revoked) names[String(row.user_id)] = row.username || "";
+            });
+          }
+        }
+        rows = entries.filter(function (row) {
+          return row && row.id && names[String(row.user_id)];
+        }).map(function (row) {
+          row.username = names[String(row.user_id)];
+          return row;
+        });
+        if (status) status.textContent = "";
+        paint();
+      } catch (err) {
+        console.warn(err);
+        if (status) status.textContent = "Recent writings could not be opened just now.";
+      }
+    }
+
+    if (window.parlorCampfire) {
+      window.parlorCampfire.fillSelect(document.getElementById("compose-radio"));
+      window.parlorCampfire.fillSelect(document.getElementById("work-radio"));
+    }
+    await mountRecentWritings();
     await showTab(active);
     await openLinkedWork();
   });

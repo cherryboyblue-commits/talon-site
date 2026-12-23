@@ -44,9 +44,9 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=19">
-    <link rel="stylesheet" href="member.css?v=15">
-    <link rel="stylesheet" href="parlor-extras.css?v=2">
+    <link rel="stylesheet" href="parlor.css?v=21">
+    <link rel="stylesheet" href="member.css?v=17">
+    <link rel="stylesheet" href="parlor-extras.css?v=4">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -95,6 +95,20 @@
                 <p id="ledger-bio" class="ledger-bio"></p>
             </div>
             <section id="ledger-notices" class="ledger-notices" hidden aria-label="Notifications"></section>
+            <section id="ledger-recent" class="ledger-recent" aria-label="Recent writings">
+                <div class="ledger-recent-head">
+                    <p class="ledger-compose-kicker">Recent writings</p>
+                    <div class="ledger-recent-filters" role="group" aria-label="Filter recent writings">
+                        <button type="button" class="ledger-recent-filter is-active" data-recent="all" aria-pressed="true">All</button>
+                        <button type="button" class="ledger-recent-filter" data-recent="memories" aria-pressed="false">Memories</button>
+                        <button type="button" class="ledger-recent-filter" data-recent="dreams" aria-pressed="false">Dreams</button>
+                        <button type="button" class="ledger-recent-filter" data-recent="poetry" aria-pressed="false">Poetry</button>
+                        <button type="button" class="ledger-recent-filter" data-recent="stories" aria-pressed="false">Stories</button>
+                    </div>
+                </div>
+                <p id="ledger-recent-status" class="ledger-recent-status" role="status"></p>
+                <ul id="ledger-recent-list" class="ledger-recent-list"></ul>
+            </section>
             <div id="ledger-tabs" class="ledger-tabs" role="tablist" aria-label="Ledger drawers">
                 <button type="button" class="ledger-tab is-active" role="tab" data-category="memories" aria-selected="true">Memories</button>
                 <button type="button" class="ledger-tab" role="tab" data-category="dreams" aria-selected="false">Dreams</button>
@@ -114,6 +128,16 @@
                 <label class="block mb-3 text-left">
                     <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">The writing</span>
                     <textarea class="parlor-field" id="compose-body" name="body" maxlength="12000" rows="7" required placeholder="Ink for this drawer…"></textarea>
+                </label>
+                <div class="ledger-preview-bar">
+                    <button type="button" id="compose-preview-toggle" class="ledger-preview-toggle">Preview the page</button>
+                </div>
+                <div id="compose-preview" class="ledger-preview" hidden></div>
+                <label class="block mb-3 text-left parlor-ref">
+                    <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Campfire Radio (optional)</span>
+                    <select class="parlor-field" id="compose-radio">
+                        <option value="">No Campfire Radio track</option>
+                    </select>
                 </label>
                 <div class="parlor-photo-pick">
                     <label class="block text-left parlor-file">
@@ -147,6 +171,16 @@
                 <label id="work-body-edit" class="work-edit-block">
                     <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">The writing</span>
                     <textarea class="parlor-field" id="work-body" name="body" maxlength="12000" rows="10"></textarea>
+                </label>
+                <div id="work-preview-bar" class="ledger-preview-bar work-edit-block">
+                    <button type="button" id="work-preview-toggle" class="ledger-preview-toggle">Preview the page</button>
+                </div>
+                <div id="work-preview" class="ledger-preview work-edit-block" hidden></div>
+                <label id="work-radio-edit" class="block mb-3 text-left work-edit-block">
+                    <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Campfire Radio (optional)</span>
+                    <select class="parlor-field" id="work-radio">
+                        <option value="">No Campfire Radio track</option>
+                    </select>
                 </label>
                 <div id="work-image-edit" class="parlor-photo-pick work-edit-block">
                     <label class="block text-left parlor-file">
@@ -196,7 +230,7 @@
                 <form id="work-comment-form" class="work-comment-form">
                     <label class="block text-left" style="flex:1;min-width:0;">
                         <span class="sr-only">A word of encouragement</span>
-                        <textarea class="parlor-field" id="work-comment-input" maxlength="280" rows="2" required placeholder="A word of encouragement…"></textarea>
+                        <textarea class="parlor-field" id="work-comment-input" maxlength="600" rows="2" required placeholder="A word of encouragement…"></textarea>
                     </label>
                     <button type="submit" id="work-comment-submit" class="ledger-write">Pin word</button>
                 </form>
@@ -283,10 +317,13 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script src="parlor-config.js?v=8"></script>
-    <script src="parlor-auth.js?v=10"></script>
+    <script src="parlor-auth.js?v=11"></script>
     <script src="parlor-nav.js?v=14"></script>
+    <script src="station-songs.js?v=9052ebc755"></script>
+    <script src="parlor-campfire.js?v=1"></script>
+    <script src="parlor-house.js?v=1"></script>
     <script src="parlor-thread.js?v=1"></script>
-    <script src="member-notifications.js?v=3"></script>
-    <script src="member.js?v=32"></script>
+    <script src="member-notifications.js?v=4"></script>
+    <script src="member.js?v=34"></script>
 </body>
 </html>
