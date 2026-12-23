@@ -545,6 +545,11 @@
         '<p class="ledger-compose-kicker">Notifications <span id="ledger-notices-count" class="ledger-notices-count" hidden></span></p>' +
         '<button type="button" id="ledger-notices-clear" class="ledger-notices-clear" hidden>Clear viewed</button>' +
       "</div>" +
+      '<div class="ledger-notices-filters" role="group" aria-label="Filter notifications">' +
+        '<button type="button" class="ledger-notices-filter is-active" data-notice-filter="all" aria-pressed="true">All</button>' +
+        '<button type="button" class="ledger-notices-filter" data-notice-filter="replies" aria-pressed="false">Replies</button>' +
+        '<button type="button" class="ledger-notices-filter" data-notice-filter="hearts" aria-pressed="false">Hearts</button>' +
+      "</div>" +
       '<p id="ledger-notices-status" class="ledger-notices-status" role="status"></p>' +
       '<ul id="ledger-notices-list" class="ledger-notices-list"></ul>' +
       '<button type="button" id="ledger-notices-more" class="ledger-notices-more" hidden>Show earlier</button>';
@@ -557,15 +562,22 @@
     let items = [];
     let marksReady = false;
     let expanded = false;
+    let noticeFilter = "all";
     const localMarks = {};
 
     function markKey(item) {
       return item.source + ":" + item.itemKey;
     }
 
+    function matchesFilter(item) {
+      if (noticeFilter === "hearts") return item.kind === "heart";
+      if (noticeFilter === "replies") return item.kind !== "heart";
+      return true;
+    }
+
     function paint() {
-      const visible = items.filter(function (item) { return !item.dismissed; });
-      const unread = visible.filter(function (item) { return !item.viewed; }).length;
+      const visible = items.filter(function (item) { return !item.dismissed && matchesFilter(item); });
+      const unread = items.filter(function (item) { return !item.dismissed && !item.viewed; }).length;
       const viewed = visible.filter(function (item) { return item.viewed; }).length;
       if (countEl) {
         if (unread) {
@@ -581,7 +593,7 @@
       if (!visible.length) {
         const empty = document.createElement("li");
         empty.className = "ledger-notices-empty";
-        empty.textContent = "Nothing new just now.";
+        empty.textContent = noticeFilter === "all" ? "Nothing new just now." : "Nothing in this filter just now.";
         list.append(empty);
         if (moreBtn) moreBtn.hidden = true;
         return;
@@ -651,6 +663,19 @@
     moreBtn.addEventListener("click", function () {
       expanded = !expanded;
       paint();
+    });
+
+    section.querySelectorAll(".ledger-notices-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        noticeFilter = btn.dataset.noticeFilter || "all";
+        expanded = false;
+        section.querySelectorAll(".ledger-notices-filter").forEach(function (other) {
+          const on = other === btn;
+          other.classList.toggle("is-active", on);
+          other.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        paint();
+      });
     });
 
     clearBtn.addEventListener("click", async function () {

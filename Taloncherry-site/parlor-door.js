@@ -66,9 +66,15 @@
   }
   window.parlorTrackSignUp = trackSignUp;
 
+  function parlorSafeNext(raw) {
+    const value = String(raw || "forum.html").trim();
+    if (!/^(forum|member|directory|reading-room)\.html(?:[?#][^\s]*)?$/.test(value)) return "forum.html";
+    return value;
+  }
+
   window.parlorBindAuthDoor = function () {
     const params = new URLSearchParams(location.search);
-    const next = params.get("next") || "forum.html";
+    const next = parlorSafeNext(params.get("next"));
     const form = document.getElementById("parlor-auth-form");
     const errorEl = document.getElementById("form-error");
     const btn = document.getElementById("parlor-submit");
@@ -134,7 +140,7 @@
           if (result.session) {
             await parlorStampAdminIdentity(client, result.user || result.session.user);
             await parlorAttachSignupLikeness();
-            location.replace("forum.html");
+            location.replace(next);
             return;
           }
           const { error: signInError } = await client.auth.signInWithPassword({ email, password });
@@ -142,7 +148,7 @@
             const { data: after } = await client.auth.getUser();
             await parlorStampAdminIdentity(client, after && after.user);
             await parlorAttachSignupLikeness();
-            location.replace("forum.html");
+            location.replace(next);
             return;
           }
           errorEl.style.color = "#3f6212";
@@ -153,7 +159,7 @@
         if (error) throw error;
         const { data: after } = await client.auth.getUser();
         await parlorStampAdminIdentity(client, after && after.user);
-        location.replace(next === "forum.html" ? "forum.html" : "forum.html");
+        location.replace(next);
       } catch (err) {
         errorEl.textContent = err.message || "Those credentials were not recognized.";
       } finally {

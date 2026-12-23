@@ -121,3 +121,9 @@ After the column exists, redeploy `notify-parlor-comment` so a reply emails the 
 `supabase/migrations/20261222_ledger_notifications.sql` adds `member_notification_marks`, so a member can mark a comment, reply, or heart viewed and later remove it. Marks use a text `item_key` because the list covers `parlor_comments`, `member_work_comments`, `parlor_likes`, and `member_work_likes`. The file is safe to re-run. It does not change comment, like, note, or ledger policies. A member can read and write only their own marks. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
 
 Until that table exists, the ledger can still list comments, replies, and hearts on the member's own page, but Remove and Clear viewed cannot be saved. A member's own hearts on their own notes or pages are left out.
+
+## Member mends and 600-character comments (not applied yet)
+
+`supabase/migrations/20261223_parlor_member_requests.sql` raises corkboard and ledger comment limits from 280 to 600 characters. It also lets a signed-in member mend their own corkboard note, corkboard comment, or ledger encouragement for 10 minutes after posting, and take down their own corkboard note. Comment delete for the author already existed. Pinning a note to the top stays steward-only. The file is safe to re-run. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
+
+Until that migration is applied, a 600-character comment is refused by the old 280-character check, and Mend / Take down on a member's own note is refused by the current update and delete policies. Comment Take down for the author already works.

@@ -167,8 +167,137 @@
 .rr-join p { margin: 0 0 0.9rem; color: #2c1a12; font-family: 'Instrument Serif', Georgia, serif; font-size: 1.2rem; }
 .rr-peek { margin: 1.4rem 0 0; text-align: center; font-size: 0.85rem; }
 .rr-peek a { color: #e9c77d; text-decoration: underline; text-underline-offset: 3px; }
+.newest-members {
+    position: relative;
+    z-index: 3;
+    max-width: 46rem;
+    margin: 0 auto 1.75rem;
+    padding: 1.05rem 1.25rem 1.1rem;
+}
+.newest-members[hidden] { display: none !important; }
+.newest-kicker {
+    margin: 0 0 0.3rem;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7a4e18;
+}
+.newest-title {
+    margin: 0 0 0.75rem;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.35rem;
+    color: #2c1a12;
+}
+.newest-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.newest-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+    border: 1px solid #8a6238;
+    border-radius: 999px;
+    background: rgba(255, 248, 230, 0.7);
+    color: #2c1a12;
+    text-decoration: none;
+}
+.newest-card:hover,
+.newest-card:focus-visible {
+    background: #fff6dd;
+    outline: none;
+}
+.newest-face {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ead6ad;
+    border: 1px solid #c4a35a;
+}
+.newest-face-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+}
+.newest-name {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1rem;
+}
+.parlor-radio-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin: 0.15rem 0 0.45rem;
+    color: #7a3e10;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 0.98rem;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+}
+.pin-mend,
+.pin-comment-mend,
+.pin-comment-drop,
+.pin-mend-save,
+.pin-mend-cancel,
+.pin-comment-mend-save,
+.pin-comment-mend-cancel {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 40px;
+    margin: 0.15rem 0.2rem 0 0;
+    padding: 0.35rem 0.55rem;
+    border: 0;
+    background: transparent;
+    color: #7a4e18;
+    font-family: ui-monospace, monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.pin-mend:hover,
+.pin-comment-mend:hover,
+.pin-comment-drop:hover,
+.pin-mend-save:hover,
+.pin-mend-cancel:hover,
+.pin-comment-mend-save:hover,
+.pin-comment-mend-cancel:hover,
+.pin-mend:focus-visible,
+.pin-comment-mend:focus-visible,
+.pin-comment-drop:focus-visible {
+    color: #8a6420;
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+.pin-mend-field,
+.pin-comment-mend-field {
+    width: 100%;
+    margin: 0.25rem 0;
+}
+.pin-mend-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0.45rem;
+}
 @media (max-width: 480px) {
     .parlor-theme { padding: 1.1rem 1.05rem 1rem; }
     .parlor-theme .theme-note { font-size: 1.18rem; }
+    .newest-members { padding: 0.95rem 1rem 1rem; }
     .rr-grid { grid-template-columns: 1fr; }
 }

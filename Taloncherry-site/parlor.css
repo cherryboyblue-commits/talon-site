@@ -439,10 +439,10 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 }
 .pin-delete {
     position: absolute;
-    top: 0.35rem;
-    right: 0.4rem;
-    width: 1.15rem;
-    height: 1.15rem;
+    top: 0.2rem;
+    right: 0.25rem;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: 1px solid #8a6238;
     border-radius: 2px;
@@ -784,9 +784,13 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 }
 .pin-comment-reply {
     appearance: none;
-    display: inline-block;
-    margin: 0.18rem 0 0;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 40px;
+    margin: 0.18rem 0.2rem 0 0;
+    padding: 0.35rem 0.45rem;
     border: 0;
     background: transparent;
     color: #7a4e18;
@@ -844,8 +848,13 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
 }
 .pin-comment-cancel {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 40px;
     margin: 0;
-    padding: 0.2rem 0.4rem;
+    padding: 0.35rem 0.45rem;
     border: 0;
     background: transparent;
     color: #6b4a28;

@@ -339,6 +339,23 @@
             cursor: default;
             opacity: 0.55;
         }
+        .song-share-parlor {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.75rem;
+            margin: 0.45rem 0 0.85rem 0.45rem;
+            color: #f0d089;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.95rem;
+            text-decoration: underline;
+            text-underline-offset: 0.18em;
+        }
+        .song-share-parlor[hidden] { display: none !important; }
+        .song-share-parlor:hover,
+        .song-share-parlor:focus-visible {
+            color: #f6edd8;
+            outline: none;
+        }
         .song-sr {
             position: absolute;
             width: 1px;
@@ -477,6 +494,7 @@
                         <ul id="song-list" class="song-list" role="listbox" aria-label="Songs on this station"></ul>
                         <p id="song-empty" class="song-empty" hidden role="status">No songs match that search.</p>
                         <button type="button" id="song-copy" disabled>Copy link</button>
+                        <a id="song-share-parlor" class="song-share-parlor" href="forum.html" hidden>Share a thought on the corkboard</a>
                         <p id="song-live" class="song-sr" aria-live="polite"></p>
                     </section>
 
@@ -805,6 +823,17 @@
             if (empty) empty.hidden = matches.length !== 0;
             list.hidden = matches.length === 0;
             if (copy) copy.disabled = !cuedSong;
+            const share = document.getElementById('song-share-parlor');
+            if (share) {
+                if (cuedSong && station && station.key) {
+                    share.hidden = false;
+                    share.href = 'forum.html?drawer=music&station=' + encodeURIComponent(station.key) +
+                        '&song=' + encodeURIComponent(cuedSong.slug);
+                } else {
+                    share.hidden = true;
+                    share.href = 'forum.html';
+                }
+            }
             if (focusSlug) {
                 const again = list.querySelector('[data-slug="' + (window.CSS && CSS.escape ? CSS.escape(focusSlug) : focusSlug) + '"]');
                 if (again) again.focus();

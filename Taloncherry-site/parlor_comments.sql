@@ -10,7 +10,7 @@ create table if not exists public.parlor_comments (
   author text not null,
   comment text not null,
   created_at timestamptz not null default now(),
-  constraint parlor_comments_comment_len check (char_length(comment) between 1 and 280)
+  constraint parlor_comments_comment_len check (char_length(comment) between 1 and 600)
 );
 
 create index if not exists parlor_comments_note_id_idx
@@ -39,4 +39,4 @@ create policy "parlor_comments_member_delete"
   to authenticated
   using (auth.uid() = user_id or public.is_parlor_admin());
 
-grant select, insert, delete on table public.parlor_comments to authenticated;
+grant select, insert, update, delete on table public.parlor_comments to authenticated;

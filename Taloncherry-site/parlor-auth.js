@@ -488,7 +488,7 @@
     if (error) console.warn(error);
     const session = data?.session || null;
     if (!session) {
-      const here = (location.pathname.split("/").pop() || "forum.html");
+      const here = (location.pathname.split("/").pop() || "forum.html") + location.search + location.hash;
       location.replace("login.html?next=" + encodeURIComponent(here));
       return { session: null, user: null, client, setup: false, isAdmin: false };
     }
