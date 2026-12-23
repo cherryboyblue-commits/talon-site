@@ -1091,9 +1091,11 @@
     appearance: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 40px;
+    min-width: 40px;
     margin: 0.15rem 0.35rem 0 0;
-    padding: 0.3rem 0.2rem;
+    padding: 0.35rem 0.45rem;
     border: 0;
     background: transparent;
     color: #7a4e18;

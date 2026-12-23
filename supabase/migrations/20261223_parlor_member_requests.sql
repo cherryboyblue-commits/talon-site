@@ -10,10 +10,14 @@
 --     after posting (note text, drawer, photograph). Pinning stays steward-only.
 --   * Lets a signed-in member take down their own corkboard note.
 --   * Lets a signed-in member update their own corkboard comment or ledger
---     encouragement for 10 minutes after posting. Delete of own comments
---     already exists and stays as it is.
+--     encouragement for 10 minutes after posting.
+--   * Adds the missing parlor_comments DELETE policy so a member can take
+--     down their own corkboard comment, and the steward can take down any.
+--     Production currently has SELECT and INSERT policies only.
+--   * Ledger encouragement delete for the author already exists and stays.
 --   * Triggers keep identity columns still: user_id, author, created_at,
---     note_id / entry_id, parent_id, and is_pinned (unless the steward).
+--     note_id / entry_id, parent_id, is_pinned (unless the steward), and
+--     legacy user_name / message columns when those columns exist.
 
 -- ---------------------------------------------------------------------------
 -- Comment length: 280 → 600
@@ -39,7 +43,7 @@ end $$;
 -- Grants
 -- ---------------------------------------------------------------------------
 
-grant update on table public.parlor_comments to authenticated;
+grant update, delete on table public.parlor_comments to authenticated;
 grant update on table public.member_work_comments to authenticated;
 grant update, delete on table public.parlor_notes to authenticated;
 
@@ -77,6 +81,14 @@ begin
   if new.author is distinct from old.author then
     raise exception 'A note cannot change its author.';
   end if;
+  if (to_jsonb(new) ? 'user_name')
+     and (to_jsonb(new)->>'user_name') is distinct from (to_jsonb(old)->>'user_name') then
+    raise exception 'A note cannot change its author.';
+  end if;
+  if (to_jsonb(new) ? 'message')
+     and (to_jsonb(new)->>'message') is distinct from (to_jsonb(old)->>'message') then
+    raise exception 'A note cannot change a locked message field.';
+  end if;
   if new.created_at is distinct from old.created_at then
     raise exception 'A note cannot change its date.';
   end if;
@@ -102,8 +114,16 @@ create trigger parlor_notes_guard_member_update
 revoke execute on function public.parlor_notes_guard_member_update() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- parlor_comments: own mend for 10 minutes
+-- parlor_comments: own mend for 10 minutes, and take-down
 -- ---------------------------------------------------------------------------
+
+drop policy if exists parlor_comments_member_delete on public.parlor_comments;
+drop policy if exists parlor_comments_self_delete on public.parlor_comments;
+create policy parlor_comments_member_delete
+  on public.parlor_comments
+  for delete
+  to authenticated
+  using (auth.uid() = user_id or public.is_parlor_admin());
 
 drop policy if exists parlor_comments_self_update on public.parlor_comments;
 create policy parlor_comments_self_update

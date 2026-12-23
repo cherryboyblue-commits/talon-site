@@ -310,7 +310,7 @@ body[data-parlor-mode="signin"] #parlor-avatar-wrap {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.4rem;
+    min-height: 40px;
     padding: 0.4rem 1.05rem 0.55rem;
     border: 1px solid #2b1810;
     border-bottom: 0;

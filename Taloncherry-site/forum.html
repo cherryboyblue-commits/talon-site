@@ -47,7 +47,7 @@
     <link rel="apple-touch-icon" href="Images/crest-icon.png?v=tab">
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
-    <link rel="stylesheet" href="parlor.css?v=20">
+    <link rel="stylesheet" href="parlor.css?v=21">
     <link rel="stylesheet" href="parlor-extras.css?v=4">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -1279,12 +1279,20 @@
                     : { refs: [], radio: null };
                 let next = text;
                 (parsed.refs || []).forEach(function (label) {
-                    next += '\n[Ref: ' + label + ']';
+                    const tag = '\n[Ref: ' + label + ']';
+                    if (next.length + tag.length > 500) {
+                        next = next.slice(0, Math.max(0, 500 - tag.length)).trimEnd();
+                    }
+                    next += tag;
                 });
                 if (parsed.radio && window.parlorCampfire) {
-                    next += '\n' + window.parlorCampfire.tagFor(parsed.radio.station, parsed.radio.slug, parsed.radio.title);
+                    const radioTag = '\n' + window.parlorCampfire.tagFor(parsed.radio.station, parsed.radio.slug, parsed.radio.title);
+                    if (next.length + radioTag.length > 500) {
+                        next = next.slice(0, Math.max(0, 500 - radioTag.length)).trimEnd();
+                    }
+                    next += radioTag;
                 }
-                await parlorUpdateNote(recordId, { note: next.slice(0, 500) });
+                await parlorUpdateNote(recordId, { note: next });
                 await fetchExistingNotes();
             } catch (err) {
                 pinError.textContent = err.message || 'The note would not take the mend.';

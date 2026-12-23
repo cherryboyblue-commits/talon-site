@@ -2054,7 +2054,6 @@
         card.scrollIntoView({ behavior: "smooth", block: commentId ? "center" : "start" });
       }
       if (commentId) openWorkModal(row, commentId, { readOnly: true });
-      else openWorkModal(row, "", { readOnly: !isOwn });
     }
 
     function bindPreviewToggle(toggleId, previewId, titleId, bodyId, categoryFn) {
