@@ -61,12 +61,20 @@
     header.className = "site-chrome";
     header.setAttribute("aria-label", "House");
     header.innerHTML =
-      '<a class="site-chrome-logo" href="' + base + 'index.html"><span class="site-chrome-mark">Tc</span> <span class="site-chrome-name">Talon Cherry</span></a>' +
+      '<a class="site-chrome-logo" href="' + base + 'index.html" title="The Talon Cherry Seal">' +
+        '<img class="site-chrome-crest" src="' + base + 'Images/crest-icon.png?v=tab" alt="The Talon Cherry Seal" width="44" height="44">' +
+        '<span class="site-chrome-name">Talon Cherry</span>' +
+      "</a>" +
       '<div class="site-chrome-actions">' +
         '<a class="site-chrome-account" id="site-chrome-account" href="' + base + 'login.html">Sign in</a>' +
         '<button type="button" class="site-chrome-menu" id="site-chrome-menu" aria-expanded="false" aria-controls="house-map">Menu</button>' +
       "</div>";
     document.body.insertBefore(header, document.body.firstChild);
+    document.querySelectorAll(".site-crest-seal").forEach(function (seal) {
+      seal.hidden = true;
+      seal.setAttribute("aria-hidden", "true");
+      seal.tabIndex = -1;
+    });
 
     var backdrop = document.createElement("div");
     backdrop.className = "house-map-backdrop";
@@ -78,7 +86,12 @@
     nav.id = "house-map";
     nav.hidden = true;
     nav.setAttribute("aria-label", "House map");
-    var html = '<button type="button" class="house-map-close" id="house-map-close">Close</button><h2>House map</h2>';
+    var html =
+      '<button type="button" class="house-map-close" id="house-map-close">Close</button>' +
+      '<a class="house-map-crest" href="' + base + 'index.html" title="The Talon Cherry Seal">' +
+        '<img src="' + base + 'Images/crest-emblem.png?v=cut" alt="The Talon Cherry Seal" width="88" height="107">' +
+      "</a>" +
+      "<h2>House map</h2>";
     ROOMS.forEach(function (room) {
       html += '<div class="house-map-group"><p class="house-map-kicker">' + room.group + "</p>";
       room.items.forEach(function (item) {
@@ -112,6 +125,16 @@
       account.textContent = name;
       account.href = base + "member.html?user=" + encodeURIComponent(name);
     }
+
+    document.querySelectorAll(".js-copyright").forEach(function (copy) {
+      if (copy.querySelector(".site-foot-crest")) return;
+      var mark = document.createElement("a");
+      mark.className = "site-foot-crest";
+      mark.href = base + "index.html";
+      mark.title = "The Talon Cherry Seal";
+      mark.innerHTML = '<img src="' + base + 'Images/crest-icon.png?v=tab" alt="" width="28" height="28">';
+      copy.insertBefore(mark, copy.firstChild);
+    });
 
     if (window.parlorClient) {
       window.parlorClient().auth.getSession().then(function (pack) {
