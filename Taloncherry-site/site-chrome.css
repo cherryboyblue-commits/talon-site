@@ -21,6 +21,12 @@
     border-bottom: 1px solid rgba(217, 171, 85, 0.28);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+.site-chrome.is-scrolled,
+.site-chrome.is-over-light {
+    background: rgba(12, 8, 6, 0.9);
+    border-bottom-color: rgba(217, 171, 85, 0.5);
 }
 .site-chrome-logo {
     display: inline-flex;

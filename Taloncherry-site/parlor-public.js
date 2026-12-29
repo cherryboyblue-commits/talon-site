@@ -90,7 +90,8 @@
     if (signedIn) {
       return {
         href: "forum.html?drawer=music&station=" + encodeURIComponent(station) + "&song=" + encodeURIComponent(song),
-        label: "Share a thought on the corkboard"
+        label: "Share a thought on the corkboard",
+        hidden: true
       };
     }
     return {
@@ -99,12 +100,69 @@
     };
   }
 
+  function schemaStoreKey() {
+    var cfg = root.PARLOR_CONFIG || {};
+    return "talon-parlor-public-rpc:" + String(cfg.supabaseUrl || "");
+  }
+
+  var publicRpcMemory = "";
+  var publicRpcWait = null;
+  var publicRpcRelease = null;
+
+  function readPublicRpcState() {
+    if (publicRpcMemory) return publicRpcMemory;
+    try {
+      return sessionStorage.getItem(schemaStoreKey()) || "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function rememberPublicRpc(ready) {
+    publicRpcMemory = ready ? "1" : "0";
+    try {
+      sessionStorage.setItem(schemaStoreKey(), publicRpcMemory);
+    } catch (err) { /* private mode */ }
+    if (publicRpcRelease) {
+      publicRpcRelease();
+      publicRpcRelease = null;
+      publicRpcWait = null;
+    }
+  }
+
+  function waitForPublicRpcTurn() {
+    var known = readPublicRpcState();
+    if (known) return Promise.resolve(known);
+    if (!publicRpcWait) {
+      publicRpcWait = new Promise(function (resolve) {
+        publicRpcRelease = function () { resolve(readPublicRpcState()); };
+      });
+      return Promise.resolve("");
+    }
+    return publicRpcWait;
+  }
+
+  function publicRpcMissing(status, detail) {
+    return status === 404 || /PGRST202|Could not find the function/i.test(String(detail || ""));
+  }
+
+  function missingColumn(detail) {
+    return /42703|does not exist|schema cache|PGRST204/i.test(String(detail || ""));
+  }
+
   function rpcUrl(name) {
     var cfg = root.PARLOR_CONFIG || {};
     return String(cfg.supabaseUrl || "").replace(/\/$/, "") + "/rest/v1/rpc/" + name;
   }
 
   async function rpc(name, body) {
+    var publicRpc = /^parlor_public_song_thread/.test(name);
+    if (publicRpc) {
+      var known = await waitForPublicRpcTurn();
+      if (known === "0" || readPublicRpcState() === "0") {
+        throw new Error("Public song threads are not open yet.");
+      }
+    }
     var cfg = root.PARLOR_CONFIG || {};
     var headers = {
       apikey: cfg.supabaseAnonKey,
@@ -117,15 +175,33 @@
         headers = await root.parlorRestHeaders();
       } catch (err) { /* stay on the anon key */ }
     }
-    var res = await fetch(rpcUrl(name), {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify(body || {})
-    });
+    var res;
+    try {
+      res = await fetch(rpcUrl(name), {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(body || {})
+      });
+    } catch (err) {
+      if (publicRpc && publicRpcRelease && !readPublicRpcState()) {
+        publicRpcRelease();
+        publicRpcRelease = null;
+        publicRpcWait = null;
+      }
+      throw err;
+    }
     if (!res.ok) {
       var detail = await res.text();
+      if (publicRpc && publicRpcMissing(res.status, detail)) {
+        rememberPublicRpc(false);
+      } else if (publicRpc && publicRpcRelease && !readPublicRpcState()) {
+        publicRpcRelease();
+        publicRpcRelease = null;
+        publicRpcWait = null;
+      }
       throw new Error(detail || ("HTTP " + res.status));
     }
+    if (publicRpc) rememberPublicRpc(true);
     if (res.status === 204) return null;
     var text = await res.text();
     if (!text) return null;
@@ -143,6 +219,40 @@
     } catch (err) {
       return false;
     }
+  }
+
+  async function memberSongThreadExists(station, song) {
+    if (!root.parlorRestUrl || !root.parlorRestHeaders) return false;
+    var headers;
+    try {
+      headers = await root.parlorRestHeaders();
+    } catch (err) {
+      return false;
+    }
+    var attempts = [
+      "?select=*&limit=200",
+      "?select=id,note,category&limit=200",
+      "?select=id,note&limit=200"
+    ];
+    for (var i = 0; i < attempts.length; i += 1) {
+      try {
+        var res = await fetch(root.parlorRestUrl() + attempts[i], { method: "GET", headers: headers });
+        if (!res.ok) {
+          var detail = await res.text();
+          if (!missingColumn(detail) && res.status !== 400) return false;
+          continue;
+        }
+        var rows = await res.json();
+        return (rows || []).some(function (row) {
+          if (String(row.category || "") === "prayer") return false;
+          if (row.radio_station === station && row.radio_slug === song) return true;
+          return noteMatchesSong(row.note, station, song);
+        });
+      } catch (err) {
+        return false;
+      }
+    }
+    return false;
   }
 
   async function setSongThreadPublic(noteId, isPublic) {
@@ -194,6 +304,7 @@
     talkAction: talkAction,
     loadPublicSongThread: loadPublicSongThread,
     publicSongThreadExists: publicSongThreadExists,
+    memberSongThreadExists: memberSongThreadExists,
     setSongThreadPublic: setSongThreadPublic,
     mapPublicThread: mapPublicThread
   };

@@ -412,7 +412,7 @@
         }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
-    <link rel="stylesheet" href="site-chrome.css">
+    <link rel="stylesheet" href="site-chrome.css?v=2">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
 
@@ -617,7 +617,7 @@
     <script src="parlor-config.js?v=8"></script>
     <script src="parlor-auth.js?v=11"></script>
     <script src="parlor-campfire.js?v=1"></script>
-    <script src="parlor-public.js?v=1"></script>
+    <script src="parlor-public.js?v=2"></script>
     <script data-cookieconsent="ignore">
         const fallbackStations = [
             {
@@ -956,44 +956,43 @@
             }
             paintTalkButton();
         }
+        let talkPaint = 0;
         async function paintTalkButton() {
             const talk = document.getElementById('song-talk-parlor');
             const station = stations[currentStationIndex];
+            const paintId = ++talkPaint;
             if (!talk) return;
             if (!cuedSong || !station || !station.key || !window.parlorPublic) {
                 talk.hidden = true;
                 return;
             }
-            talk.hidden = false;
+            talk.hidden = true;
             let threadExists = false;
-            try {
-                threadExists = await window.parlorPublic.publicSongThreadExists(station.key, cuedSong.slug);
-            } catch (err) {
-                threadExists = false;
-            }
-            if (!threadExists && talkSignedIn && window.parlorRestUrl) {
+            if (talkSignedIn && window.parlorPublic.memberSongThreadExists) {
                 try {
-                    const headers = await window.parlorRestHeaders();
-                    const res = await fetch(window.parlorRestUrl() + '?select=id,note,category,radio_station,radio_slug&limit=200', {
-                        method: 'GET',
-                        headers: headers
-                    });
-                    if (res.ok) {
-                        const rows = await res.json();
-                        threadExists = (rows || []).some(function (row) {
-                            if (String(row.category || '') === 'prayer') return false;
-                            if (row.radio_station === station.key && row.radio_slug === cuedSong.slug) return true;
-                            return window.parlorPublic.noteMatchesSong(row.note, station.key, cuedSong.slug);
-                        });
-                    }
-                } catch (err) { /* keep the public check */ }
+                    threadExists = await window.parlorPublic.memberSongThreadExists(station.key, cuedSong.slug);
+                } catch (err) {
+                    threadExists = false;
+                }
+            } else {
+                try {
+                    threadExists = await window.parlorPublic.publicSongThreadExists(station.key, cuedSong.slug);
+                } catch (err) {
+                    threadExists = false;
+                }
             }
+            if (paintId !== talkPaint) return;
             const action = window.parlorPublic.talkAction({
                 station: station.key,
                 song: cuedSong.slug,
                 signedIn: talkSignedIn,
                 threadExists: threadExists
             });
+            if (action.hidden) {
+                talk.hidden = true;
+                return;
+            }
+            talk.hidden = false;
             talk.href = action.href;
             talk.textContent = action.label;
         }
@@ -1096,7 +1095,7 @@
             });
         }
     </script>
-    <script src="site-chrome.js"></script>
+    <script src="site-chrome.js?v=2"></script>
     <script src="site-player.js"></script>
 </body>
 </html>

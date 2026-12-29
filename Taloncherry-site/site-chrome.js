@@ -136,6 +136,46 @@
       copy.insertBefore(mark, copy.firstChild);
     });
 
+    function lightBehindHeader() {
+      var rect = header.getBoundingClientRect();
+      var sampleY = Math.min(window.innerHeight - 2, Math.max(1, Math.round(rect.top + rect.height / 2)));
+      var points = [0.18, 0.5, 0.82];
+      var previous = header.style.pointerEvents;
+      header.style.pointerEvents = "none";
+      var light = false;
+      try {
+        for (var i = 0; i < points.length; i += 1) {
+          var el = document.elementFromPoint(Math.round(window.innerWidth * points[i]), sampleY);
+          while (el && el !== document.body) {
+            var bg = window.getComputedStyle(el).backgroundColor || "";
+            var match = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+            if (match) {
+              var alpha = match[4] == null ? 1 : Number(match[4]);
+              var luma = (Number(match[1]) * 0.2126 + Number(match[2]) * 0.7152 + Number(match[3]) * 0.0722) / 255;
+              if (alpha >= 0.55 && luma >= 0.72) {
+                light = true;
+                break;
+              }
+            }
+            el = el.parentElement;
+          }
+          if (light) break;
+        }
+      } finally {
+        header.style.pointerEvents = previous;
+      }
+      return light;
+    }
+
+    function paintChromeContrast() {
+      var scrolled = window.scrollY > 10;
+      header.classList.toggle("is-scrolled", scrolled);
+      header.classList.toggle("is-over-light", lightBehindHeader());
+    }
+    paintChromeContrast();
+    window.addEventListener("scroll", paintChromeContrast, { passive: true });
+    window.addEventListener("resize", paintChromeContrast);
+
     if (window.parlorClient) {
       window.parlorClient().auth.getSession().then(function (pack) {
         var user = pack && pack.data && pack.data.session && pack.data.session.user;

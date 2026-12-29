@@ -310,12 +310,12 @@
     const headers = await readHeaders();
     const base = window.parlorRestUrl();
     const attempts = [
-      "?select=id,user_id,author,note,created_at,image_url,category,is_pinned,is_public,radio_station,radio_slug&order=is_pinned.desc,created_at.desc",
+      "?select=*&order=is_pinned.desc,created_at.desc",
+      "?select=*&order=created_at.desc",
+      "?select=*",
       "?select=id,user_id,author,note,created_at,image_url,category,is_pinned&order=is_pinned.desc,created_at.desc",
       "?select=id,user_id,author,note,created_at,category,is_pinned&order=created_at.desc",
-      "?select=id,user_id,author,note,created_at&order=created_at.desc",
-      "?select=*&order=created_at.desc",
-      "?select=*"
+      "?select=id,user_id,author,note,created_at&order=created_at.desc"
     ];
     let lastDetail = "";
     for (let i = 0; i < attempts.length; i += 1) {

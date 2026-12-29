@@ -42,10 +42,23 @@ test("talk button prefers an existing thread, then join or share", function () {
     parlorPublic.talkAction({ station: "covers", song: "the-weight", signedIn: false, threadExists: false }).label,
     "Join the Parlor"
   );
-  assert.equal(
-    parlorPublic.talkAction({ station: "covers", song: "the-weight", signedIn: true, threadExists: false }).label,
-    "Share a thought on the corkboard"
-  );
+  const signedInShare = parlorPublic.talkAction({ station: "covers", song: "the-weight", signedIn: true, threadExists: false });
+  assert.equal(signedInShare.hidden, true);
+  assert.equal(signedInShare.label, "Share a thought on the corkboard");
+});
+
+test("campfire and parlor reads stay quiet before the public-thread migration", function () {
+  const music = readFileSync(join(root, "Taloncherry-site/music.html"), "utf8");
+  const board = readFileSync(join(root, "Taloncherry-site/parlor-board.js"), "utf8");
+  const publicJs = readFileSync(join(root, "Taloncherry-site/parlor-public.js"), "utf8");
+  assert.match(board, /\?select=\*&order=is_pinned\.desc,created_at\.desc/);
+  assert.doesNotMatch(board, /select=id,user_id,author,note,created_at,image_url,category,is_pinned,is_public,radio_station,radio_slug/);
+  assert.match(publicJs, /memberSongThreadExists/);
+  assert.match(publicJs, /\?select=\*&limit=200/);
+  assert.match(publicJs, /\?select=id,note,category&limit=200/);
+  assert.match(music, /memberSongThreadExists/);
+  assert.match(music, /action\.hidden/);
+  assert.doesNotMatch(music, /radio_station,radio_slug&limit=200/);
 });
 
 test("public thread mapping never carries user ids, emails, or photographs", function () {
