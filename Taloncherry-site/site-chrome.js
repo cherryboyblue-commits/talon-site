@@ -61,7 +61,7 @@
     header.className = "site-chrome";
     header.setAttribute("aria-label", "House");
     header.innerHTML =
-      '<a class="site-chrome-logo" href="' + base + 'index.html">Tc <span>Talon Cherry</span></a>' +
+      '<a class="site-chrome-logo" href="' + base + 'index.html"><span class="site-chrome-mark">Tc</span> <span class="site-chrome-name">Talon Cherry</span></a>' +
       '<div class="site-chrome-actions">' +
         '<a class="site-chrome-account" id="site-chrome-account" href="' + base + 'login.html">Sign in</a>' +
         '<button type="button" class="site-chrome-menu" id="site-chrome-menu" aria-expanded="false" aria-controls="house-map">Menu</button>' +
