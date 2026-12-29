@@ -351,6 +351,30 @@
             text-underline-offset: 0.18em;
         }
         .song-share-parlor[hidden] { display: none !important; }
+        .song-talk-parlor {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 2.85rem;
+            margin: 0.9rem 0 0;
+            padding: 0.7rem 1rem;
+            border: 1px solid #c4a35a;
+            border-radius: 0.7rem;
+            background: rgba(196, 163, 90, 0.16);
+            color: #f0d089;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.05rem;
+            text-align: center;
+            text-decoration: none;
+        }
+        .song-talk-parlor[hidden] { display: none !important; }
+        .song-talk-parlor:hover,
+        .song-talk-parlor:focus-visible {
+            color: #f6edd8;
+            outline: 2px solid #f3d38a;
+            outline-offset: 2px;
+        }
         .song-share-parlor:hover,
         .song-share-parlor:focus-visible {
             color: #f6edd8;
@@ -472,6 +496,7 @@
                         </span>
                         <a id="radio-channel" href="https://www.youtube.com/@TalonCherry" target="_blank" class="hover:text-amber-400 transition" data-site="music.channel_label" data-site-href="identity.youtube_channel">Talon Cherry Channel ↗</a>
                     </div>
+                    <a id="song-talk-parlor" class="song-talk-parlor" href="forum.html" hidden>Talk about this song in the Parlor</a>
                 </div>
             </div>
 
@@ -587,6 +612,11 @@
     <script src="station-songs.js?v=9052ebc755"></script>
     <script src="site-content.js?v=songs"></script>
     <script src="indieweb.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="parlor-config.js?v=8"></script>
+    <script src="parlor-auth.js?v=11"></script>
+    <script src="parlor-campfire.js?v=1"></script>
+    <script src="parlor-public.js?v=1"></script>
     <script data-cookieconsent="ignore">
         const fallbackStations = [
             {
@@ -834,6 +864,7 @@
                     share.href = 'forum.html';
                 }
             }
+            paintTalkButton();
             if (focusSlug) {
                 const again = list.querySelector('[data-slug="' + (window.CSS && CSS.escape ? CSS.escape(focusSlug) : focusSlug) + '"]');
                 if (again) again.focus();
@@ -911,6 +942,59 @@
             setTimeout(function () {
                 setStatus('Live Signal Locked');
             }, 600);
+        }
+
+        let talkSignedIn = false;
+        async function refreshTalkSession() {
+            try {
+                if (!window.parlorClient) return;
+                const pack = await window.parlorClient().auth.getSession();
+                talkSignedIn = Boolean(pack && pack.data && pack.data.session);
+            } catch (err) {
+                talkSignedIn = false;
+            }
+            paintTalkButton();
+        }
+        async function paintTalkButton() {
+            const talk = document.getElementById('song-talk-parlor');
+            const station = stations[currentStationIndex];
+            if (!talk) return;
+            if (!cuedSong || !station || !station.key || !window.parlorPublic) {
+                talk.hidden = true;
+                return;
+            }
+            talk.hidden = false;
+            let threadExists = false;
+            try {
+                threadExists = await window.parlorPublic.publicSongThreadExists(station.key, cuedSong.slug);
+            } catch (err) {
+                threadExists = false;
+            }
+            if (!threadExists && talkSignedIn && window.parlorRestUrl) {
+                try {
+                    const headers = await window.parlorRestHeaders();
+                    const res = await fetch(window.parlorRestUrl() + '?select=id,note,category,radio_station,radio_slug&limit=200', {
+                        method: 'GET',
+                        headers: headers
+                    });
+                    if (res.ok) {
+                        const rows = await res.json();
+                        threadExists = (rows || []).some(function (row) {
+                            if (String(row.category || '') === 'prayer') return false;
+                            if (row.radio_station === station.key && row.radio_slug === cuedSong.slug) return true;
+                            return window.parlorPublic.noteMatchesSong(row.note, station.key, cuedSong.slug);
+                        });
+                    }
+                } catch (err) { /* keep the public check */ }
+            }
+            const action = window.parlorPublic.talkAction({
+                station: station.key,
+                song: cuedSong.slug,
+                signedIn: talkSignedIn,
+                threadExists: threadExists
+            });
+            talk.href = action.href;
+            talk.textContent = action.label;
         }
 
         function boot() {
@@ -1004,6 +1088,7 @@
         });
 
         boot();
+        refreshTalkSession();
         if (window.siteContentReady) {
             window.siteContentReady.then(function () {
                 if (window.SITE_STATIONS && window.SITE_STATIONS.length) mergeStations(window.SITE_STATIONS);

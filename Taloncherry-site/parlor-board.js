@@ -71,6 +71,9 @@
       imageUrl: window.parlorSafeMediaUrl ? window.parlorSafeMediaUrl(row && row.image_url) : "",
       category: category || "general",
       pinned: row && (row.is_pinned === true || row.is_pinned === "true" || row.is_pinned === 1),
+      isPublic: row && (row.is_public === true || row.is_public === "true" || row.is_public === 1),
+      radioStation: (row && row.radio_station) || "",
+      radioSlug: (row && row.radio_slug) || "",
       avatarUrl: window.parlorResolveAvatar ? window.parlorResolveAvatar(userId, noteAuthor(row), avatarMap, currentUser) : "",
       badge: window.parlorResolveBadge
         ? window.parlorResolveBadge(userId, noteAuthor(row), avatarMap)
@@ -307,6 +310,7 @@
     const headers = await readHeaders();
     const base = window.parlorRestUrl();
     const attempts = [
+      "?select=id,user_id,author,note,created_at,image_url,category,is_pinned,is_public,radio_station,radio_slug&order=is_pinned.desc,created_at.desc",
       "?select=id,user_id,author,note,created_at,image_url,category,is_pinned&order=is_pinned.desc,created_at.desc",
       "?select=id,user_id,author,note,created_at,category,is_pinned&order=created_at.desc",
       "?select=id,user_id,author,note,created_at&order=created_at.desc",

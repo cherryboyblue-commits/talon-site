@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="parlor.css?v=21">
-    <link rel="stylesheet" href="parlor-extras.css?v=4">
+    <link rel="stylesheet" href="parlor-extras.css?v=5">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
@@ -102,6 +102,26 @@
             <h2 class="fm-title">Your ledger is waiting</h2>
             <p class="fm-copy">Start with one memory. It can be short: a kitchen, a song on the radio, a road you used to drive.</p>
             <p class="fm-actions"><a class="fm-button" href="member.html?tab=memories&amp;first=1">Write your first memory</a></p>
+        </aside>
+
+        <aside id="parlor-welcome-card" class="parlor-welcome-card first-memory parlor-ledger" hidden>
+            <p class="fm-kicker">Pull Up a Chair</p>
+            <h2 class="fm-title">What song brought you here, and where are you listening from?</h2>
+            <p class="fm-copy">The welcome thread is pinned on the board. Answer if you like, or walk the rest of the house first.</p>
+            <p class="fm-actions">
+                <a class="fm-button" id="parlor-welcome-open" href="forum.html?welcome=1">Open the welcome thread</a>
+                <a class="fm-button fm-button-quiet" href="forum.html">Go to the board</a>
+            </p>
+        </aside>
+
+        <aside id="parlor-song-thread" class="parlor-song-thread first-memory parlor-ledger" hidden>
+            <p class="fm-kicker">Campfire Radio</p>
+            <h2 class="fm-title" id="parlor-song-thread-title">This song in the Parlor</h2>
+            <p class="fm-copy" id="parlor-song-thread-copy">Read the thread. Sign in when you want to reply, heart, or pin a word.</p>
+            <p class="fm-actions">
+                <a class="fm-button" id="parlor-song-thread-radio" href="music.html">Back to Campfire Radio</a>
+                <a class="fm-button fm-button-quiet" id="parlor-song-thread-join" href="login.html">Sign in to join</a>
+            </p>
         </aside>
 
         <section id="parlor-theme" class="parlor-theme parlor-ledger" aria-label="Theme of the month" hidden></section>
@@ -287,8 +307,9 @@
     <script src="parlor-nav.js?v=14"></script>
     <script src="station-songs.js?v=9052ebc755"></script>
     <script src="parlor-campfire.js?v=1"></script>
+    <script src="parlor-public.js?v=1"></script>
     <script src="parlor-house.js?v=1"></script>
-    <script src="parlor-board.js?v=15"></script>
+    <script src="parlor-board.js?v=16"></script>
     <script src="parlor-thread.js?v=1"></script>
     <script src="parlor-theme.js?v=1"></script>
     <script>
@@ -327,6 +348,10 @@
 
         async function toggleHeart(button) {
             const noteId = button.dataset.noteId;
+            if (visitorMode) {
+                askVisitorToJoin();
+                return;
+            }
             if (!noteId || !currentUser || !currentUser.id) return;
             if (button.dataset.busy === '1') return;
             const liked = button.dataset.liked === '1';
@@ -359,6 +384,8 @@
         let pinCount = 0;
         let activeFilter = 'all';
         let avatarMap = {};
+        let visitorMode = false;
+        let songThread = window.parlorPublic ? window.parlorPublic.songThreadFromSearch(location.search) : null;
 
         const corkboard = document.getElementById('corkboard');
         const pinForm = document.getElementById('pin-form');
@@ -409,9 +436,14 @@
                 const drawer = noteDrawer({ category: note.dataset.category, note: (note.querySelector('.pin-body') || {}).textContent });
                 note.dataset.category = drawer;
                 const community = note.dataset.community === '1';
-                const match = activeFilter === 'all'
+                const songMatch = !songThread || (window.parlorPublic && window.parlorPublic.noteMatchesSong(
+                    note.dataset.rawNote || '',
+                    songThread.station,
+                    songThread.song
+                ));
+                const match = songMatch && (activeFilter === 'all'
                     || (activeFilter === 'community' && community)
-                    || (activeFilter !== 'community' && drawer === activeFilter);
+                    || (activeFilter !== 'community' && drawer === activeFilter));
                 note.classList.toggle('is-filtered', !match);
                 if (match) note.removeAttribute('hidden');
                 else note.setAttribute('hidden', '');
@@ -486,6 +518,9 @@
             article.dataset.community = (typeof parlorIsCommunityNote === 'function' && parlorIsCommunityNote(record)) ? '1' : '0';
             if (created) article.dataset.created = created;
             article.dataset.rawNote = message;
+            article.dataset.public = record.isPublic ? '1' : '0';
+            if (record.radioStation) article.dataset.radioStation = record.radioStation;
+            if (record.radioSlug) article.dataset.radioSlug = record.radioSlug;
 
             const pin = document.createElement('span');
             pin.className = 'pin-head';
@@ -577,6 +612,13 @@
                 article.append(photo);
             }
             article.append(body, foot, createCommentsBlock(record));
+            if (visitorMode) {
+                const bylineLink = article.querySelector('.pin-byline-link');
+                if (bylineLink) {
+                    bylineLink.removeAttribute('href');
+                    bylineLink.classList.remove('pin-byline-link');
+                }
+            }
 
             const ownNote = Boolean(currentUser && record.userId && record.userId === currentUser.id);
             const canMendNote = ownNote && typeof parlorWithinEditWindow === 'function' && parlorWithinEditWindow(created);
@@ -587,6 +629,22 @@
                 mend.textContent = 'Mend';
                 mend.setAttribute('aria-label', 'Mend this note');
                 foot.append(mend);
+            }
+            if (isAdmin && recordId && !visitorMode) {
+                const radio = parsed.radio || (record.radioStation && record.radioSlug
+                    ? { station: record.radioStation, slug: record.radioSlug }
+                    : null);
+                if (radio && String(record.category || '') !== 'prayer') {
+                    const open = document.createElement('button');
+                    open.type = 'button';
+                    open.className = 'pin-public-toggle';
+                    open.dataset.public = record.isPublic ? '1' : '0';
+                    open.textContent = record.isPublic ? 'Hide from visitors' : 'Show to visitors';
+                    open.setAttribute('aria-label', record.isPublic
+                        ? 'Hide this song thread from visitors'
+                        : 'Show this song thread to visitors');
+                    foot.append(open);
+                }
             }
             if ((isAdmin || ownNote) && recordId) {
                 const remove = document.createElement('button');
@@ -1204,13 +1262,65 @@
             if (!panel.hidden) loadRoster();
         }
 
+        function askVisitorToJoin() {
+            const next = window.parlorPublic
+                ? window.parlorPublic.loginHrefForThread(location.search, 'signin')
+                : ('login.html?next=' + encodeURIComponent('forum.html' + location.search));
+            location.assign(next);
+        }
+
+        function paintSongThreadBanner(thread, visitor) {
+            const banner = document.getElementById('parlor-song-thread');
+            if (!banner || !thread) return;
+            banner.hidden = false;
+            const title = document.getElementById('parlor-song-thread-title');
+            const copy = document.getElementById('parlor-song-thread-copy');
+            const radio = document.getElementById('parlor-song-thread-radio');
+            const join = document.getElementById('parlor-song-thread-join');
+            const picked = window.parlorCampfire && window.parlorCampfire.catalog
+                ? window.parlorCampfire.catalog().find(function (song) {
+                    return song.station === thread.station && song.slug === thread.song;
+                })
+                : null;
+            if (title) title.textContent = picked ? picked.title : 'This song in the Parlor';
+            if (copy) {
+                copy.textContent = visitor
+                    ? 'Read the thread. Sign in when you want to reply, heart, or pin a word.'
+                    : 'Notes tied to this Campfire Radio song.';
+            }
+            if (radio && window.parlorCampfire) radio.href = window.parlorCampfire.href(thread.station, thread.song);
+            if (join) {
+                join.hidden = !visitor;
+                join.href = window.parlorPublic
+                    ? window.parlorPublic.loginHrefForThread(location.search, 'signin')
+                    : 'login.html';
+            }
+        }
+
+        function showWelcomeCard() {
+            const params = new URLSearchParams(location.search);
+            const card = document.getElementById('parlor-welcome-card');
+            if (!card || params.get('welcome') !== '1') return;
+            card.hidden = false;
+            const open = document.getElementById('parlor-welcome-open');
+            const welcomeNote = Array.prototype.find.call(corkboard.querySelectorAll('.pin-note'), function (note) {
+                return window.parlorPublic && window.parlorPublic.isWelcomeNote(note.dataset.rawNote || '');
+            });
+            if (open && welcomeNote && welcomeNote.id) open.href = 'forum.html#' + welcomeNote.id;
+        }
+
         function applyShareFromQuery() {
             const params = new URLSearchParams(location.search);
             const drawer = String(params.get('drawer') || '').trim().toLowerCase();
             const station = String(params.get('station') || '').trim().toLowerCase();
             const song = String(params.get('song') || '').trim().toLowerCase();
+            const readOnly = params.get('read') === '1' || params.get('thread') === '1';
             if (drawer) setBoardDrawer(drawer);
             if (station && song) {
+                songThread = { station: station, song: song, readOnly: readOnly };
+                paintSongThreadBanner(songThread, visitorMode);
+                applyBoardFilter();
+                if (readOnly) return;
                 const music = pinForm.querySelector('input[name="category"][value="music"]');
                 if (music) music.checked = true;
                 const radio = document.getElementById('pin-radio');
@@ -1221,7 +1331,7 @@
                     message.placeholder = picked
                         ? ('A thought on ' + picked.title + '…')
                         : 'A thought on this Campfire Radio track…';
-                    message.focus();
+                    if (!visitorMode) message.focus();
                 }
             }
         }
@@ -1342,7 +1452,81 @@
             }
         }
 
+        async function bootVisitorSongThread(thread) {
+            visitorMode = true;
+            currentUser = null;
+            isAdmin = false;
+            document.body.classList.add('is-parlor-visitor');
+            document.getElementById('gate-msg').classList.add('hidden');
+            document.getElementById('parlor-main').classList.remove('hidden');
+            const form = document.getElementById('pin-form');
+            if (form) form.hidden = true;
+            const filters = document.getElementById('cork-filters');
+            if (filters) filters.hidden = true;
+            const theme = document.getElementById('parlor-theme');
+            if (theme) theme.hidden = true;
+            const newest = document.getElementById('newest-members');
+            if (newest) newest.hidden = true;
+            const firstMemory = document.getElementById('first-memory');
+            if (firstMemory) firstMemory.hidden = true;
+            const signOut = document.getElementById('sign-out');
+            if (signOut) {
+                signOut.textContent = 'Sign in';
+                signOut.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    askVisitorToJoin();
+                });
+            }
+            const likeness = document.querySelector('.parlor-likeness');
+            if (likeness) likeness.hidden = true;
+            const ledger = document.getElementById('parlor-nav-ledger');
+            if (ledger) ledger.hidden = true;
+            const directory = document.querySelector('[data-parlor-nav="directory"]');
+            if (directory) directory.hidden = true;
+            const label = document.getElementById('member-label');
+            if (label) label.textContent = 'Visitor';
+            paintSongThreadBanner(thread, true);
+            corkboard.setAttribute('aria-busy', 'true');
+            try {
+                const payload = await window.parlorPublic.loadPublicSongThread(thread.station, thread.song);
+                const records = window.parlorPublic.mapPublicThread(payload);
+                corkboard.replaceChildren();
+                pinCount = 0;
+                if (!records.length) {
+                    showEmptyState();
+                    const boardError = document.getElementById('board-error');
+                    if (boardError) {
+                        boardError.hidden = false;
+                        boardError.textContent = 'No public notes are open on this song yet. Join the Parlor to start the thread.';
+                    }
+                } else {
+                    records.forEach(function (record) { appendNote(record, false); });
+                }
+            } catch (err) {
+                showEmptyState();
+                const boardError = document.getElementById('board-error');
+                if (boardError) {
+                    boardError.hidden = false;
+                    boardError.textContent = 'This song thread is not open to visitors yet.';
+                }
+            } finally {
+                corkboard.setAttribute('aria-busy', 'false');
+            }
+        }
+
         (async function boot() {
+            const thread = window.parlorPublic ? window.parlorPublic.songThreadFromSearch(location.search) : null;
+            client = parlorClient();
+            const sessionPack = await client.auth.getSession();
+            const session = sessionPack && sessionPack.data && sessionPack.data.session;
+            if (!session) {
+                if (thread && window.parlorPublic && window.parlorPublic.visitorMayReadForum(location.search)) {
+                    await bootVisitorSongThread(thread);
+                    return;
+                }
+                const gate = await parlorRequireSession();
+                if (!gate.session) return;
+            }
             const gate = await parlorRequireSession();
             if (!gate.session) return;
             currentUser = gate.user;
@@ -1368,6 +1552,8 @@
             applyShareFromQuery();
             try {
                 await fetchExistingNotes();
+                applyBoardFilter();
+                showWelcomeCard();
                 const selfFace = parlorResolveAvatar(currentUser.id, parlorDisplayName(currentUser), avatarMap, currentUser);
                 paintMemberFace(selfFace || parlorAvatarFromUser(currentUser));
             } catch (err) {
@@ -1382,12 +1568,20 @@
         })();
 
         document.getElementById('sign-out').addEventListener('click', async () => {
+            if (visitorMode) {
+                askVisitorToJoin();
+                return;
+            }
             if (client) await client.auth.signOut();
             location.replace('login.html');
         });
 
         pinForm.addEventListener('submit', async function (event) {
             event.preventDefault();
+            if (visitorMode) {
+                askVisitorToJoin();
+                return;
+            }
             pinError.textContent = '';
             const data = new FormData(pinForm);
             const author = parlorDisplayName(currentUser);
@@ -1525,6 +1719,10 @@
             const form = replyForm || event.target.closest('.pin-comment-form');
             if (!form) return;
             event.preventDefault();
+            if (visitorMode) {
+                askVisitorToJoin();
+                return;
+            }
             const noteEl = form.closest('.pin-note');
             const noteId = noteEl && noteEl.dataset.recordId;
             const input = form.querySelector('.pin-comment-input');
@@ -1568,6 +1766,34 @@
                 if (open) {
                     const field = wrap.querySelector('.pin-comment-form .pin-comment-input');
                     if (field) field.focus();
+                }
+                return;
+            }
+            if (visitorMode) {
+                const gated = event.target.closest('.pin-like, .pin-comment-reply, .pin-comment-input, .pin-comment-submit, .pin-like-count, .pin-mend, .pin-delete, .pin-hold, .pin-comment-mend, .pin-comment-drop');
+                if (gated) {
+                    event.preventDefault();
+                    askVisitorToJoin();
+                    return;
+                }
+            }
+            const publicToggle = event.target.closest('.pin-public-toggle');
+            if (publicToggle) {
+                if (!isAdmin || !window.parlorPublic) return;
+                const noteEl = publicToggle.closest('.pin-note');
+                const recordId = noteEl && noteEl.dataset.recordId;
+                if (!recordId) return;
+                const next = publicToggle.dataset.public !== '1';
+                publicToggle.disabled = true;
+                try {
+                    await window.parlorPublic.setSongThreadPublic(recordId, next);
+                    publicToggle.dataset.public = next ? '1' : '0';
+                    publicToggle.textContent = next ? 'Hide from visitors' : 'Show to visitors';
+                    if (noteEl) noteEl.dataset.public = next ? '1' : '0';
+                } catch (err) {
+                    pinError.textContent = err.message || 'The visitor door would not move.';
+                } finally {
+                    publicToggle.disabled = false;
                 }
                 return;
             }

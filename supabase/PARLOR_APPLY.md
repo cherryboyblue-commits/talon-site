@@ -127,3 +127,13 @@ Until that table exists, the ledger can still list comments, replies, and hearts
 `supabase/migrations/20261223_parlor_member_requests.sql` raises corkboard and ledger comment limits from 280 to 600 characters. It also lets a signed-in member mend their own corkboard note, corkboard comment, or ledger encouragement for 10 minutes after posting, and take down their own corkboard note. It adds the missing `parlor_comments` DELETE policy so a member can take down their own corkboard comment and the steward can take down any. Production currently has SELECT and INSERT policies only on that table. Ledger encouragement delete for the author already existed. Pinning a note to the top stays steward-only. The file is safe to re-run. Apply it in the SQL editor only after Talon approves publishing. The site workflow does not apply it.
 
 Until that migration is applied, a 600-character comment is refused by the old 280-character check, Mend / Take down on a member's own note is refused by the current update and delete policies, and corkboard comment Take down is refused because `parlor_comments` has no DELETE policy.
+
+## Public song threads (not applied yet)
+
+`supabase/migrations/20261229_parlor_public_song_threads.sql` lets visitors read only public Campfire Radio song threads. It adds `is_public`, `radio_station`, and `radio_slug` on `parlor_notes`. Steward-written song threads become public. Member song threads stay private unless the steward uses **Show to visitors** on that pin. Prayer Requests stay closed. Visitors never receive table grants. They call `parlor_public_song_thread` and `parlor_public_song_thread_exists`, which return author names, note text, comments, and heart counts only. Apply this in the SQL editor only after Talon approves publishing. Rollback: `supabase/migrations/20261229_parlor_public_song_threads.rollback.sql`.
+
+Until that migration is applied, a signed-out visitor who opens a song-thread link sees that the thread is not open yet, and the Talk button falls back to Join the Parlor.
+
+## Welcome thread (not applied yet)
+
+`supabase/migrations/20261229b_parlor_welcome_thread.sql` pins one "Pull Up a Chair" note if it is not already on the board. Apply it after the public song-thread migration. It does not make that thread public. Rollback: `supabase/migrations/20261229b_parlor_welcome_thread.rollback.sql`. The site also shows a skippable welcome card after sign-up when there is no explicit return destination.

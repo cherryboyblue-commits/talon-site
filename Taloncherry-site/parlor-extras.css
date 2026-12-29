@@ -107,6 +107,28 @@
     color: #2c1a12;
 }
 .first-memory .fm-copy { margin: 0.35rem 0 0; font-size: 0.95rem; color: #3d2418; }
+.fm-button-quiet {
+    background: transparent;
+    color: #5c3310;
+}
+.pin-public-toggle {
+    margin-left: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid #8a6238;
+    border-radius: 4px;
+    background: transparent;
+    color: #5c3310;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+body.is-parlor-visitor .pin-comment-form,
+body.is-parlor-visitor .pin-comment-reply-form {
+    display: none;
+}
 
 /* Weekly digest switch on the profile form */
 .digest-pref {
