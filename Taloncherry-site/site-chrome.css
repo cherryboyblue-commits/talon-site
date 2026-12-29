@@ -1,0 +1,277 @@
+/* Thin house header, slide-out map, and shared cleanup.
+   Backgrounds stay in site-atmosphere.css and are not restyled here. */
+:root {
+    --house-gold: #d9ab55;
+    --house-gold-soft: #f0d089;
+    --house-ink: #2c1a12;
+    --house-paper: rgba(253, 246, 227, 0.88);
+}
+
+.site-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.35rem 8.6rem 0.35rem 5.6rem;
+    background: rgba(12, 8, 6, 0.42);
+    border-bottom: 1px solid rgba(217, 171, 85, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.site-chrome-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--house-gold-soft);
+    text-decoration: none;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+}
+.site-chrome-logo:focus-visible,
+.site-chrome-menu:focus-visible,
+.site-chrome-account:focus-visible,
+.house-map a:focus-visible,
+.house-map button:focus-visible {
+    outline: 2px solid var(--house-gold-soft);
+    outline-offset: 2px;
+}
+.site-chrome-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+.site-chrome-account {
+    color: var(--house-gold-soft);
+    text-decoration: none;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.82rem;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.site-chrome-menu {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid rgba(217, 171, 85, 0.45);
+    border-radius: 0.55rem;
+    background: rgba(20, 12, 8, 0.35);
+    color: var(--house-gold-soft);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.house-map-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(8, 5, 3, 0.38);
+}
+.house-map-backdrop[hidden],
+.house-map[hidden] { display: none !important; }
+.house-map {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 50;
+    width: min(22rem, 92vw);
+    height: 100%;
+    overflow: auto;
+    padding: 1.1rem 1.15rem 2rem;
+    background: rgba(28, 18, 12, 0.94);
+    border-left: 1px solid rgba(217, 171, 85, 0.35);
+    box-shadow: -12px 0 28px rgba(0, 0, 0, 0.28);
+    color: #f6edd8;
+}
+.house-map h2 {
+    margin: 0 0 0.85rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+}
+.house-map-group { margin: 0 0 1.1rem; }
+.house-map-kicker {
+    margin: 0 0 0.4rem;
+    color: var(--house-gold);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.house-map a {
+    display: flex;
+    align-items: center;
+    min-height: 2.85rem;
+    padding: 0.35rem 0.55rem;
+    color: #f6edd8;
+    text-decoration: none;
+    border-radius: 0.45rem;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.15rem;
+}
+.house-map a[aria-current="page"] {
+    color: #1a140c;
+    background: var(--house-gold);
+}
+.house-map-close {
+    min-height: 2.75rem;
+    margin-bottom: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(217, 171, 85, 0.45);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--house-gold-soft);
+    cursor: pointer;
+}
+
+.site-mini-player {
+    position: fixed;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 0.7rem;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 0.45rem 0.6rem;
+    background: rgba(18, 11, 8, 0.72);
+    border: 1px solid rgba(217, 171, 85, 0.35);
+    border-radius: 0.7rem;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+    color: #f6edd8;
+    backdrop-filter: blur(8px);
+}
+.site-mini-player[hidden] { display: none !important; }
+.site-mini-player button {
+    min-width: 2.6rem;
+    min-height: 2.6rem;
+    border: 1px solid rgba(217, 171, 85, 0.4);
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--house-gold-soft);
+    cursor: pointer;
+}
+.site-mini-title {
+    flex: 1;
+    min-width: 0;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 0.98rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.site-mini-resume {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.home-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 11rem;
+    min-height: 3.4rem;
+    margin: 0.4rem 0 1rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid #c4a35a;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e0bc6a, #a67c2d);
+    color: #1a140c;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.25rem;
+    text-decoration: none;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.22);
+}
+.home-doors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    width: min(36rem, 100%);
+    margin: 0.4rem auto 1rem;
+}
+.home-door {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.4rem;
+    padding: 0.7rem 0.5rem;
+    border: 1px solid rgba(217, 171, 85, 0.4);
+    border-radius: 0.7rem;
+    background: rgba(18, 11, 8, 0.38);
+    color: var(--house-gold-soft);
+    text-decoration: none;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.05rem;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+}
+body.song-body {
+    margin: 0;
+    background: #090503;
+    color: #f6edd8;
+}
+body.song-body .lake-background,
+body.song-body #rain-container {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+body.song-body main { position: relative; z-index: 10; }
+.song-page-card {
+    max-width: 42rem;
+    margin: 5.5rem auto 2rem;
+    padding: 1.2rem 1.25rem 1.4rem;
+    background: rgba(253, 246, 227, 0.9);
+    color: var(--house-ink);
+    border: 1px solid rgba(196, 163, 90, 0.55);
+    border-radius: 0.9rem;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+}
+.song-page-card h1,
+.song-page-card h2 {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-weight: 400;
+}
+.song-lyrics {
+    white-space: pre-wrap;
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.12rem;
+    line-height: 1.55;
+}
+.song-page-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+.song-page-links a {
+    color: #7a4e18;
+}
+
+a { text-underline-offset: 0.16em; }
+.crossroads a,
+.home-nav a,
+.song-share-parlor,
+.site-mini-player a {
+    color: var(--house-gold);
+}
+
+@media (max-width: 720px) {
+    .site-chrome { padding-left: 4.4rem; padding-right: 7.6rem; }
+    .site-chrome-account { max-width: 5.5rem; }
+    .home-doors { grid-template-columns: 1fr; }
+    .house-map {
+        left: 0;
+        right: 0;
+        width: auto;
+    }
+}

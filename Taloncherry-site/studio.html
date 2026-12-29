@@ -100,6 +100,7 @@
         .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
+    <link rel="stylesheet" href="site-chrome.css">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
     <div class="fixed inset-0 z-0 lake-background filter brightness-[0.42] contrast-125"></div>
@@ -394,5 +395,16 @@
     <script src="site-content.js?v=radio"></script>
     <script src="indieweb.js"></script>
     <script src="studio.js?v=seek-buffer"></script>
+    <script>
+        document.querySelectorAll('#studio-tracklist li[id]').forEach(function (row) {
+            var link = document.createElement('a');
+            link.href = 'songs/' + row.id + '.html';
+            link.textContent = 'Song page';
+            link.className = 'studio-song-page';
+            row.appendChild(link);
+        });
+    </script>
+    <script src="site-chrome.js"></script>
+    <script src="site-player.js"></script>
 </body>
 </html>

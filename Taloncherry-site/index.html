@@ -187,6 +187,10 @@
             border-radius: 50%;
             flex: none;
         }
+        .home-body .h-entry-host.indie-sr,
+        .home-body .h-feed.indie-sr {
+            display: none !important;
+        }
         .home-mail-cue,
         .home-mail-cue:link,
         .home-mail-cue:visited {
@@ -199,6 +203,7 @@
             color: #e8d5a3;
         }
     </style>
+    <link rel="stylesheet" href="site-chrome.css">
 </head>
 <body class="home-body">
     <div class="fixed-sky lake-background"></div>
@@ -224,7 +229,7 @@
             <img class="u-photo" src="Images/Me1.jpg" alt="Portrait of Talon Cherry" width="1" height="1" data-site-src="identity.portrait">
         </div>
         <p class="home-tagline"><span data-site="identity.tagline">Time can only take the joy you never shared</span><button type="button" class="home-study-mark" id="study-trigger" aria-hidden="true" tabindex="-1">.</button></p>
-        <nav class="home-nav" aria-label="Primary" data-site-nav="nav">
+        <nav class="home-nav indie-sr" aria-label="Primary" data-site-nav="nav">
             <a href="music.html">Radio</a>
             <a href="studio.html">Studio</a>
             <a href="writings.html">Writing</a>
@@ -232,8 +237,14 @@
             <a href="social.html">Social</a>
             <a href="forum.html">Parlor</a>
         </nav>
+        <a class="home-play" href="studio.html#the-keeper-of-her-shadow">Play The Keeper of Her Shadow</a>
+        <nav class="home-doors" aria-label="Doorways">
+            <a class="home-door" href="music.html">Listen</a>
+            <a class="home-door" href="writings.html">Read</a>
+            <a class="home-door" href="forum.html">Pull Up a Chair</a>
+        </nav>
         <a class="album-buy album-buy--home" href="https://elasticstage.com/thekeeperofhershadow" target="_blank" rel="noopener noreferrer" aria-label="Buy the CD / Vinyl (opens in a new tab)">Buy the CD / Vinyl</a>
-        <div class="h-entry h-entry-host">
+        <div class="h-entry h-entry-host indie-sr" aria-hidden="true">
             <a class="album-listen album-listen--home u-url" href="studio.html">
                 <img class="u-photo" src="Images/The-Keeper-of-Her-Shadow.jpg" width="320" height="320" alt="Album cover for The Keeper of Her Shadow by Talon Cherry">
                 <span>
@@ -475,5 +486,7 @@
             window.TalonStudy.openModal({ onSuccess: window.TalonStudy.afterHome });
         });
     </script>
+    <script src="site-chrome.js"></script>
+    <script src="site-player.js"></script>
 </body>
 </html>
