@@ -95,11 +95,17 @@ test("migration stays tightly scoped and reversible", function () {
   assert.match(sql, /revoke all on public\.parlor_notes, public\.parlor_comments, public\.parlor_likes, public\.parlor_profiles from anon/);
   assert.match(sql, /lower\(coalesce\(n\.category, 'general'\)\) <> 'prayer'/);
   assert.match(sql, /Only the steward may open a song thread to visitors/);
+  assert.match(sql, /parlor_set_song_thread_public\(p_note_id bigint, p_public boolean\)/);
+  assert.match(sql, /parlor_user_is_steward\(note_user uuid\)/);
+  assert.doesNotMatch(sql, /note_author/);
+  assert.doesNotMatch(sql, /author.*=.*talon86/i);
+  assert.doesNotMatch(sql, /p_note_id uuid/);
   assert.doesNotMatch(sql, /grant select on public\.parlor_notes to anon/i);
   assert.doesNotMatch(sql, /grant select on public\.member_entries to anon/i);
   assert.doesNotMatch(sql, /service_role/);
   assert.match(rollback, /drop column if exists is_public/);
   assert.match(rollback, /drop function if exists public\.parlor_public_song_thread/);
+  assert.match(rollback, /parlor_set_song_thread_public\(bigint, boolean\)/);
 });
 
 test("welcome migration does not duplicate and can roll back", function () {
@@ -107,6 +113,9 @@ test("welcome migration does not duplicate and can roll back", function () {
   const rollback = readFileSync(join(root, "supabase/migrations/20261229b_parlor_welcome_thread.rollback.sql"), "utf8");
   assert.match(sql, /What song brought you here, and where are you listening from\?/);
   assert.match(sql, /if exists/);
+  assert.match(sql, /user_id = steward_id/);
+  assert.doesNotMatch(sql, /parlor_note_is_steward/);
+  assert.doesNotMatch(sql, /parlor_user_is_steward\(user_id, author\)/);
   assert.match(rollback, /Pull Up a Chair/);
 });
 

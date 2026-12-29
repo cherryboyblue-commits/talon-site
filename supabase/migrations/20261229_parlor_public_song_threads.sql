@@ -6,13 +6,22 @@
 -- Do not apply it from the site workflow, and do not apply it to preview.
 -- Rollback: supabase/migrations/20261229_parlor_public_song_threads.rollback.sql
 --
+-- Live types this file depends on:
+--   parlor_notes.id bigint
+--   parlor_comments.id uuid, parlor_comments.note_id bigint, parent_id uuid
+--   parlor_likes.note_id bigint
+--   parlor_notes.user_id uuid
+--
 -- What this file does:
 --   * Adds is_public, radio_station, and radio_slug on parlor_notes.
 --   * Fills radio_station / radio_slug from the existing [Radio: station/slug] tag.
---   * Marks a song thread public when the steward wrote it. Member threads stay
---     private unless the steward later marks them public.
+--   * Marks a song thread public when the steward account wrote it. The steward
+--     is the account id already used by is_parlor_admin(): the house email or
+--     app_metadata role steward/admin. Author text is never used.
+--   * Member threads stay private unless the steward later marks them public.
 --   * Prayer Requests can never be public.
---   * Only the steward may change is_public.
+--   * Members cannot set is_public, radio_station, or radio_slug on insert or
+--     update. Only the steward RPC may change is_public.
 --   * Adds security-definer RPCs that return a redacted public song thread
 --     (author name, note, date, comments, heart count). No user ids, emails,
 --     photographs, or profile rows.
@@ -34,6 +43,19 @@ create index if not exists parlor_notes_public_song_idx
   on public.parlor_notes (radio_station, radio_slug)
   where is_public = true;
 
+-- Members keep the insert/update they already had on the older columns.
+-- The new public flag and derived radio columns stay off the member grant.
+revoke insert, update on public.parlor_notes from authenticated;
+grant insert (
+  id, user_name, message, user_id, created_at, author, note, image_url, category, is_pinned
+) on public.parlor_notes to authenticated;
+grant update (
+  id, user_name, message, user_id, created_at, author, note, image_url, category, is_pinned
+) on public.parlor_notes to authenticated;
+revoke insert (is_public, radio_station, radio_slug),
+       update (is_public, radio_station, radio_slug)
+  on public.parlor_notes from anon, public;
+
 -- ---------------------------------------------------------------------------
 -- Parse the Campfire Radio tag already stored in the note text
 -- ---------------------------------------------------------------------------
@@ -51,23 +73,29 @@ $$;
 
 revoke all on function public.parlor_radio_parts(text) from public, anon, authenticated;
 
-create or replace function public.parlor_note_is_steward(note_user uuid, note_author text)
+-- Steward identity is the account id, matching is_parlor_admin():
+-- house email or app_metadata role. A display name is not enough.
+create or replace function public.parlor_user_is_steward(note_user uuid)
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
   select exists (
     select 1
     from auth.users u
     where u.id = note_user
-      and lower(u.email) = 'mr_jones86@ymail.com'
-  )
-  or lower(btrim(coalesce(note_author, ''))) = 'talon86';
+      and (
+        lower(u.email) = 'mr_jones86@ymail.com'
+        or lower(coalesce(u.raw_app_meta_data ->> 'role', '')) in ('steward', 'admin')
+      )
+  );
 $$;
 
-revoke all on function public.parlor_note_is_steward(uuid, text) from public, anon, authenticated;
+revoke all on function public.parlor_user_is_steward(uuid) from public, anon, authenticated;
+
+drop function if exists public.parlor_note_is_steward(uuid, text);
 
 -- ---------------------------------------------------------------------------
 -- Keep radio columns, public default, and prayer lock in sync
@@ -97,9 +125,11 @@ begin
     return new;
   end if;
 
-  steward := public.parlor_note_is_steward(new.user_id, new.author);
+  steward := public.parlor_user_is_steward(new.user_id);
 
   if tg_op = 'INSERT' then
+    -- Ignore any client-supplied public flag. Only the steward account opens
+    -- its own song thread on insert.
     if steward then
       new.is_public := true;
     else
@@ -113,7 +143,6 @@ begin
       raise exception 'Only the steward may open a song thread to visitors.';
     end if;
     if auth.uid() is not null
-       and not steward
        and not public.is_parlor_admin() then
       new.is_public := coalesce(old.is_public, false);
     end if;
@@ -132,14 +161,22 @@ create trigger parlor_notes_sync_song_thread
 
 revoke execute on function public.parlor_notes_sync_song_thread() from public, anon, authenticated;
 
--- The earlier mend guard still runs. This extra guard only locks is_public
--- and the derived radio columns for anyone who is not the steward.
+-- Extra guard: a member cannot flip is_public even if a grant is restored.
 create or replace function public.parlor_notes_guard_public_flag()
 returns trigger
 language plpgsql
 set search_path = public
 as $$
 begin
+  if tg_op = 'INSERT' then
+    if auth.uid() is not null
+       and coalesce(new.is_public, false)
+       and not public.is_parlor_admin() then
+      new.is_public := false;
+    end if;
+    return new;
+  end if;
+
   if auth.uid() is not null
      and new.is_public is distinct from old.is_public
      and not public.is_parlor_admin() then
@@ -151,7 +188,7 @@ $$;
 
 drop trigger if exists parlor_notes_guard_public_flag on public.parlor_notes;
 create trigger parlor_notes_guard_public_flag
-  before update
+  before insert or update
   on public.parlor_notes
   for each row
   execute function public.parlor_notes_guard_public_flag();
@@ -187,13 +224,16 @@ update public.parlor_notes n
    and n.radio_station is not null
    and n.radio_slug is not null
    and lower(coalesce(n.category, 'general')) <> 'prayer'
-   and public.parlor_note_is_steward(n.user_id, n.author);
+   and public.parlor_user_is_steward(n.user_id);
 
 -- ---------------------------------------------------------------------------
--- Steward switch: open or close one song thread to visitors
+-- Steward switch: open or close one song thread to visitors.
+-- parlor_notes.id is bigint on the live database.
 -- ---------------------------------------------------------------------------
 
-create or replace function public.parlor_set_song_thread_public(p_note_id uuid, p_public boolean)
+drop function if exists public.parlor_set_song_thread_public(uuid, boolean);
+
+create or replace function public.parlor_set_song_thread_public(p_note_id bigint, p_public boolean)
 returns boolean
 language plpgsql
 security definer
@@ -219,8 +259,8 @@ begin
 end;
 $$;
 
-revoke all on function public.parlor_set_song_thread_public(uuid, boolean) from public, anon;
-grant execute on function public.parlor_set_song_thread_public(uuid, boolean) to authenticated;
+revoke all on function public.parlor_set_song_thread_public(bigint, boolean) from public, anon;
+grant execute on function public.parlor_set_song_thread_public(bigint, boolean) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Redacted public read. Anon never receives table grants.
@@ -272,7 +312,7 @@ begin
               'author', c.author,
               'comment', c.comment,
               'created_at', c.created_at,
-              'parent_id', to_jsonb(c) -> 'parent_id'
+              'parent_id', c.parent_id
             )
             order by c.created_at
           )

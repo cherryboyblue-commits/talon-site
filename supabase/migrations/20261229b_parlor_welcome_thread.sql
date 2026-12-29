@@ -1,6 +1,7 @@
 -- Dec 29, 2026: pinned "Pull Up a Chair" welcome thread.
 -- Safe to re-run. Inserts at most one welcome note, and only when the
 -- steward account already exists. Does not make the thread public.
+-- Steward identity is the account id, never the author text.
 --
 -- Apply this in the Supabase SQL editor only after Talon approves publishing.
 -- Do not apply it from the site workflow, and do not apply it to preview.
@@ -18,6 +19,18 @@ begin
     return;
   end if;
 
+  select u.id into steward_id
+    from auth.users u
+   where lower(u.email) = 'mr_jones86@ymail.com'
+      or lower(coalesce(u.raw_app_meta_data ->> 'role', '')) in ('steward', 'admin')
+   order by case when lower(u.email) = 'mr_jones86@ymail.com' then 0 else 1 end
+   limit 1;
+
+  if steward_id is null then
+    raise notice 'steward account is missing; skip welcome thread';
+    return;
+  end if;
+
   if exists (
     select 1
     from public.parlor_notes
@@ -28,17 +41,7 @@ begin
        set is_pinned = true
      where note like 'Pull Up a Chair%'
        and coalesce(is_pinned, false) = false
-       and public.parlor_note_is_steward(user_id, author);
-    return;
-  end if;
-
-  select u.id into steward_id
-    from auth.users u
-   where lower(u.email) = 'mr_jones86@ymail.com'
-   limit 1;
-
-  if steward_id is null then
-    raise notice 'steward account is missing; skip welcome thread';
+       and user_id = steward_id;
     return;
   end if;
 
