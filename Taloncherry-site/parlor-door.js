@@ -137,10 +137,13 @@
           });
           if (error) throw error;
           await trackSignUp();
+          const afterSignup = (window.parlorPublic && window.parlorPublic.afterSignupHref)
+            ? window.parlorPublic.afterSignupHref(params.get("next"), next)
+            : next;
           if (result.session) {
             await parlorStampAdminIdentity(client, result.user || result.session.user);
             await parlorAttachSignupLikeness();
-            location.replace(next);
+            location.replace(afterSignup);
             return;
           }
           const { error: signInError } = await client.auth.signInWithPassword({ email, password });
@@ -148,7 +151,7 @@
             const { data: after } = await client.auth.getUser();
             await parlorStampAdminIdentity(client, after && after.user);
             await parlorAttachSignupLikeness();
-            location.replace(next);
+            location.replace(afterSignup);
             return;
           }
           errorEl.style.color = "#3f6212";
