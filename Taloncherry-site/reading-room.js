@@ -6,8 +6,8 @@
  */
 (function () {
   var SITE = "https://www.taloncherry.com";
-  var LABELS = { memories: "Memory", memory: "Memory", dreams: "Dream", dream: "Dream", poetry: "Poetry & Lyrics", stories: "Short Story", story: "Short Story" };
-  var TAB = { memory: "memories", dream: "dreams", story: "stories" };
+  var LABELS = { memories: "Memory", memory: "Memory", dreams: "Dream", dream: "Dream", poetry: "Poetry & Lyrics", stories: "Short Story", story: "Short Story", essays: "Essay", essay: "Essay" };
+  var TAB = { memory: "memories", dream: "dreams", story: "stories", essay: "essays" };
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

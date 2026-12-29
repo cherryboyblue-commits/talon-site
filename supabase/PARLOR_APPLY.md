@@ -137,3 +137,9 @@ Until that migration is applied, a signed-out visitor who opens a song-thread li
 ## Welcome thread (not applied yet)
 
 `supabase/migrations/20261229b_parlor_welcome_thread.sql` pins one "Pull Up a Chair" note if it is not already on the board. Apply it after the public song-thread migration. It does not make that thread public. Rollback: `supabase/migrations/20261229b_parlor_welcome_thread.rollback.sql`. The site also shows a skippable welcome card after sign-up when there is no explicit return destination.
+
+## Ledger Essays drawer (not applied yet)
+
+`supabase/migrations/20261229c_ledger_essays.sql` extends `member_entries_category_check` so a ledger page may also be filed as `essays` or `essay`. It does not change RLS policies or any other column. Apply it in the SQL editor only after Talon approves publishing. Rollback: `supabase/migrations/20261229c_ledger_essays.rollback.sql`. The rollback refuses to run while any essay pages are still in `member_entries`.
+
+Until that migration is applied, the ledger can show the Essays drawer, but saving an essay is refused by the old check. The page says the Essays drawer is not open yet and does not file the piece under Memories.

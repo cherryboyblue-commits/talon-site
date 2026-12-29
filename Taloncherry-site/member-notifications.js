@@ -40,8 +40,30 @@
     return body ? "your note “" + body + "”" : "your note";
   }
 
+  function workDrawerLabel(row) {
+    const category = String((row && row.category) || "").trim().toLowerCase();
+    if (category === "memory" || category === "memories") return "memory";
+    if (category === "dream" || category === "dreams") return "dream";
+    if (category === "poetry" || category === "lyrics" || category === "poetry_lyrics" || category === "poetry-lyrics") return "poem";
+    if (category === "story" || category === "stories" || category === "short_stories" || category === "short-stories") return "story";
+    if (category === "essay" || category === "essays") return "essay";
+    return "";
+  }
+
+  function workTab(category) {
+    const value = String(category || "").trim().toLowerCase();
+    if (value === "memory" || value === "memories") return "memories";
+    if (value === "dream" || value === "dreams") return "dreams";
+    if (value === "poetry" || value === "lyrics" || value === "poetry_lyrics" || value === "poetry-lyrics") return "poetry";
+    if (value === "story" || value === "stories" || value === "short_stories" || value === "short-stories") return "stories";
+    if (value === "essay" || value === "essays") return "essays";
+    return value;
+  }
+
   function workLabel(row) {
     const title = clip((row && row.title) || "", 42);
+    const drawer = workDrawerLabel(row);
+    if (drawer) return title ? "your " + drawer + " “" + title + "”" : "your " + drawer;
     return title ? "your page “" + title + "”" : "your ledger page";
   }
 
@@ -113,7 +135,8 @@
   function workHref(ownerName, ownerId, category, entryId, commentId) {
     const user = String(ownerName || ownerId || "").trim();
     let href = "member.html?user=" + encodeURIComponent(user);
-    if (category) href += "&tab=" + encodeURIComponent(String(category));
+    const tab = workTab(category);
+    if (tab) href += "&tab=" + encodeURIComponent(tab);
     href += "&work=" + encodeURIComponent(String(entryId));
     if (commentId) {
       href += "&comment=" + encodeURIComponent(String(commentId));
