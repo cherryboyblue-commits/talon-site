@@ -10,7 +10,7 @@
     <meta property="og:site_name" content="Talon Cherry">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="A Member's Ledger | The Parlor | Talon T. Cherry">
-    <meta property="og:description" content="Memories, dreams, poems and stories kept by members of the Parlor at taloncherry.com.">
+    <meta property="og:description" content="Memories, dreams, poems, stories and essays kept by members of the Parlor at taloncherry.com.">
     <meta property="og:url" content="https://www.taloncherry.com/member.html">
     <meta property="og:image" content="https://www.taloncherry.com/Images/og-share.jpg">
     <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="A Member's Ledger | The Parlor | Talon T. Cherry">
-    <meta name="twitter:description" content="Memories, dreams, poems and stories kept by members of the Parlor at taloncherry.com.">
+    <meta name="twitter:description" content="Memories, dreams, poems, stories and essays kept by members of the Parlor at taloncherry.com.">
     <meta name="twitter:image" content="https://www.taloncherry.com/Images/og-share.jpg">
     <meta name="twitter:image:alt" content="Talon T. Cherry, musician and writer. Oregon roots, West Texas soil.">
     <script>
@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="parlor.css?v=21">
-    <link rel="stylesheet" href="member.css?v=17">
+    <link rel="stylesheet" href="member.css?v=18">
     <link rel="stylesheet" href="parlor-extras.css?v=4">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -105,6 +105,7 @@
                         <button type="button" class="ledger-recent-filter" data-recent="dreams" aria-pressed="false">Dreams</button>
                         <button type="button" class="ledger-recent-filter" data-recent="poetry" aria-pressed="false">Poetry</button>
                         <button type="button" class="ledger-recent-filter" data-recent="stories" aria-pressed="false">Stories</button>
+                        <button type="button" class="ledger-recent-filter" data-recent="essays" aria-pressed="false">Essays</button>
                     </div>
                 </div>
                 <p id="ledger-recent-status" class="ledger-recent-status" role="status"></p>
@@ -115,6 +116,7 @@
                 <button type="button" class="ledger-tab" role="tab" data-category="dreams" aria-selected="false">Dreams</button>
                 <button type="button" class="ledger-tab" role="tab" data-category="poetry" aria-selected="false">Poetry &amp; Lyrics</button>
                 <button type="button" class="ledger-tab" role="tab" data-category="stories" aria-selected="false">Short Stories</button>
+                <button type="button" class="ledger-tab" role="tab" data-category="essays" aria-selected="false">Essays</button>
             </div>
             <div class="ledger-toolbar">
                 <button type="button" id="ledger-edit" class="ledger-write" hidden>Edit profile</button>
@@ -122,6 +124,16 @@
             <p id="ledger-error" class="ledger-error"></p>
             <form id="ledger-compose" class="ledger-compose" hidden>
                 <p class="ledger-compose-kicker">A new page in this drawer</p>
+                <label class="block mb-3 text-left">
+                    <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Drawer</span>
+                    <select class="parlor-field" id="compose-category" name="category">
+                        <option value="memories">Memories</option>
+                        <option value="dreams">Dreams</option>
+                        <option value="poetry">Poetry &amp; Lyrics</option>
+                        <option value="stories">Short Stories</option>
+                        <option value="essays">Essays</option>
+                    </select>
+                </label>
                 <label class="block mb-3 text-left">
                     <span class="block text-[10px] font-mono tracking-[0.2em] uppercase text-[#7a4e18] mb-1">Title</span>
                     <input class="parlor-field" id="compose-title" name="title" maxlength="160" required placeholder="Name this piece…">
@@ -324,8 +336,8 @@
     <script src="parlor-campfire.js?v=1"></script>
     <script src="parlor-house.js?v=1"></script>
     <script src="parlor-thread.js?v=1"></script>
-    <script src="member-notifications.js?v=4"></script>
-    <script src="member.js?v=34"></script>
+    <script src="member-notifications.js?v=5"></script>
+    <script src="member.js?v=35"></script>
     <script src="site-chrome.js?v=3"></script>
     <script src="site-player.js?v=3"></script>
 </body>

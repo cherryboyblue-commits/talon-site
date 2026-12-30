@@ -3,7 +3,8 @@
     { id: "memories", label: "Memories" },
     { id: "dreams", label: "Dreams" },
     { id: "poetry", label: "Poetry & Lyrics" },
-    { id: "stories", label: "Short Stories" }
+    { id: "stories", label: "Short Stories" },
+    { id: "essays", label: "Essays" }
   ];
 
   function uuidLike(value) {
@@ -213,6 +214,7 @@
     if (value === "dream") return "dreams";
     if (value === "lyrics" || value === "poetry_lyrics" || value === "poetry-lyrics") return "poetry";
     if (value === "story" || value === "short_stories" || value === "short-stories" || value === "shortstories") return "stories";
+    if (value === "essay") return "essays";
     return CATS.some(function (item) { return item.id === value; }) ? value : "memories";
   }
 
@@ -222,7 +224,16 @@
     if (id === "dreams") return ["dreams", "dream"];
     if (id === "poetry") return ["poetry", "lyrics", "poetry_lyrics", "poetry-lyrics"];
     if (id === "stories") return ["stories", "story", "short_stories", "short-stories"];
+    if (id === "essays") return ["essays", "essay"];
     return [id];
+  }
+
+  function categoryCheckFailed(detail) {
+    return /23514|member_entries_category_check/i.test(String(detail || ""));
+  }
+
+  function essaysNeedMigrationMessage() {
+    return "The Essays drawer is not open on the ledger yet. Apply the Essays migration, then save again. This page was not filed under Memories.";
   }
 
   async function fetchProfile(lookup, currentUser) {
@@ -1269,6 +1280,8 @@
         btn.classList.toggle("is-active", on);
         btn.setAttribute("aria-selected", on ? "true" : "false");
       });
+      const composeCategory = document.getElementById("compose-category");
+      if (composeCategory) composeCategory.value = active;
       if (errorEl) errorEl.textContent = "";
       try {
         tabRows = await fetchEntries(profile.user_id, active);
@@ -1294,6 +1307,12 @@
       if (!btn) return;
       showTab(btn.dataset.category);
     });
+    const composeCategoryField = document.getElementById("compose-category");
+    if (composeCategoryField) {
+      composeCategoryField.addEventListener("change", function () {
+        showTab(composeCategoryField.value);
+      });
+    }
 
     const composeImagePicker = window.parlorBindImagePicker ? window.parlorBindImagePicker({
       input: document.getElementById("compose-image"),
@@ -1319,6 +1338,8 @@
       if (!isOwn) return;
       const title = String(document.getElementById("compose-title").value || "").trim();
       const body = attachRadioTag(String(document.getElementById("compose-body").value || "").trim(), document.getElementById("compose-radio"));
+      const composeCategory = document.getElementById("compose-category");
+      if (composeCategory) active = normalizeCategory(composeCategory.value);
       if (!title || !writingWithoutRadio(body)) return;
       const imageFile = (document.getElementById("compose-image").files || [])[0] || null;
       if (imageFile && window.parlorValidateImageFile) {
@@ -1379,8 +1400,14 @@
             }
           }
         }
-        if (!saved) throw new Error(lastDetail || "The page would not take the ink.");
+        if (!saved) {
+          if (active === "essays" && (categoryCheckFailed(lastDetail) || /category/i.test(lastDetail))) {
+            throw new Error(essaysNeedMigrationMessage());
+          }
+          throw new Error(lastDetail || "The page would not take the ink.");
+        }
         compose.reset();
+        if (composeCategory) composeCategory.value = active;
         if (composeImagePicker) composeImagePicker.clear();
         const composePreview = document.getElementById("compose-preview");
         if (composePreview) {
@@ -2076,7 +2103,8 @@
     }
 
     bindPreviewToggle("compose-preview-toggle", "compose-preview", "compose-title", "compose-body", function () {
-      return active;
+      const picker = document.getElementById("compose-category");
+      return picker ? normalizeCategory(picker.value) : active;
     });
     bindPreviewToggle("work-preview-toggle", "work-preview", "work-title", "work-body", function () {
       return openWork ? normalizeCategory(openWork.category) : active;
