@@ -194,6 +194,9 @@
             color: #5c4330;
         }
         .tw-line {
+            display: block;
+            position: relative;
+            clear: both;
             min-height: 1.65em;
             white-space: pre-wrap;
             word-break: break-word;
@@ -334,7 +337,7 @@
         }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
-    <link rel="stylesheet" href="site-chrome.css?v=2">
+    <link rel="stylesheet" href="site-chrome.css?v=3">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
 
@@ -439,13 +442,14 @@
                                 <a class="p-author h-card indie-sr" href="https://www.taloncherry.com/" tabindex="-1">Talon T. Cherry</a>
                                 <a class="indie-sr" href="https://fed.brid.gy/" tabindex="-1">https://fed.brid.gy/</a>
                             </li>
-                            <li class="h-entry" id="britanny">
+                            <li class="h-entry" id="brittany">
+                                <span id="britanny" class="indie-sr" aria-hidden="true"></span>
                                 <button type="button" data-chapter="britanny">
                                     <span class="tw-toc-num">Chapter VII</span>
                                     <span class="tw-toc-title p-name">Brittany</span>
                                     <span class="tw-toc-blurb e-content">I met you for the first time when you were ten years old...</span>
                                 </button>
-                                <a class="u-url indie-sr" href="https://www.taloncherry.com/life.html#britanny" tabindex="-1">#britanny</a>
+                                <a class="u-url indie-sr" href="https://www.taloncherry.com/life.html#brittany" tabindex="-1">#brittany</a>
                                 <a class="p-author h-card indie-sr" href="https://www.taloncherry.com/" tabindex="-1">Talon T. Cherry</a>
                                 <a class="indie-sr" href="https://fed.brid.gy/" tabindex="-1">https://fed.brid.gy/</a>
                             </li>
@@ -485,6 +489,7 @@
             <div class="tw-toolbar">
                 <button type="button" id="tw-back" hidden>Return to chapters</button>
                 <button type="button" id="tw-sound" aria-pressed="true">Keys on</button>
+                <button type="button" id="tw-type" hidden>Hear it typed</button>
                 <button type="button" id="tw-skip" hidden>Finish the page</button>
             </div>
             <div class="tw-nav" id="tw-nav"></div>
@@ -633,6 +638,7 @@
             document.getElementById('tw-read').hidden = true;
             document.getElementById('tw-back').hidden = true;
             document.getElementById('tw-skip').hidden = true;
+            document.getElementById('tw-type').hidden = true;
             document.getElementById('tw-nav').innerHTML = '';
             document.getElementById('tw-feed').classList.remove('is-done');
             document.getElementById('tw-body').innerHTML = '';
@@ -646,7 +652,8 @@
             document.getElementById('tw-subtitle').textContent = data.subtitle || '';
             document.getElementById('tw-body').innerHTML = '';
             document.getElementById('tw-back').hidden = false;
-            document.getElementById('tw-skip').hidden = false;
+            document.getElementById('tw-skip').hidden = true;
+            document.getElementById('tw-type').hidden = false;
             document.getElementById('tw-feed').classList.remove('is-done');
             document.getElementById('tw-feed').classList.remove('is-menu');
             const idx = chapterOrder.indexOf(key);
@@ -737,7 +744,14 @@
                 if (!chapter) return;
                 const li = document.createElement('li');
                 li.className = 'h-entry';
-                li.id = key;
+                li.id = key === 'britanny' ? 'brittany' : key;
+                if (key === 'britanny') {
+                    const oldAnchor = document.createElement('span');
+                    oldAnchor.id = 'britanny';
+                    oldAnchor.className = 'indie-sr';
+                    oldAnchor.setAttribute('aria-hidden', 'true');
+                    li.appendChild(oldAnchor);
+                }
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.setAttribute('data-chapter', key);
@@ -749,9 +763,9 @@
                 li.appendChild(btn);
                 const url = document.createElement('a');
                 url.className = 'u-url indie-sr';
-                url.href = 'https://www.taloncherry.com/life.html#' + key;
+                url.href = 'https://www.taloncherry.com/life.html#' + (key === 'britanny' ? 'brittany' : key);
                 url.tabIndex = -1;
-                url.textContent = '#' + key;
+                url.textContent = '#' + (key === 'britanny' ? 'brittany' : key);
                 const author = document.createElement('a');
                 author.className = 'p-author h-card indie-sr';
                 author.href = 'https://www.taloncherry.com/';
@@ -941,8 +955,10 @@
                 return '<div class="tw-line">' + escapeHtml(line) + '</div>';
             }).join('');
             document.getElementById('tw-feed').classList.add('is-done');
+            document.getElementById('tw-paper').classList.remove('is-rolling');
             document.getElementById('tw-paper').style.transform = '';
             document.getElementById('tw-skip').hidden = true;
+            document.getElementById('tw-type').hidden = false;
         }
 
         function charDelay(ch) {
@@ -955,8 +971,10 @@
         function typeNext() {
             if (typeIndex >= typeQueue.length) {
                 document.getElementById('tw-feed').classList.add('is-done');
+                document.getElementById('tw-paper').classList.remove('is-rolling');
                 document.getElementById('tw-paper').style.transform = '';
                 document.getElementById('tw-skip').hidden = true;
+                document.getElementById('tw-type').hidden = false;
                 if (currentLine) {
                     const caret = currentLine.querySelector('.tw-caret');
                     if (caret) caret.remove();
@@ -990,6 +1008,12 @@
             }
         }
 
+        function showChapterText(text) {
+            stopTyping();
+            typeQueue = wrapLines(text);
+            finishPage();
+        }
+
         function startTyping(text) {
             stopTyping();
             typeQueue = wrapLines(text);
@@ -998,6 +1022,7 @@
             document.getElementById('tw-body').innerHTML = '';
             document.getElementById('tw-feed').classList.remove('is-done');
             document.getElementById('tw-skip').hidden = false;
+            document.getElementById('tw-type').hidden = true;
             if (reduceMotion()) {
                 finishPage();
                 return;
@@ -1006,6 +1031,16 @@
                 feedPaper();
                 typeNext();
             });
+        }
+
+        function chapterKeyFromHash(raw) {
+            const key = String(raw || '').replace(/^#/, '');
+            if (key === 'brittany' || key === 'britanny') return 'britanny';
+            return key;
+        }
+
+        function chapterHash(key) {
+            return key === 'britanny' ? 'brittany' : key;
         }
 
         function openChapter(key) {
@@ -1021,11 +1056,11 @@
                 sheetBusy = true;
                 currentChapter = key;
                 unlockKeys();
-                history.replaceState(null, '', '#' + key);
+                history.replaceState(null, '', '#' + chapterHash(key));
                 ejectThenInsert(function () {
                     showReadSheet(key);
                 }, function () {
-                    startTyping(lifeData[key].text);
+                    showChapterText(lifeData[key].text);
                 });
             });
         }
@@ -1044,6 +1079,10 @@
         }
 
         document.getElementById('tw-skip').addEventListener('click', finishPage);
+        document.getElementById('tw-type').addEventListener('click', function () {
+            if (!currentChapter || typeof lifeData === 'undefined' || !lifeData[currentChapter]) return;
+            startTyping(lifeData[currentChapter].text);
+        });
         document.getElementById('tw-back').addEventListener('click', closeChapter);
         syncSoundButton();
         document.getElementById('tw-sound').addEventListener('click', function () {
@@ -1064,13 +1103,13 @@
         });
 
         lifeReady.then(function () {
-            const initialKey = location.hash.replace('#', '');
+            const initialKey = chapterKeyFromHash(location.hash);
             if (initialKey && typeof lifeData !== 'undefined' && lifeData[initialKey]) {
                 openChapter(initialKey);
             }
         });
     </script>
-    <script src="site-chrome.js?v=2"></script>
-    <script src="site-player.js"></script>
+    <script src="site-chrome.js?v=3"></script>
+    <script src="site-player.js?v=2"></script>
 </body>
 </html>

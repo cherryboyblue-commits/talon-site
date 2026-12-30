@@ -51,13 +51,19 @@
   function paint(state, blocked) {
     ensureBar();
     if (!state || state.dismissed || !state.src) {
-      bar.hidden = true;
+      hideBar();
       return;
     }
     bar.hidden = false;
+    document.body.classList.add("has-mini-player");
     document.getElementById("site-mini-title").textContent = state.title || "A song";
     document.getElementById("site-mini-toggle").textContent = state.playing && !blocked ? "Pause" : "Play";
     document.getElementById("site-mini-resume").hidden = !blocked;
+  }
+
+  function hideBar() {
+    if (bar) bar.hidden = true;
+    document.body.classList.remove("has-mini-player");
   }
 
   function attachAudio(state) {

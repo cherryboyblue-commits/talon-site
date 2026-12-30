@@ -106,7 +106,7 @@
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="site-atmosphere.css">
-    <link rel="stylesheet" href="studio.css">
+    <link rel="stylesheet" href="studio.css?v=2">
     <style>
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
         .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -369,6 +369,13 @@
             text-decoration: none;
         }
         .song-talk-parlor[hidden] { display: none !important; }
+        .radio-carry-note {
+            margin: 0.7rem 0 0;
+            color: #d6c4a4;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
         .song-talk-parlor:hover,
         .song-talk-parlor:focus-visible {
             color: #f6edd8;
@@ -412,7 +419,7 @@
         }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
-    <link rel="stylesheet" href="site-chrome.css?v=2">
+    <link rel="stylesheet" href="site-chrome.css?v=3">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
 
@@ -493,11 +500,12 @@
                     <div class="radio-meta mt-4 flex justify-between items-center px-2 text-xs font-mono text-zinc-400">
                         <span class="flex items-center space-x-2">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                            <span id="broadcast-status">Live Signal Locked</span>
+                            <span id="broadcast-status">Tap the dial to tune in</span>
                         </span>
                         <a id="radio-channel" href="https://www.youtube.com/@TalonCherry" target="_blank" class="hover:text-amber-400 transition" data-site="music.channel_label" data-site-href="identity.youtube_channel">Talon Cherry Channel ↗</a>
                     </div>
                     <a id="song-talk-parlor" class="song-talk-parlor" href="forum.html" hidden>Talk about this song in the Parlor</a>
+                    <p class="radio-carry-note">Campfire Radio plays on this page. Studio songs follow you around the site in the small player.</p>
                 </div>
             </div>
 
@@ -705,7 +713,8 @@
                 url = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(list);
             }
             if (!url) return '';
-            if (autoplay) url += (url.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1';
+            url += (url.indexOf('?') === -1 ? '?' : '&') + 'enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+            if (autoplay) url += '&autoplay=1';
             return url;
         }
 
@@ -904,6 +913,7 @@
             if (frame && radioLive && src && frame.dataset.tuned !== src) {
                 frame.dataset.tuned = src;
                 frame.src = src;
+                bindRadioPlayer();
             }
             if (frame) frame.title = song ? (song.title + ' — Talon Cherry Radio') : 'Talon Cherry Radio';
             document.getElementById('frequency-display').textContent = 'FREQ: ' + station.freq;
@@ -922,15 +932,15 @@
             radioLive = true;
             paintStation(currentStationIndex, { song: song, autoplay: true });
             writeTune(station.key, song.slug);
-            setStatus('Tuned: ' + song.title);
-            announce('Playing ' + song.title + '. The link is in the address bar.');
+            setStatus('Starting ' + song.title);
+            announce(song.title + ' is starting. The link is in the address bar.');
         }
 
         function armRadio() {
             if (radioLive) return false;
             radioLive = true;
             paintStation(currentStationIndex, { song: cuedSong, autoplay: !!cuedSong });
-            setStatus(cuedSong ? ('Tuned: ' + cuedSong.title) : 'Live Signal Locked');
+            setStatus(cuedSong ? ('Starting ' + cuedSong.title) : 'Tuning in');
             return true;
         }
 
@@ -941,7 +951,7 @@
             clearTune();
             paintStation(currentStationIndex + 1, { song: null });
             setTimeout(function () {
-                setStatus('Live Signal Locked');
+                setStatus('Tuning in');
             }, 600);
         }
 
@@ -1005,7 +1015,7 @@
                 // player stays unloaded until a tap, and that tap starts it.
                 paintStation(resolved.index, { song: resolved.song, autoplay: true });
                 if (location.hash) writeTune(stations[resolved.index].key, resolved.song.slug);
-                setStatus(radioLive ? ('Tuned: ' + resolved.song.title) : ('Tap to play ' + resolved.song.title));
+                setStatus(radioLive ? ('Starting ' + resolved.song.title) : ('Tap to play ' + resolved.song.title));
                 announce(resolved.song.title + ' is ready on ' + stations[resolved.index].title + '.');
             } else {
                 paintStation(0, { song: null });
@@ -1032,6 +1042,77 @@
             }
             paintStation(index, { song: song, autoplay: !!(song && tuned.indexOf('autoplay=1') !== -1) });
         }
+
+        let radioPlayer = null;
+        let radioWatch = 0;
+        function songForVideo(videoId) {
+            if (!videoId) return null;
+            for (let s = 0; s < stations.length; s++) {
+                const songs = stations[s].songs || [];
+                for (let i = 0; i < songs.length; i++) {
+                    if (songs[i].id === videoId) return { index: s, song: songs[i] };
+                }
+            }
+            return null;
+        }
+        function syncFromPlayer() {
+            if (!radioPlayer || typeof radioPlayer.getVideoData !== 'function') return;
+            let data = null;
+            let state = -1;
+            try {
+                data = radioPlayer.getVideoData();
+                state = radioPlayer.getPlayerState();
+            } catch (err) {
+                return;
+            }
+            const videoId = data && data.video_id;
+            const match = songForVideo(videoId);
+            if (match && (!cuedSong || cuedSong.slug !== match.song.slug || currentStationIndex !== match.index)) {
+                cuedSong = match.song;
+                currentStationIndex = match.index;
+                writeTune(stations[match.index].key, match.song.slug);
+                document.title = match.song.title + ' | Campfire Radio | Talon T. Cherry';
+                paintPoster(match.song);
+                renderSongs();
+                const frame = document.getElementById('radio-iframe');
+                if (frame) frame.title = match.song.title + ' — Talon Cherry Radio';
+            } else if (match) {
+                document.title = match.song.title + ' | Campfire Radio | Talon T. Cherry';
+            }
+            const title = (match && match.song.title) || (data && data.title) || '';
+            if (state === 1 && title) setStatus('Playing: ' + title);
+            else if (state === 2 && title) setStatus('Paused: ' + title);
+            else if (state === 3 && title) setStatus('Starting ' + title);
+            else if (title && radioLive) setStatus('Ready: ' + title);
+        }
+        function bindRadioPlayer() {
+            if (!window.YT || !window.YT.Player) return;
+            const frame = document.getElementById('radio-iframe');
+            if (!frame || !radioLive) return;
+            try {
+                radioPlayer = new YT.Player(frame, {
+                    events: {
+                        onReady: syncFromPlayer,
+                        onStateChange: syncFromPlayer
+                    }
+                });
+            } catch (err) {
+                radioPlayer = null;
+            }
+            if (!radioWatch) {
+                radioWatch = window.setInterval(syncFromPlayer, 1000);
+            }
+        }
+        window.onYouTubeIframeAPIReady = bindRadioPlayer;
+        (function loadYouTubeApi() {
+            if (window.YT && window.YT.Player) {
+                bindRadioPlayer();
+                return;
+            }
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+        })();
 
         const tunerKnob = document.getElementById('tuner-knob');
         if (tunerKnob) tunerKnob.addEventListener('click', rotateKnob);
@@ -1095,7 +1176,7 @@
             });
         }
     </script>
-    <script src="site-chrome.js?v=2"></script>
-    <script src="site-player.js"></script>
+    <script src="site-chrome.js?v=3"></script>
+    <script src="site-player.js?v=2"></script>
 </body>
 </html>

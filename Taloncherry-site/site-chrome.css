@@ -189,6 +189,13 @@
     cursor: pointer;
 }
 
+body.has-mini-player {
+    padding-bottom: 5.75rem;
+}
+body.house-map-open .site-mini-player {
+    visibility: hidden;
+    pointer-events: none;
+}
 .site-mini-player {
     position: fixed;
     left: 0.7rem;
@@ -219,13 +226,16 @@
     cursor: pointer;
 }
 .site-mini-title {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     font-family: "Instrument Serif", Georgia, serif;
     font-size: 0.98rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.site-mini-player button {
+    flex: 0 0 auto;
 }
 .site-mini-resume {
     font-size: 0.72rem;
@@ -389,6 +399,19 @@ a { text-underline-offset: 0.16em; }
         top: 3.05rem;
         height: calc(100% - 3.05rem);
     }
+}
+@media (max-width: 480px) {
+    .site-mini-player {
+        gap: 0.35rem;
+        padding: 0.4rem 0.45rem;
+    }
+    .site-mini-player button {
+        min-width: 2.35rem;
+        padding: 0 0.35rem;
+        font-size: 0.78rem;
+    }
+    .site-mini-title { font-size: 0.88rem; }
+    .site-mini-resume { display: none; }
 }
 @media (max-width: 380px) {
     .site-chrome {

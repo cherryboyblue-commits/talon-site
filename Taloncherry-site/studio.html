@@ -93,14 +93,14 @@
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="site-atmosphere.css">
-    <link rel="stylesheet" href="studio.css">
+    <link rel="stylesheet" href="studio.css?v=2">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
         .font-serif-custom { font-family: 'Instrument Serif', serif; }
         .font-sans-custom { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
-    <link rel="stylesheet" href="site-chrome.css?v=2">
+    <link rel="stylesheet" href="site-chrome.css?v=3">
 </head>
 <body class="bg-zinc-950 text-zinc-300 font-sans-custom antialiased selection:bg-amber-500 selection:text-zinc-950 overflow-x-hidden">
     <div class="fixed inset-0 z-0 lake-background filter brightness-[0.42] contrast-125"></div>
@@ -173,6 +173,7 @@
                     <p class="studio-onair" id="studio-onair"><span class="studio-onair-dot"></span> On air</p>
                     <h2 class="studio-now" id="studio-now-title">The Keeper of Her Shadow</h2>
                     <p class="studio-now-sub" id="studio-now-index">Track 01 / 14</p>
+                    <p class="studio-play-prompt" id="studio-play-prompt" hidden>Tap Play to start The Keeper of Her Shadow.</p>
                     <div class="studio-meters">
                         <canvas class="studio-eq" id="studio-eq" width="640" height="160" aria-hidden="true"></canvas>
                         <div class="studio-vu" aria-hidden="true"><span>L</span><div class="studio-vu-fill" id="studio-vu-l"></div></div>
@@ -394,7 +395,7 @@
 
     <script src="site-content.js?v=radio"></script>
     <script src="indieweb.js"></script>
-    <script src="studio.js?v=seek-buffer"></script>
+    <script src="studio.js?v=play-2"></script>
     <script>
         document.querySelectorAll('#studio-tracklist li[id]').forEach(function (row) {
             var link = document.createElement('a');
@@ -404,7 +405,7 @@
             row.appendChild(link);
         });
     </script>
-    <script src="site-chrome.js?v=2"></script>
-    <script src="site-player.js"></script>
+    <script src="site-chrome.js?v=3"></script>
+    <script src="site-player.js?v=2"></script>
 </body>
 </html>

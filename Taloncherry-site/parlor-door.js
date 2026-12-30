@@ -72,6 +72,28 @@
     return value;
   }
 
+  function parlorRoomName(next) {
+    const value = String(next || "");
+    if (/reading-room\.html/.test(value)) return "the Reading Room";
+    if (/member\.html/.test(value)) return "your Ledger";
+    if (/directory\.html/.test(value)) return "the Members Directory";
+    if (/forum\.html\?[^#]*station=/.test(value)) return "that song thread in the Parlor";
+    return "the Parlor";
+  }
+
+  function paintDoorAbout() {
+    const params = new URLSearchParams(location.search);
+    const next = parlorSafeNext(params.get("next"));
+    const room = document.getElementById("parlor-next-room");
+    if (room) {
+      room.textContent = params.get("next")
+        ? ("You were trying to reach " + parlorRoomName(next) + ".")
+        : "Sign in to reach the Parlor.";
+    }
+    const forgot = document.getElementById("parlor-forgot");
+    if (forgot) forgot.hidden = document.body.dataset.parlorMode === "signup";
+  }
+
   window.parlorBindAuthDoor = function () {
     const params = new URLSearchParams(location.search);
     const next = parlorSafeNext(params.get("next"));
@@ -81,18 +103,46 @@
     if (!form) return;
 
     setMode(params.get("mode") === "signup" ? "signup" : "signin");
+    paintDoorAbout();
     document.addEventListener("sitecopy", function () {
       setMode(document.body.dataset.parlorMode === "signup" ? "signup" : "signin");
+      paintDoorAbout();
     });
 
     document.getElementById("tab-signin").addEventListener("click", function () {
       errorEl.textContent = "";
       setMode("signin");
+      paintDoorAbout();
     });
     document.getElementById("tab-signup").addEventListener("click", function () {
       errorEl.textContent = "";
       setMode("signup");
+      paintDoorAbout();
     });
+    const forgot = document.getElementById("parlor-forgot");
+    if (forgot) {
+      forgot.addEventListener("click", async function () {
+        errorEl.textContent = "";
+        errorEl.style.color = "#7f1d1d";
+        const email = String((document.getElementById("parlor-email") || {}).value || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          errorEl.textContent = "Enter your email, then tap Forgot password.";
+          return;
+        }
+        forgot.disabled = true;
+        try {
+          const redirectTo = new URL("reset-password.html", location.href).href;
+          const { error } = await parlorClient().auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
+          if (error) throw error;
+          errorEl.style.color = "#3f6212";
+          errorEl.textContent = "If that email is on the guest book, a reset link is on its way.";
+        } catch (err) {
+          errorEl.textContent = err.message || "The reset letter would not send.";
+        } finally {
+          forgot.disabled = false;
+        }
+      });
+    }
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
