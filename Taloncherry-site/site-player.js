@@ -39,11 +39,9 @@
     bar.innerHTML =
       '<button type="button" id="site-mini-toggle" aria-label="Play or pause">Play</button>' +
       '<span class="site-mini-title" id="site-mini-title"></span>' +
-      '<button type="button" class="site-mini-resume" id="site-mini-resume" hidden>Resume</button>' +
       '<button type="button" id="site-mini-dismiss" aria-label="Dismiss player">Dismiss</button>';
     document.body.append(bar);
     document.getElementById("site-mini-toggle").addEventListener("click", toggle);
-    document.getElementById("site-mini-resume").addEventListener("click", function () { play(true); });
     document.getElementById("site-mini-dismiss").addEventListener("click", dismiss);
     return bar;
   }
@@ -51,13 +49,21 @@
   function paint(state, blocked) {
     ensureBar();
     if (!state || state.dismissed || !state.src) {
-      bar.hidden = true;
+      hideBar();
       return;
     }
     bar.hidden = false;
+    document.body.classList.add("has-mini-player");
     document.getElementById("site-mini-title").textContent = state.title || "A song";
-    document.getElementById("site-mini-toggle").textContent = state.playing && !blocked ? "Pause" : "Play";
-    document.getElementById("site-mini-resume").hidden = !blocked;
+    var toggleBtn = document.getElementById("site-mini-toggle");
+    var label = state.playing && !blocked ? "Pause" : (blocked ? "Resume" : "Play");
+    toggleBtn.textContent = label;
+    toggleBtn.setAttribute("aria-label", label);
+  }
+
+  function hideBar() {
+    if (bar) bar.hidden = true;
+    document.body.classList.remove("has-mini-player");
   }
 
   function attachAudio(state) {

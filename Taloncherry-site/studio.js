@@ -160,6 +160,15 @@
     onair.classList.toggle("is-live", on);
   }
 
+  function showPlayPrompt(show) {
+    const prompt = document.getElementById("studio-play-prompt");
+    if (!prompt) return;
+    prompt.hidden = !show;
+    if (show && tracks[current]) {
+      prompt.textContent = "Tap Play to start " + tracks[current].title + ".";
+    }
+  }
+
   function failPlayback() {
     loading = false;
     playing = false;
@@ -197,6 +206,7 @@
         if (token !== playToken) return;
         if (err && err.name === "AbortError") return;
         failPlayback();
+        showPlayPrompt(true);
       });
     }
   }
@@ -272,6 +282,7 @@
   audio.addEventListener("playing", function () {
     playing = true;
     loading = false;
+    showPlayPrompt(false);
     setPlayingUi(true);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
@@ -325,11 +336,17 @@
 
   const hash = (location.hash || "").replace(/^#/, "");
   const fromHash = tracks.findIndex(function (t) { return t.slug === hash; });
+  const wantsPlay = new URLSearchParams(location.search).get("play") === "1" && fromHash >= 0;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   select(fromHash >= 0 ? fromHash : 0, false);
   hashWrites = true;
   function settleTop() {
+    if (wantsPlay) return;
     if (pinTop && window.scrollY) window.scrollTo(0, 0);
+  }
+  function scrollToTrack() {
+    const row = tracks[current] && (tracks[current].button.closest("li") || tracks[current].button);
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: "center" });
   }
   settleTop();
   requestAnimationFrame(settleTop);
@@ -347,5 +364,11 @@
     settleTop();
     releasePin();
   }, 350);
+  if (wantsPlay) {
+    pinTop = false;
+    scrollToTrack();
+    playFrom(0);
+    setTimeout(scrollToTrack, 200);
+  }
   paintIdle();
 })();
