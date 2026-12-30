@@ -281,40 +281,45 @@
             .tw-key.is-mod { min-width: 2.2rem; }
             .tw-kb { margin-top: -3.4rem; padding: 0.5rem 0.4rem 0.7rem; }
         }
-        .tw-toolbar:not(:has(button:not([hidden]))) {
-            display: none;
-        }
-        .tw-toolbar {
+        .tw-read-actions {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            margin: 1.25rem 0 0;
+            gap: 0.65rem;
+            margin: 0 0 0.9rem;
         }
-        .tw-toolbar button {
+        .tw-read-actions button {
             appearance: none;
-            background: transparent;
-            border: 1px solid rgba(196, 163, 90, 0.35);
-            color: #d9ab55;
+            background: rgba(22, 14, 8, 0.88);
+            border: 1px solid rgba(217, 171, 85, 0.75);
+            color: #f6e2b0;
             font-family: ui-monospace, monospace;
-            font-size: 10px;
-            letter-spacing: 0.16em;
+            font-size: 12px;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            padding: 0.55rem 0.85rem;
-            border-radius: 6px;
+            padding: 0.7rem 1.15rem;
+            min-height: 2.75rem;
+            border-radius: 8px;
             cursor: pointer;
         }
-        .tw-toolbar button:hover,
-        .tw-toolbar button:focus-visible {
-            color: #fde68a;
-            border-color: rgba(253, 230, 138, 0.55);
+        .tw-read-actions button[hidden] { display: none; }
+        #tw-skip {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .tw-read-actions button:hover,
+        .tw-read-actions button:focus-visible {
+            color: #fff4d2;
+            border-color: rgba(253, 230, 138, 0.8);
             outline: none;
         }
+        .tw-nav:empty { display: none; }
         .tw-nav {
             display: flex;
             justify-content: space-between;
             gap: 1rem;
-            margin-top: 1.5rem;
+            margin: 0 0 0.85rem;
             font-family: ui-monospace, monospace;
             font-size: 10px;
             letter-spacing: 0.14em;
@@ -334,6 +339,39 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .tw-caret, .tw-key, .tw-paper.is-rolling { animation: none !important; transition: none !important; }
+        }
+        body.is-reading #life-header {
+            margin-bottom: 1.1rem;
+        }
+        body.is-reading #life-header h1 {
+            font-size: 2.35rem;
+            margin-bottom: 0.35rem;
+        }
+        @media (max-width: 800px) {
+            .tw-feed {
+                height: min(38vh, 18.5rem);
+            }
+            body.has-mini-player .tw-feed {
+                height: min(32vh, 16rem);
+            }
+            body.has-mini-player.is-reading #life-header {
+                margin-bottom: 0.65rem;
+            }
+            body.has-mini-player .tw-machine {
+                transform: scale(0.78);
+                transform-origin: top center;
+                margin-bottom: -2.4rem;
+            }
+        }
+        @media (min-width: 801px) {
+            body.has-mini-player.is-reading .tw-feed {
+                height: min(30vh, 15rem);
+            }
+            body.has-mini-player.is-reading .tw-machine {
+                transform: scale(0.74);
+                transform-origin: top center;
+                margin-bottom: -3.2rem;
+            }
         }
     </style>
     <link rel="stylesheet" href="site-tailwind.css">
@@ -375,6 +413,12 @@
         </div>
 
         <div class="tw-stage" id="tw-stage">
+            <div class="tw-read-actions" id="tw-read-actions">
+                <button type="button" id="tw-back" hidden>Return to chapters</button>
+                <button type="button" id="tw-skip" hidden>Read it in full</button>
+                <button type="button" id="tw-sound" aria-pressed="true">Keys on</button>
+            </div>
+            <div class="tw-nav" id="tw-nav"></div>
             <div class="tw-feed h-feed" id="tw-feed">
                 <article class="tw-paper" id="tw-paper">
                     <div id="tw-index">
@@ -486,13 +530,6 @@
                 <div class="tw-kb" id="tw-keys"></div>
             </div>
 
-            <div class="tw-toolbar">
-                <button type="button" id="tw-back" hidden>Return to chapters</button>
-                <button type="button" id="tw-sound" aria-pressed="true">Keys on</button>
-                <button type="button" id="tw-type" hidden>Hear it typed</button>
-                <button type="button" id="tw-skip" hidden>Finish the page</button>
-            </div>
-            <div class="tw-nav" id="tw-nav"></div>
         </div>
     </main>
 
@@ -633,12 +670,17 @@
             }
         }
 
+        function setSkipVisible(on) {
+            const skip = document.getElementById('tw-skip');
+            if (skip) skip.hidden = !on;
+        }
+
         function showIndexSheet() {
             document.getElementById('tw-index').hidden = false;
             document.getElementById('tw-read').hidden = true;
             document.getElementById('tw-back').hidden = true;
-            document.getElementById('tw-skip').hidden = true;
-            document.getElementById('tw-type').hidden = true;
+            setSkipVisible(false);
+            document.body.classList.remove('is-reading');
             document.getElementById('tw-nav').innerHTML = '';
             document.getElementById('tw-feed').classList.remove('is-done');
             document.getElementById('tw-body').innerHTML = '';
@@ -652,8 +694,8 @@
             document.getElementById('tw-subtitle').textContent = data.subtitle || '';
             document.getElementById('tw-body').innerHTML = '';
             document.getElementById('tw-back').hidden = false;
-            document.getElementById('tw-skip').hidden = true;
-            document.getElementById('tw-type').hidden = false;
+            setSkipVisible(true);
+            document.body.classList.add('is-reading');
             document.getElementById('tw-feed').classList.remove('is-done');
             document.getElementById('tw-feed').classList.remove('is-menu');
             const idx = chapterOrder.indexOf(key);
@@ -957,8 +999,7 @@
             document.getElementById('tw-feed').classList.add('is-done');
             document.getElementById('tw-paper').classList.remove('is-rolling');
             document.getElementById('tw-paper').style.transform = '';
-            document.getElementById('tw-skip').hidden = true;
-            document.getElementById('tw-type').hidden = false;
+            setSkipVisible(false);
         }
 
         function charDelay(ch) {
@@ -973,8 +1014,7 @@
                 document.getElementById('tw-feed').classList.add('is-done');
                 document.getElementById('tw-paper').classList.remove('is-rolling');
                 document.getElementById('tw-paper').style.transform = '';
-                document.getElementById('tw-skip').hidden = true;
-                document.getElementById('tw-type').hidden = false;
+                setSkipVisible(false);
                 if (currentLine) {
                     const caret = currentLine.querySelector('.tw-caret');
                     if (caret) caret.remove();
@@ -1008,12 +1048,6 @@
             }
         }
 
-        function showChapterText(text) {
-            stopTyping();
-            typeQueue = wrapLines(text);
-            finishPage();
-        }
-
         function startTyping(text) {
             stopTyping();
             typeQueue = wrapLines(text);
@@ -1021,16 +1055,13 @@
             currentLine = null;
             document.getElementById('tw-body').innerHTML = '';
             document.getElementById('tw-feed').classList.remove('is-done');
-            document.getElementById('tw-skip').hidden = false;
-            document.getElementById('tw-type').hidden = true;
+            setSkipVisible(true);
             if (reduceMotion()) {
                 finishPage();
                 return;
             }
-            requestAnimationFrame(function () {
-                feedPaper();
-                typeNext();
-            });
+            feedPaper();
+            typeNext();
         }
 
         function chapterKeyFromHash(raw) {
@@ -1053,15 +1084,19 @@
             lifeReady.then(function () {
                 sheetBusy = false;
                 if (typeof lifeData === 'undefined' || !lifeData[key]) return;
-                sheetBusy = true;
                 currentChapter = key;
                 unlockKeys();
                 history.replaceState(null, '', '#' + chapterHash(key));
-                ejectThenInsert(function () {
-                    showReadSheet(key);
-                }, function () {
-                    showChapterText(lifeData[key].text);
-                });
+                stopTyping();
+                paperLock = false;
+                sheetBusy = false;
+                const paper = document.getElementById('tw-paper');
+                paper.classList.remove('is-rolling');
+                paper.style.opacity = '1';
+                paper.style.transition = '';
+                showReadSheet(key);
+                startTyping(lifeData[key].text);
+                window.scrollTo(0, 0);
             });
         }
 
@@ -1079,10 +1114,6 @@
         }
 
         document.getElementById('tw-skip').addEventListener('click', finishPage);
-        document.getElementById('tw-type').addEventListener('click', function () {
-            if (!currentChapter || typeof lifeData === 'undefined' || !lifeData[currentChapter]) return;
-            startTyping(lifeData[currentChapter].text);
-        });
         document.getElementById('tw-back').addEventListener('click', closeChapter);
         syncSoundButton();
         document.getElementById('tw-sound').addEventListener('click', function () {
