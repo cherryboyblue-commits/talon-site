@@ -218,6 +218,19 @@
     return CATS.some(function (item) { return item.id === value; }) ? value : "memories";
   }
 
+  function categoryForDrawer(raw, drawerId) {
+    const dest = normalizeCategory(drawerId);
+    if (dest === "poetry") {
+      const current = String(raw == null ? "" : raw).trim();
+      const lower = current.toLowerCase();
+      if (lower === "poetry" || lower === "lyrics" || lower === "poetry_lyrics" || lower === "poetry-lyrics") {
+        return current;
+      }
+      return "poetry";
+    }
+    return dest;
+  }
+
   function categoryAliases(raw) {
     const id = normalizeCategory(raw);
     if (id === "memories") return ["memories", "memory"];
@@ -1130,6 +1143,8 @@
       const titleEdit = document.getElementById("work-title-edit");
       const bodyEdit = document.getElementById("work-body-edit");
       const imageEdit = document.getElementById("work-image-edit");
+      const drawerEdit = document.getElementById("work-drawer-edit");
+      const drawerField = document.getElementById("work-drawer");
       const reader = document.getElementById("work-reader");
       title.value = row.title || "";
       body.value = writingWithoutRadio(writing);
@@ -1151,6 +1166,8 @@
       titleEdit.hidden = !canEdit;
       bodyEdit.hidden = !canEdit;
       if (imageEdit) imageEdit.hidden = !canEdit;
+      if (drawerEdit) drawerEdit.hidden = !canEdit;
+      if (drawerField) drawerField.value = normalizeCategory(row.category);
       const previewBar = document.getElementById("work-preview-bar");
       const radioEdit = document.getElementById("work-radio-edit");
       if (previewBar) previewBar.hidden = !canEdit;
@@ -1256,7 +1273,33 @@
           photo.decoding = "async";
           main.append(photo);
         }
-        item.append(main, createHeartButton(row));
+        item.append(main);
+        if (isOwn) {
+          const move = document.createElement("div");
+          move.className = "ledger-move";
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "ledger-move-toggle";
+          toggle.dataset.moveDrawer = String(row.id);
+          toggle.textContent = "Move to…";
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label", "Move this page to another drawer");
+          const picker = document.createElement("select");
+          picker.className = "parlor-field ledger-move-picker";
+          picker.dataset.movePick = String(row.id);
+          picker.hidden = true;
+          picker.setAttribute("aria-label", "Choose a drawer");
+          CATS.forEach(function (cat) {
+            const option = document.createElement("option");
+            option.value = cat.id;
+            option.textContent = cat.label;
+            picker.append(option);
+          });
+          picker.value = normalizeCategory(row.category);
+          move.append(toggle, picker);
+          item.append(move);
+        }
+        item.append(createHeartButton(row));
         listEl.append(item);
       });
     }
@@ -1271,6 +1314,33 @@
       tabRows[next] = swap;
       renderWorks();
       await persistOrder(tabRows);
+    }
+
+    async function moveEntryToDrawer(id, drawerId) {
+      if (!isOwn) return;
+      const row = tabRows.find(function (item) { return String(item.id) === String(id); });
+      if (!row) return;
+      const nextDrawer = normalizeCategory(drawerId);
+      const nextCategory = categoryForDrawer(row.category, nextDrawer);
+      if (normalizeCategory(row.category) === nextDrawer && String(row.category || "") === String(nextCategory)) {
+        return;
+      }
+      if (errorEl) errorEl.textContent = "";
+      try {
+        const saved = await patchEntry(row.id, { category: nextCategory });
+        if (saved && saved.created_at && row.created_at && String(saved.created_at) !== String(row.created_at)) {
+          throw new Error("The page moved, but its date changed. Refresh and check the ledger.");
+        }
+        await showTab(nextDrawer);
+        if (typeof mountRecentWritings === "function") await mountRecentWritings();
+      } catch (err) {
+        const detail = err && err.message ? err.message : "";
+        if (nextDrawer === "essays" && (categoryCheckFailed(detail) || /category/i.test(detail))) {
+          if (errorEl) errorEl.textContent = essaysNeedMigrationMessage();
+        } else if (errorEl) {
+          errorEl.textContent = detail || "The page would not move.";
+        }
+      }
     }
 
     async function showTab(category) {
@@ -1490,15 +1560,43 @@
         await moveWork(mover.dataset.id, mover.dataset.move === "up" ? -1 : 1);
         return;
       }
+      const moveToggle = event.target.closest("[data-move-drawer]");
+      if (moveToggle && isOwn) {
+        event.preventDefault();
+        event.stopPropagation();
+        const host = moveToggle.closest(".ledger-move");
+        const picker = host && host.querySelector("[data-move-pick]");
+        if (!picker) return;
+        const open = picker.hidden;
+        listEl.querySelectorAll("[data-move-pick]").forEach(function (field) {
+          field.hidden = true;
+        });
+        listEl.querySelectorAll("[data-move-drawer]").forEach(function (btn) {
+          btn.setAttribute("aria-expanded", "false");
+        });
+        picker.hidden = !open;
+        moveToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) picker.focus();
+        return;
+      }
+      if (event.target.closest("[data-move-pick]")) {
+        event.stopPropagation();
+        return;
+      }
       const opener = event.target.closest("[data-open]");
       if (!opener) return;
       const row = tabRows.find(function (item) { return String(item.id) === String(opener.dataset.open); });
       if (row) openWorkModal(row);
     });
+    listEl.addEventListener("change", async function (event) {
+      const picker = event.target.closest("[data-move-pick]");
+      if (!picker || !isOwn) return;
+      await moveEntryToDrawer(picker.dataset.movePick, picker.value);
+    });
 
     let dragId = "";
     listEl.addEventListener("dragstart", function (event) {
-      if (event.target.closest(".pin-like") || event.target.closest(".pin-like-count") || event.target.closest(".pin-like-cluster")) {
+      if (event.target.closest(".pin-like") || event.target.closest(".pin-like-count") || event.target.closest(".pin-like-cluster") || event.target.closest(".ledger-move")) {
         event.preventDefault();
         return;
       }
@@ -1760,6 +1858,12 @@
           body: body.slice(0, 12000),
           content: body.slice(0, 12000)
         };
+        const drawerField = document.getElementById("work-drawer");
+        const nextDrawer = drawerField ? normalizeCategory(drawerField.value) : active;
+        const nextCategory = categoryForDrawer(openWork.category, nextDrawer);
+        if (String(openWork.category || "") !== String(nextCategory)) {
+          payload.category = nextCategory;
+        }
         if (imageFile && window.parlorUploadMedia) {
           payload.image_url = await window.parlorUploadMedia(imageFile, "entries");
         } else if (workImageRemoved) {
@@ -1767,9 +1871,17 @@
         }
         await patchEntry(openWork.id, payload);
         closeWorkModal();
-        await showTab(active);
+        await showTab(payload.category ? nextDrawer : active);
+        if (typeof mountRecentWritings === "function") await mountRecentWritings();
       } catch (err) {
-        if (errorEl) errorEl.textContent = err.message || "The page would not hold.";
+        const detail = err && err.message ? err.message : "";
+        const drawerField = document.getElementById("work-drawer");
+        const movingToEssays = drawerField && normalizeCategory(drawerField.value) === "essays";
+        if (errorEl) {
+          errorEl.textContent = movingToEssays && (categoryCheckFailed(detail) || /category/i.test(detail))
+            ? essaysNeedMigrationMessage()
+            : (detail || "The page would not hold.");
+        }
       } finally {
         save.disabled = false;
       }
