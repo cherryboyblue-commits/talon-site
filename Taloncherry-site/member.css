@@ -318,6 +318,7 @@
 .ledger-work {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.55rem;
     margin: 0 0 0.55rem;
     padding: 0.65rem 0.55rem;
@@ -381,6 +382,38 @@
     font-size: 0.78rem;
     font-style: italic;
     color: #7a4e18;
+}
+.ledger-move {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+    flex: 0 0 auto;
+    min-width: 6.4rem;
+}
+.ledger-move-toggle {
+    appearance: none;
+    border: 1px solid #c4a35a;
+    background: #ead6ad;
+    color: #2c1a12;
+    font-family: ui-monospace, monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.38rem 0.45rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ledger-move-picker {
+    width: 100%;
+    min-width: 8.5rem;
+    font-size: 0.78rem;
+}
+@media (max-width: 640px) {
+    .ledger-move {
+        flex: 1 0 100%;
+        margin-left: 2.1rem;
+    }
 }
 .ledger-order {
     display: flex;
