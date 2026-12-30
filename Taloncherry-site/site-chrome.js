@@ -109,6 +109,7 @@
       nav.hidden = !open;
       backdrop.hidden = !open;
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.classList.toggle("house-map-open", open);
       if (open) closeBtn.focus();
       else menuBtn.focus();
     }
@@ -175,6 +176,17 @@
     paintChromeContrast();
     window.addEventListener("scroll", paintChromeContrast, { passive: true });
     window.addEventListener("resize", paintChromeContrast);
+
+    function labelLocateButton() {
+      var locate = document.getElementById("sky-locate");
+      if (!locate || locate.dataset.sceneHint === "1") return;
+      locate.dataset.sceneHint = "1";
+      locate.title = "Sets the live weather for your scene";
+      locate.setAttribute("aria-label", "Use my location. Sets the live weather for your scene.");
+    }
+    labelLocateButton();
+    var locateWatch = new MutationObserver(labelLocateButton);
+    locateWatch.observe(document.body, { childList: true, subtree: true });
 
     if (window.parlorClient) {
       window.parlorClient().auth.getSession().then(function (pack) {
