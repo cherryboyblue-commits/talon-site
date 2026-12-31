@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="site-widgets.css?v=audit-1210">
     <link rel="stylesheet" href="indieweb.css">
     <link rel="stylesheet" href="parlor.css?v=21">
-    <link rel="stylesheet" href="member.css?v=19">
+    <link rel="stylesheet" href="member.css?v=20">
     <link rel="stylesheet" href="parlor-extras.css?v=4">
     <link rel="stylesheet" href="site-atmosphere.css">
     <style>
@@ -91,26 +91,19 @@
                 <img id="ledger-face" class="ledger-face" alt="">
             </div>
             <div class="ledger-identity">
-                <h1 id="ledger-name" class="ledger-name">Member</h1>
-                <span id="ledger-badge" class="parlor-badge ledger-badge" hidden></span>
-                <p id="ledger-bio" class="ledger-bio"></p>
-            </div>
-            <section id="ledger-notices" class="ledger-notices" hidden aria-label="Notifications"></section>
-            <section id="ledger-recent" class="ledger-recent" aria-label="Recent writings">
-                <div class="ledger-recent-head">
-                    <p class="ledger-compose-kicker">Recent writings</p>
-                    <div class="ledger-recent-filters" role="group" aria-label="Filter recent writings">
-                        <button type="button" class="ledger-recent-filter is-active" data-recent="all" aria-pressed="true">All</button>
-                        <button type="button" class="ledger-recent-filter" data-recent="memories" aria-pressed="false">Memories</button>
-                        <button type="button" class="ledger-recent-filter" data-recent="dreams" aria-pressed="false">Dreams</button>
-                        <button type="button" class="ledger-recent-filter" data-recent="poetry" aria-pressed="false">Poetry</button>
-                        <button type="button" class="ledger-recent-filter" data-recent="stories" aria-pressed="false">Stories</button>
-                        <button type="button" class="ledger-recent-filter" data-recent="essays" aria-pressed="false">Essays</button>
+                <div class="ledger-identity-row">
+                    <h1 id="ledger-name" class="ledger-name">Member</h1>
+                    <div class="ledger-bell-wrap" id="ledger-bell-wrap" hidden>
+                        <button type="button" id="ledger-bell" class="ledger-bell" aria-expanded="false" aria-controls="ledger-notices" aria-label="Notifications">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9.4a5.8 5.8 0 0 1 11.6 0c0 4.1 1.5 5.4 1.5 5.4H4.7s1.5-1.3 1.5-5.4Z"/><path d="M10 18.2a2 2 0 0 0 4 0"/></svg>
+                            <span id="ledger-bell-count" class="ledger-bell-count" hidden>0</span>
+                        </button>
                     </div>
                 </div>
-                <p id="ledger-recent-status" class="ledger-recent-status" role="status"></p>
-                <ul id="ledger-recent-list" class="ledger-recent-list"></ul>
-            </section>
+                <span id="ledger-badge" class="parlor-badge ledger-badge" hidden></span>
+                <p id="ledger-bio" class="ledger-bio"></p>
+                <section id="ledger-notices" class="ledger-notices" hidden aria-label="Notifications"></section>
+            </div>
             <div id="ledger-tabs" class="ledger-tabs" role="tablist" aria-label="Ledger drawers">
                 <button type="button" class="ledger-tab is-active" role="tab" data-category="memories" aria-selected="true">Memories</button>
                 <button type="button" class="ledger-tab" role="tab" data-category="dreams" aria-selected="false">Dreams</button>
@@ -118,6 +111,24 @@
                 <button type="button" class="ledger-tab" role="tab" data-category="stories" aria-selected="false">Short Stories</button>
                 <button type="button" class="ledger-tab" role="tab" data-category="essays" aria-selected="false">Essays</button>
             </div>
+            <section id="ledger-recent" class="ledger-recent" aria-label="Recent writings">
+                <button type="button" id="ledger-recent-toggle" class="ledger-recent-toggle" aria-expanded="false" aria-controls="ledger-recent-body">Recent</button>
+                <div id="ledger-recent-body" class="ledger-recent-body" hidden>
+                    <div class="ledger-recent-head">
+                        <p class="ledger-compose-kicker">Recent writings</p>
+                        <div class="ledger-recent-filters" role="group" aria-label="Filter recent writings">
+                            <button type="button" class="ledger-recent-filter is-active" data-recent="all" aria-pressed="true">All</button>
+                            <button type="button" class="ledger-recent-filter" data-recent="memories" aria-pressed="false">Memories</button>
+                            <button type="button" class="ledger-recent-filter" data-recent="dreams" aria-pressed="false">Dreams</button>
+                            <button type="button" class="ledger-recent-filter" data-recent="poetry" aria-pressed="false">Poetry</button>
+                            <button type="button" class="ledger-recent-filter" data-recent="stories" aria-pressed="false">Stories</button>
+                            <button type="button" class="ledger-recent-filter" data-recent="essays" aria-pressed="false">Essays</button>
+                        </div>
+                    </div>
+                    <p id="ledger-recent-status" class="ledger-recent-status" role="status"></p>
+                    <ul id="ledger-recent-list" class="ledger-recent-list"></ul>
+                </div>
+            </section>
             <div class="ledger-toolbar">
                 <button type="button" id="ledger-edit" class="ledger-write" hidden>Edit profile</button>
             </div>
@@ -346,8 +357,8 @@
     <script src="parlor-campfire.js?v=1"></script>
     <script src="parlor-house.js?v=1"></script>
     <script src="parlor-thread.js?v=1"></script>
-    <script src="member-notifications.js?v=5"></script>
-    <script src="member.js?v=36"></script>
+    <script src="member-notifications.js?v=6"></script>
+    <script src="member.js?v=37"></script>
     <script src="site-chrome.js?v=3"></script>
     <script src="site-player.js?v=3"></script>
 </body>
