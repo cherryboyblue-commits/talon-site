@@ -553,16 +553,25 @@
   window.parlorMountLedgerNotifications = async function (opts) {
     const options = opts || {};
     const section = document.getElementById("ledger-notices");
+    const bellWrap = document.getElementById("ledger-bell-wrap");
+    const bell = document.getElementById("ledger-bell");
+    const bellCount = document.getElementById("ledger-bell-count");
     if (!section) return;
     const currentUser = options.currentUser;
     const isOwn = Boolean(options.isOwn && currentUser && currentUser.id);
     if (!isOwn) {
       section.hidden = true;
       section.replaceChildren();
+      if (bellWrap) bellWrap.hidden = true;
+      if (bell) bell.setAttribute("aria-expanded", "false");
       return;
     }
 
-    section.hidden = false;
+    if (bellWrap) bellWrap.hidden = false;
+    section.hidden = true;
+    section.setAttribute("role", "dialog");
+    section.setAttribute("aria-label", "Notifications");
+    section.tabIndex = -1;
     section.innerHTML =
       '<div class="ledger-notices-head">' +
         '<p class="ledger-compose-kicker">Notifications <span id="ledger-notices-count" class="ledger-notices-count" hidden></span></p>' +
@@ -610,6 +619,18 @@
           countEl.hidden = true;
           countEl.textContent = "";
         }
+      }
+      if (bellCount) {
+        if (unread) {
+          bellCount.hidden = false;
+          bellCount.textContent = String(unread);
+        } else {
+          bellCount.hidden = true;
+          bellCount.textContent = "";
+        }
+      }
+      if (bell) {
+        bell.setAttribute("aria-label", unread ? "Notifications, " + unread + " unread" : "Notifications");
       }
       if (clearBtn) clearBtn.hidden = viewed < 1;
       list.replaceChildren();
@@ -758,6 +779,39 @@
     list.addEventListener("auxclick", function (event) {
       if (event.button !== 1) return;
       followNotice(event);
+    });
+
+    function panelOpen() {
+      return Boolean(bell && bell.getAttribute("aria-expanded") === "true");
+    }
+
+    function setPanel(open, restoreFocus) {
+      if (!bell) return;
+      bell.setAttribute("aria-expanded", open ? "true" : "false");
+      section.hidden = !open;
+      if (open) {
+        const first = section.querySelector("button, a, [href]");
+        (first || section).focus();
+      } else if (restoreFocus) {
+        bell.focus();
+      }
+    }
+
+    if (bell) {
+      bell.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setPanel(!panelOpen(), true);
+      });
+    }
+    document.addEventListener("click", function (event) {
+      if (!panelOpen()) return;
+      if (section.contains(event.target) || (bell && bell.contains(event.target))) return;
+      setPanel(false, false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !panelOpen()) return;
+      event.preventDefault();
+      setPanel(false, true);
     });
 
     try {

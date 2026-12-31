@@ -2222,11 +2222,37 @@
       return openWork ? normalizeCategory(openWork.category) : active;
     });
 
+    function recentOpenStored() {
+      try {
+        return localStorage.getItem("talon-ledger-recent-open") === "1";
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function setRecentOpen(open) {
+      const toggle = document.getElementById("ledger-recent-toggle");
+      const body = document.getElementById("ledger-recent-body");
+      if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (body) body.hidden = !open;
+      try {
+        localStorage.setItem("talon-ledger-recent-open", open ? "1" : "0");
+      } catch (err) { /* ignore */ }
+    }
+
     async function mountRecentWritings() {
       const host = document.getElementById("ledger-recent");
       const list = document.getElementById("ledger-recent-list");
       const status = document.getElementById("ledger-recent-status");
+      const toggle = document.getElementById("ledger-recent-toggle");
       if (!host || !list) return;
+      setRecentOpen(recentOpenStored());
+      if (toggle && !toggle.dataset.bound) {
+        toggle.dataset.bound = "1";
+        toggle.addEventListener("click", function () {
+          setRecentOpen(toggle.getAttribute("aria-expanded") !== "true");
+        });
+      }
       let filter = "all";
       let rows = [];
 
